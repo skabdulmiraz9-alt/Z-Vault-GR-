@@ -1,0 +1,30 @@
+name: Build Z-Vault (GR)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt pyinstaller
+      - name: Build app (PyInstaller)
+        run: pyinstaller --noconfirm --windowed --name ZVault --icon assets/icon.ico --add-data "web;web" --add-data "assets;assets" --collect-all webview desktop.py
+      - name: Build installer (Inno Setup)
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+      - name: Portable zip
+        run: Compress-Archive -Path dist\ZVault -DestinationPath ZVault-GR-portable.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZVault-GR-Setup
+          path: installer_out/ZVault-GR-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZVault-GR-portable
+          path: ZVault-GR-portable.zip

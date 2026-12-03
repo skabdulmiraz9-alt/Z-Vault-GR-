@@ -1,0 +1,6 @@
+pywebview>=5.3
+pandas
+openpyxl
+requests
+beautifulsoup4
+lxml

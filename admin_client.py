@@ -1,0 +1,125 @@
+"""Admin panel এ লগইন করে User ID দিয়ে সার্চ → নাম বের করে।"""
+import os, re, time
+from urllib.parse import urljoin
+import requests
+from bs4 import BeautifulSoup
+
+BASE = os.getenv("ADMIN_BASE", "https://www.genzreward.com")
+LOGIN_URL = os.getenv("ADMIN_LOGIN_URL", BASE + "/administrator/login")
+USERS_URL = os.getenv("ADMIN_USERS_URL", "")          # না দিলে লগইনের পর অটো খুঁজবে
+SEARCH_PARAM = os.getenv("ADMIN_SEARCH_PARAM", "")    # না দিলে ফর্ম থেকে অটো ধরবে
+DEBUG_DIR = os.getenv("DEBUG_DIR", "debug")
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
+
+
+class AdminError(Exception):
+    pass
+
+
+class AdminClient:
+    def __init__(self, email, password):
+        self.email, self.password = email, password
+        self.s = requests.Session(); self.s.headers.update(UA)
+        self.users_url = USERS_URL; self.param = SEARCH_PARAM; self.method = "get"
+        self.cache = {}
+
+    def _dump(self, name, html):
+        os.makedirs(DEBUG_DIR, exist_ok=True)
+        open(os.path.join(DEBUG_DIR, name), "w", encoding="utf-8").write(html)
+
+    # ---------- লগইন ----------
+    def login(self):
+        r = self.s.get(LOGIN_URL, timeout=30)
+        soup = BeautifulSoup(r.text, "lxml")
+        pw = soup.find("input", {"type": "password"})
+        if not pw:
+            self._dump("login_page.html", r.text)
+            raise AdminError("লগইন ফর্মে password ফিল্ড পাওয়া যায়নি (debug/login_page.html দেখুন)")
+        form = pw.find_parent("form")
+        data = {}
+        for i in form.find_all(["input", "select", "textarea"]):
+            if i.get("name"):
+                data[i["name"]] = i.get("value", "")
+        data[pw["name"]] = self.password
+        user_in = next((i for i in form.find_all("input")
+                        if i.get("name") and i.get("type", "text") in ("email", "text")), None)
+        if not user_in:
+            raise AdminError("লগইন ফর্মে email ফিল্ড পাওয়া যায়নি")
+        data[user_in["name"]] = self.email
+        action = urljoin(r.url, form.get("action") or r.url)
+        r2 = self.s.post(action, data=data, timeout=30, allow_redirects=True)
+        if BeautifulSoup(r2.text, "lxml").find("input", {"type": "password"}):
+            self._dump("login_failed.html", r2.text)
+            raise AdminError("লগইন ব্যর্থ — email/password ঠিক আছে? (reCAPTCHA/2FA থাকলে এই পদ্ধতি চলবে না)")
+        self._landing = r2
+
+    # ---------- Users পেজ ও সার্চ ফর্ম ----------
+    def _find_users_page(self):
+        cands = [self.users_url] if self.users_url else []
+        cands += [BASE + p for p in ("/administrator/users", "/administrator/user", "/administrator/users/list")]
+        soup = BeautifulSoup(self._landing.text, "lxml")
+        cands += [urljoin(self._landing.url, a["href"]) for a in soup.find_all("a", href=True)
+                  if re.search(r"/users?/?$", a["href"])]
+        for u in cands:
+            r = self.s.get(u, timeout=30)
+            if r.status_code == 200 and "User ID" in r.text:
+                self.users_url = r.url
+                self._detect_search(r)
+                return
+        self._dump("landing.html", self._landing.text)
+        raise AdminError("Users পেজ পাওয়া যায়নি — .env এ ADMIN_USERS_URL দিন")
+
+    def _detect_search(self, resp):
+        if self.param:
+            return
+        soup = BeautifulSoup(resp.text, "lxml")
+        inp = soup.find("input", placeholder=re.compile("User ID", re.I)) or soup.find("input", {"type": "search"})
+        if inp and inp.get("name"):
+            self.param = inp["name"]
+            form = inp.find_parent("form")
+            if form:
+                self.method = (form.get("method") or "get").lower()
+                self.users_url = urljoin(resp.url, form.get("action") or resp.url)
+        else:
+            self.param = "search"
+
+    @staticmethod
+    def _parse(html, uid):
+        soup = BeautifulSoup(html, "lxml")
+        for t in soup.find_all("table"):
+            heads = [th.get_text(strip=True).lower() for th in t.find_all("th")]
+            if "name" not in heads or "user id" not in heads:
+                continue
+            ni, ui = heads.index("name"), heads.index("user id")
+            for tr in t.find_all("tr"):
+                tds = tr.find_all("td")
+                if len(tds) <= max(ni, ui):
+                    continue
+                if re.sub(r"\D", "", tds[ui].get_text()) == str(uid):
+                    return tds[ni].get_text(" ", strip=True)
+        return None
+
+    def get_name(self, uid, retries=3):
+        uid = str(uid)
+        if uid in self.cache:
+            return self.cache[uid]
+        if not self.users_url:
+            self._find_users_page()
+        name = None
+        for a in range(retries):
+            try:
+                if self.method == "post":
+                    r = self.s.post(self.users_url, data={self.param: uid}, timeout=30)
+                else:
+                    r = self.s.get(self.users_url, params={self.param: uid}, timeout=30)
+                if BeautifulSoup(r.text, "lxml").find("input", {"type": "password"}):
+                    self.login()  # সেশন শেষ হলে আবার লগইন
+                    continue
+                name = self._parse(r.text, uid)
+                if name is None and not os.path.exists(os.path.join(DEBUG_DIR, "search_sample.html")):
+                    self._dump("search_sample.html", r.text)
+                break
+            except requests.RequestException:
+                time.sleep(2 * (a + 1))
+        self.cache[uid] = name
+        return name
