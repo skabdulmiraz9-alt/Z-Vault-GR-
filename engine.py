@@ -48,7 +48,7 @@ def pick_cols(t):
     return earned, rej, net
 
 
-def run_job(path, email, password, log, progress, cancelled, delay=0.3, client_factory=AdminClient):
+def run_job(path, email, password, log, progress, cancelled, delay=0.3, client_factory=AdminClient, pct=0.0):
     """মূল কাজ। dict ফেরত দেয়: out, summary, detail, offers, df, unit।"""
     log("Reading file...")
     df = load_file(path)
@@ -68,43 +68,54 @@ def run_job(path, email, password, log, progress, cancelled, delay=0.3, client_f
             log(f"⚠ Name not found for ID {uid}")
         time.sleep(delay)
     summary, detail, offers, rows, rejected = aggregate(df, names)
-    out = os.path.join(os.path.dirname(os.path.abspath(path)),
-                       "Z-Vault_Report_" + os.path.splitext(os.path.basename(path))[0] + ".xlsx")
-    write_report(out, summary, detail, offers, rows, rejected)
     if not df.attrs.get("has_points", True):
         log("ℹ No Reward/Points column in the file, so Payout (USD) was used.")
-    log(f"✔ Excel created: {out}")
-    return {"out": out, "summary": summary, "detail": detail, "offers": offers, "df": df, "unit": unit(df)}
+    log("✔ Report ready")
+    return {"summary": summary, "detail": detail, "offers": offers, "rows_df": rows, "df": df, "unit": unit(df), "pct": pct}
 
 
 def to_payload(r, src):
-    """run_job এর ফলাফল → JSON-সামঞ্জস্যপূর্ণ dict (UI ও ইতিহাসের জন্য)।"""
+    """run_job result -> JSON-friendly dict (UI, history and Excel export all use it).
+    pct = admin share in percent. admin = gross * pct/100; net = what the user receives."""
+    pct = max(0.0, min(100.0, float(r.get("pct") or 0)))
+    k = pct / 100.0
     s, d, o = r["summary"], r["detail"], r["offers"]
     e, rj, n = pick_cols(s)
-    rows = [dict(name=str(a), ids=str(i), conv=int(c), rejc=int(k), earned=float(x), rej=float(y), net=float(z))
-            for a, i, c, k, x, y, z in zip(s["Name"], s["User IDs"], s["Conversions"], s["Rejected Count"],
-                                          s[e], s[rj], s[n])]
+    rows = []
+    for a, i, c, kk, x, y, z in zip(s["Name"], s["User IDs"], s["Conversions"], s["Rejected Count"], s[e], s[rj], s[n]):
+        z = float(z)
+        rows.append(dict(name=str(a), ids=str(i), conv=int(c), rejc=int(kk), earned=float(x), rej=float(y),
+                         gross=z, admin=z * k, net=z - z * k))
     de, dr, dn = pick_cols(d)
     off = {}
     for nm, of, cnt, x, y, z in zip(d["Name"], d["Offer"], d["Count"], d[de], d[dr], d[dn]):
-        off.setdefault(str(nm), []).append(dict(offer=str(of), count=int(cnt), earned=float(x), rej=float(y), net=float(z)))
+        z = float(z)
+        off.setdefault(str(nm), []).append(dict(offer=str(of), count=int(cnt), earned=float(x), rej=float(y),
+                                                gross=z, admin=z * k, net=z - z * k))
     oe, orj, on = pick_cols(o)
     otot = [dict(offer=str(a), count=int(c), net=float(z)) for a, c, z in zip(o["Offer"], o["Count"], o[on])]
+    vcol = r["unit"]
+    lines = {}
+    rdf = r["rows_df"]
+    for nm, uid, of, v, st in zip(rdf["Name"], rdf["User ID"], rdf["Offer"], rdf[vcol], rdf["Credit Status"]):
+        lines.setdefault(str(nm), []).append([str(uid), str(of), float(v), "" if st is None else str(st)])
     missing = sum(len(x["ids"].split(",")) for x in rows if x["name"].startswith("⚠"))
     return {
-        "unit": r["unit"], "file": os.path.basename(src), "out": r["out"],
+        "unit": r["unit"], "file": os.path.basename(src), "pct": pct,
         "date": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "totals": dict(names=len([x for x in rows if not x["name"].startswith("⚠")]),
                        conv=sum(x["conv"] for x in rows), earned=sum(x["earned"] for x in rows),
-                       rej=sum(x["rej"] for x in rows), net=sum(x["net"] for x in rows),
+                       rej=sum(x["rej"] for x in rows), gross=sum(x["gross"] for x in rows),
+                       admin=sum(x["admin"] for x in rows), net=sum(x["net"] for x in rows),
                        rows=int(len(r["df"])), missing=missing),
-        "rows": rows, "offers": off, "offer_totals": otot[:12],
+        "rows": rows, "offers": off, "offer_totals": otot[:12], "lines": lines,
     }
 
 
 def save_history(payload):
     """ফলাফল ফাইলে সেভ করে, ইতিহাস-আইডি ফেরত দেয়।"""
     hid = datetime.now().strftime("%Y%m%d-%H%M%S")
+    payload["hid"] = hid
     json.dump(payload, open(os.path.join(HIST_DIR, hid + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
     return hid
 
@@ -116,8 +127,8 @@ def list_history(limit=50):
             continue
         try:
             p = json.load(open(os.path.join(HIST_DIR, f), encoding="utf-8"))
-            items.append(dict(id=f[:-5], file=p["file"], date=p["date"], unit=p["unit"], out=p["out"],
-                              names=p["totals"]["names"], net=p["totals"]["net"]))
+            items.append(dict(id=f[:-5], file=p["file"], date=p["date"], unit=p["unit"], pct=p.get("pct", 0),
+                              names=p["totals"]["names"], net=p["totals"]["net"], admin=p["totals"].get("admin", 0)))
         except Exception:
             pass
     return items
@@ -125,7 +136,18 @@ def list_history(limit=50):
 
 def get_history(hid):
     safe = "".join(ch for ch in hid if ch.isalnum() or ch == "-")
-    return json.load(open(os.path.join(HIST_DIR, safe + ".json"), encoding="utf-8"))
+    p = json.load(open(os.path.join(HIST_DIR, safe + ".json"), encoding="utf-8"))
+    p["hid"] = safe
+    p.setdefault("pct", 0)
+    for x in p["rows"]:  # reports made before the admin-share feature
+        x.setdefault("gross", x["net"]); x.setdefault("admin", 0.0)
+    for lst in p["offers"].values():
+        for x in lst:
+            x.setdefault("gross", x["net"]); x.setdefault("admin", 0.0)
+    t = p["totals"]
+    t.setdefault("gross", t["net"]); t.setdefault("admin", 0.0)
+    p.setdefault("lines", {})
+    return p
 
 
 def delete_history(hid):

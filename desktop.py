@@ -27,7 +27,7 @@ class Api:
 
     # ---- অবস্থা ----
     def get_state(self):
-        return {"email": self._cfg.get("email", ""), "theme": self._cfg.get("theme", "dark"), "lang": self._cfg.get("lang", "en"),
+        return {"email": self._cfg.get("email", ""), "theme": self._cfg.get("theme", "dark"), "lang": self._cfg.get("lang", "en"), "pct": self._cfg.get("pct", ""),
                 "history": engine.list_history(), "version": VERSION}
 
     def set_lang(self, lang):
@@ -53,38 +53,114 @@ class Api:
         engine.save_cfg(self._cfg)
         return p
 
-    def open_file(self, p):
-        if p and os.path.isfile(p) and p.lower().endswith((".xlsx", ".csv")):
-            engine.open_path(p)
+    # ---- export (nothing is saved to disk until the user clicks Download) ----
+    def _dlg(self, kind):
+        import webview
+        fd = getattr(webview, "FileDialog", None)
+        return {"save": getattr(fd, "SAVE", None) or getattr(webview, "SAVE_DIALOG", None),
+                "folder": getattr(fd, "FOLDER", None) or getattr(webview, "FOLDER_DIALOG", None)}[kind]
 
-    def open_folder(self, p):
-        d = os.path.dirname(p) if p else ""
-        if d and os.path.isdir(d):
+    def _save_dir(self):
+        d = self._cfg.get("save_dir", "")
+        return d if d and os.path.isdir(d) else os.path.join(os.path.expanduser("~"), "Downloads")
+
+    def _ask_save(self, default):
+        r = self._window.create_file_dialog(self._dlg("save"), directory=self._save_dir(), save_filename=default,
+                                            file_types=("Excel (*.xlsx)",))
+        if not r:
+            return None
+        p = r[0] if isinstance(r, (list, tuple)) else r
+        if not p.lower().endswith(".xlsx"):
+            p += ".xlsx"
+        self._cfg["save_dir"] = os.path.dirname(p)
+        engine.save_cfg(self._cfg)
+        return p
+
+    def export_main(self, hid):
+        try:
+            import export
+            p = engine.get_history(hid)
+            stem = os.path.splitext(p["file"])[0]
+            path = self._ask_save("Z-Vault_Report_%s.xlsx" % export.safe_name(stem))
+            if not path:
+                return {"ok": False, "cancel": True}
+            export.build_main(p, path)
+            return {"ok": True, "path": path}
+        except Exception as e:
+            traceback.print_exc()
+            return {"ok": False, "msg": str(e)}
+
+    def export_user(self, hid, name):
+        try:
+            import export
+            p = engine.get_history(hid)
+            stem = os.path.splitext(p["file"])[0]
+            path = self._ask_save("Z-Vault_%s_%s.xlsx" % (export.safe_name(name), export.safe_name(stem)))
+            if not path:
+                return {"ok": False, "cancel": True}
+            export.build_user(p, name, path)
+            return {"ok": True, "path": path}
+        except Exception as e:
+            traceback.print_exc()
+            return {"ok": False, "msg": str(e)}
+
+    def export_all_users(self, hid):
+        try:
+            import export
+            p = engine.get_history(hid)
+            r = self._window.create_file_dialog(self._dlg("folder"), directory=self._save_dir())
+            if not r:
+                return {"ok": False, "cancel": True}
+            d = r[0] if isinstance(r, (list, tuple)) else r
+            self._cfg["save_dir"] = d
+            engine.save_cfg(self._cfg)
+            stem = export.safe_name(os.path.splitext(p["file"])[0])
+            n = 0
+            for x in p["rows"]:
+                if x["name"].startswith("\u26a0"):
+                    continue
+                export.build_user(p, x["name"], os.path.join(d, "Z-Vault_%s_%s.xlsx" % (export.safe_name(x["name"]), stem)))
+                n += 1
+            return {"ok": True, "path": d, "n": n}
+        except Exception as e:
+            traceback.print_exc()
+            return {"ok": False, "msg": str(e)}
+
+    def show_in_folder(self, p):
+        if p and os.path.exists(p):
+            d = p if os.path.isdir(p) else os.path.dirname(p)
             engine.open_path(d)
 
     # ---- কাজ ----
-    def start(self, path, email, password):
+    def start(self, path, email, password, pct=0):
         if self._running:
             return {"ok": False, "msg": "A report is already running"}
         if not path or not os.path.isfile(path):
             return {"ok": False, "msg": "File not found"}
         if not email or not password:
             return {"ok": False, "msg": "Enter email and password"}
+        try:
+            pct = float(str(pct).replace(",", ".") or 0)
+        except ValueError:
+            return {"ok": False, "msg": "Admin share must be a number between 0 and 100"}
+        if not 0 <= pct <= 100:
+            return {"ok": False, "msg": "Admin share must be a number between 0 and 100"}
         self._cfg["email"] = email
+        self._cfg["pct"] = pct
         engine.save_cfg(self._cfg)
         self._cancel, self._running, self._src = False, True, path
-        threading.Thread(target=self._work, args=(path, email, password), daemon=True).start()
+        threading.Thread(target=self._work, args=(path, email, password, pct), daemon=True).start()
         return {"ok": True}
 
     def cancel(self):
         self._cancel = True
 
-    def _work(self, path, email, password):
+    def _work(self, path, email, password, pct=0.0):
         try:
             r = engine.run_job(path, email, password,
                                lambda m: self._q.put({"k": "log", "v": m}),
                                lambda i, n: self._q.put({"k": "prog", "v": [i, n]}),
-                               lambda: self._cancel)
+                               lambda: self._cancel, pct=pct)
             payload = engine.to_payload(r, path)
             payload["hid"] = engine.save_history(payload)
             self._q.put({"k": "done", "v": payload})
