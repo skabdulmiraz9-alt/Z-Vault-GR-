@@ -35,7 +35,7 @@ def _title(ws, lines):
 
 def _table(ws, headers, rows, money_cols, total_cols=(), fmt="#,##0.00", int_cols=()):
     """Styled table appended at the bottom of ws, with a TOTAL row (SUM formulas) for total_cols (1-based)."""
-    hr = ws.max_row + 1
+    hr = ws._current_row + 1
     ws.append(headers)
     for c in ws[hr]:
         c.font = Font(bold=True, color="FFFFFF")
@@ -79,14 +79,14 @@ def _lines(p, names):
     return out
 
 
-def build_main(p, path):
+def build_admin(p, path):
     u = p["unit"]
     fm = _fmt(u)
     pct = p.get("pct", 0)
     t = p["totals"]
     wb = Workbook()
     ws = wb.active
-    ws.title = "Summary (Name)"
+    ws.title = "Admin Summary"
     _title(ws, [("Source file", p["file"]), ("Date", p["date"]), ("Unit", "USD (Payout)" if u == "USD" else "Points"),
                 ("Admin share", _pct_txt(pct) + " of every offer"), ("Admin total", t.get("admin", 0)),
                 ("Net total (users)", t["net"])])
@@ -131,16 +131,87 @@ def build_main(p, path):
     wb.save(path)
 
 
+def _fac(p):
+    return 1.0 - float(p.get("pct", 0) or 0) / 100.0
+
+
+def _wrap(ws, col, width):
+    ws.column_dimensions[get_column_letter(col)].width = width
+    for r in range(1, ws.max_row + 1):
+        c = ws.cell(r, col)
+        if r > 1 and c.value:
+            c.alignment = Alignment(wrap_text=True, vertical="top")
+
+
+# ---------------------------------------------------------------------------
+# User-facing files: values are what the USER gets (admin share already taken out).
+# Nothing in these files shows the admin share, the percent, the date or the source file.
+# ---------------------------------------------------------------------------
+def build_main(p, path):
+    u = p["unit"]
+    fm = _fmt(u)
+    f = _fac(p)
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Summary"
+    ws.append(["Z-Vault (GR)"])
+    ws["A1"].font = Font(bold=True, size=15, color="6366F1")
+    ws.append([])
+    rows = [(x["name"], x["ids"], x["conv"], x["rejc"], x["earned"] * f, x["rej"] * f, x["net"]) for x in p["rows"]]
+    _table(ws, ["Name", "User IDs", "Conversions", "Rejected Count", f"Earned ({u})", f"Rejected ({u})", f"Net Total ({u})"],
+           rows, money_cols={5, 6, 7}, total_cols=(3, 4, 5, 6, 7), fmt=fm, int_cols={3, 4})
+    _wrap(ws, 2, 46)
+
+    ws2 = wb.create_sheet("Name x Offer")
+    ws2.append(["Z-Vault (GR)"])
+    ws2["A1"].font = Font(bold=True, size=15, color="6366F1")
+    ws2.append([])
+    rows2 = [(n, o["offer"], o["count"], o["earned"] * f, o["rej"] * f, o["net"])
+             for n in [x["name"] for x in p["rows"]]
+             for o in sorted(p["offers"].get(n, []), key=lambda z: -z["net"])]
+    _table(ws2, ["Name", "Offer", "Count", f"Earned ({u})", f"Rejected ({u})", f"Net Total ({u})"], rows2,
+           money_cols={4, 5, 6}, total_cols=(3, 4, 5, 6), fmt=fm, int_cols={3})
+
+    ws3 = wb.create_sheet("Offer Totals")
+    tot = {}
+    for n in p["offers"]:
+        for o in p["offers"][n]:
+            a = tot.setdefault(o["offer"], [0, 0.0])
+            a[0] += o["count"]
+            a[1] += o["net"]
+    ws3.append(["Z-Vault (GR)"])
+    ws3["A1"].font = Font(bold=True, size=15, color="6366F1")
+    ws3.append([])
+    rows3 = sorted(([k, v[0], v[1]] for k, v in tot.items()), key=lambda z: -z[2])
+    _table(ws3, ["Offer", "Count", f"Net Total ({u})"], rows3, money_cols={3}, total_cols=(2, 3), fmt=fm, int_cols={2})
+
+    lines = _lines(p, [x["name"] for x in p["rows"]])
+    ws4 = wb.create_sheet("Rejected List")
+    _table(ws4, ["Name", "User ID", "Offer", f"Rejected ({u})"], [(n, a, o, v * f) for n, a, o, v, s in lines if v < 0],
+           money_cols={4}, total_cols=(4,), fmt=fm)
+    ws5 = wb.create_sheet("All Rows")
+    _table(ws5, ["Name", "User ID", "Offer", f"Value ({u})", "Credit Status"], [(n, a, o, v * f, s) for n, a, o, v, s in lines],
+           money_cols={4}, fmt=fm)
+    wb.save(path)
+
+
 def build_user(p, name, path):
     u = p["unit"]
     fm = _fmt(u)
-    pct = p.get("pct", 0)
+    f = _fac(p)
     x = next(r for r in p["rows"] if r["name"] == name)
     wb = Workbook()
     ws = wb.active
     ws.title = "Summary"
-    _title(ws, [("Name", x["name"]), ("User IDs", x["ids"]), ("Source file", p["file"]), ("Date", p["date"]),
-                ("Admin share", _pct_txt(pct) + " of every offer")])
+    ws.append(["Z-Vault (GR)"])
+    ws["A1"].font = Font(bold=True, size=15, color="6366F1")
+    ws.append(["Name", x["name"]])
+    ws.append(["User IDs", x["ids"]])
+    ws.append([])
+    for r in (2, 3):
+        ws.cell(r, 1).font = Font(bold=True)
+        ws.cell(r, 1).alignment = Alignment(vertical="top")
+        ws.cell(r, 2).alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
 
     def line(lab, val, money=True, bold=False):
         ws.append([lab, val])
@@ -155,26 +226,32 @@ def build_user(p, name, path):
                 c.font = Font(bold=True, color="FFFFFF")
     line("Conversions", x["conv"], money=False)
     line("Rejected count", x["rejc"], money=False)
-    line(f"Earned ({u})", x["earned"])
-    line(f"Rejected ({u})", x["rej"])
-    line(f"Gross net ({u})", x["gross"])
-    line(f"Admin share {_pct_txt(pct)} ({u})", -x["admin"])
-    line(f"Net total you receive ({u})", x["net"], bold=True)
-    ws.column_dimensions["A"].width = 36
-    ws.column_dimensions["B"].width = 28
+    line(f"Earned ({u})", x["earned"] * f)
+    line(f"Rejected ({u})", x["rej"] * f)
+    line(f"Net total ({u})", x["net"], bold=True)
+    ws.column_dimensions["A"].width = 24
+    ws.column_dimensions["B"].width = 46
 
     ws2 = wb.create_sheet("Offers")
-    rows = [(o["offer"], o["count"], o["earned"], o["rej"], o["gross"], o["admin"], o["net"])
-            for o in sorted(p["offers"].get(name, []), key=lambda z: -z["gross"])]
-    _table(ws2, ["Offer", "Count", f"Earned ({u})", f"Rejected ({u})", f"Gross Net ({u})",
-                 f"Admin Share {_pct_txt(pct)} ({u})", f"Net Total ({u})"], rows,
-           money_cols={3, 4, 5, 6, 7}, total_cols=(2, 3, 4, 5, 6, 7), fmt=fm, int_cols={2})
+    ws2.append(["Z-Vault (GR)"])
+    ws2["A1"].font = Font(bold=True, size=15, color="6366F1")
+    ws2.append([])
+    rows = [(o["offer"], o["count"], o["earned"] * f, o["rej"] * f, o["net"])
+            for o in sorted(p["offers"].get(name, []), key=lambda z: -z["net"])]
+    _table(ws2, ["Offer", "Count", f"Earned ({u})", f"Rejected ({u})", f"Net Total ({u})"], rows,
+           money_cols={3, 4, 5}, total_cols=(2, 3, 4, 5), fmt=fm, int_cols={2})
     lines = _lines(p, [name])
-    rej = [(a, o, v) for n, a, o, v, s in lines if v < 0]
+    rej = [(a, o, v * f) for n, a, o, v, s in lines if v < 0]
     if rej:
         ws3 = wb.create_sheet("Rejected")
+        ws3.append(["Z-Vault (GR)"])
+        ws3["A1"].font = Font(bold=True, size=15, color="6366F1")
+        ws3.append([])
         _table(ws3, ["User ID", "Offer", f"Rejected ({u})"], rej, money_cols={3}, total_cols=(3,), fmt=fm)
     ws4 = wb.create_sheet("All Rows")
-    _table(ws4, ["User ID", "Offer", f"Value ({u})", "Credit Status"], [(a, o, v, s) for n, a, o, v, s in lines],
+    ws4.append(["Z-Vault (GR)"])
+    ws4["A1"].font = Font(bold=True, size=15, color="6366F1")
+    ws4.append([])
+    _table(ws4, ["User ID", "Offer", f"Value ({u})", "Credit Status"], [(a, o, v * f, s) for n, a, o, v, s in lines],
            money_cols={3}, fmt=fm)
     wb.save(path)

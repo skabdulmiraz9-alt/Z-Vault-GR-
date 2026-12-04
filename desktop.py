@@ -90,6 +90,20 @@ class Api:
             traceback.print_exc()
             return {"ok": False, "msg": str(e)}
 
+    def export_admin(self, hid):
+        try:
+            import export
+            p = engine.get_history(hid)
+            stem = os.path.splitext(p["file"])[0]
+            path = self._ask_save("Z-Vault_Admin_%s.xlsx" % export.safe_name(stem))
+            if not path:
+                return {"ok": False, "cancel": True}
+            export.build_admin(p, path)
+            return {"ok": True, "path": path}
+        except Exception as e:
+            traceback.print_exc()
+            return {"ok": False, "msg": str(e)}
+
     def export_user(self, hid, name):
         try:
             import export

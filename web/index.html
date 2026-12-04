@@ -70,7 +70,7 @@ th:last-child,td:last-child{padding-right:20px}
 
 /* main */
 .main{overflow:auto;padding:28px 30px 40px}
-.wrap{max-width:1120px;margin:0 auto}
+.wrap{max-width:1480px;margin:0 auto}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}
 .head h1{font-size:26px;letter-spacing:-.02em}
 .head p{color:var(--muted);margin-top:3px}
@@ -168,22 +168,22 @@ th:last-child,td:last-child{padding-right:20px}
 .tools .inp input{height:38px;padding-left:38px;border-radius:10px}
 .tools .inp>svg.i{left:12px;width:16px;height:16px}
 table{width:100%;border-collapse:collapse}
-th{font-size:12px;color:var(--muted);text-align:right;padding:10px 14px;background:var(--surface2);border-block:1px solid var(--line);font-weight:700;white-space:nowrap;cursor:pointer}
+th{font-size:12px;color:var(--muted);text-align:right;padding:10px 10px;background:var(--surface2);border-block:1px solid var(--line);font-weight:700;white-space:nowrap;cursor:pointer}
 th:first-child{text-align:left;padding-left:18px}
 th:hover{color:var(--text)}
 th .ar{opacity:.9;margin-left:3px;color:var(--accent)}
-td{padding:11px 14px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+td{padding:11px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
 td:first-child{text-align:left;padding-left:18px}
 tr.row{cursor:pointer;transition:background .12s}
 tr.row:hover td{background:var(--surface2)}
 .nm{display:flex;align-items:center;gap:10px}
 .nm .av{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;flex:none}
 .nm b{display:block;font-size:13.5px}
-.nm small{display:block;color:var(--muted);font-size:11.5px;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.nm small{display:block;color:var(--muted);font-size:11.5px;max-width:150px;overflow:hidden;text-overflow:ellipsis}
 .nm .ch{color:var(--muted);transition:.15s;width:15px;height:15px}
 tr.open .ch{transform:rotate(90deg)}
 .neg{color:var(--bad)} .muted{color:var(--muted)}
-.netc{min-width:130px}
+.netc{min-width:104px}
 .netc .v{font-weight:800}
 .netc .b{height:5px;border-radius:9px;background:var(--line);margin-top:5px;overflow:hidden}
 .netc .b i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
@@ -219,7 +219,7 @@ tr.nf .av{background:var(--warn)!important}
 @media (max-width:1180px){.kpis{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:1060px){.grid2{grid-template-columns:1fr}}
 @media (max-width:860px){.app{grid-template-columns:72px 1fr}.nav button span,.brand small,.theme span,.ver,.nav .badge{display:none}.brand img{border-radius:14px}.main{padding:22px 20px}.run{grid-template-columns:1fr}}
-.fade{animation:fade .28s ease}
+.fade{animation:none}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
 </head>
@@ -287,7 +287,7 @@ en:{brand_sub:'Name-wise report',nav_new:'New Report',nav_hist:'History',theme_t
  looking_s:'Each User ID is searched in the admin panel',stopped:'Stopped',rows:'rows',open_x:'Open Excel',folder:'Folder',k_names:'Total names',k_conv:'Conversions',k_net:'Net total',
  missing:n=>`<b>${n} ID(s)</b> were not found in admin. They appear as "⚠ NOT FOUND" in the table.`,res_by:'Results by name',search:'Search name...',no_res:'No results',c_name:'Name',c_conv:'Conversions',
  c_offer:'Offer',c_count:'Count',top:'Top offers',hist_sub:'Previous reports. Click View to open one again.',people:'people',view:'View',del:'Delete',no_rep:'No reports yet',
- no_rep_s:'Your finished reports will be saved here.',version:'Version',nav_users:'User Reports',pct_t:'Admin share (%)',pct_s:'Enter 0-100. This percent is taken from every offer\'s payout. Example: 40 means you keep 40% and the user gets 60%.',pct_ph:'0-100',pct_bad:'Admin share must be a number between 0 and 100',k_admin:'Admin share',c_admin:'Admin',dl:'Download',dl_x:'Download Excel',dl_all:'Download all',saved:'Saved:',show_f:'Show folder',saved_n:n=>`${n} files saved`,u_sub:'A separate Excel file for each person in the selected report. Each file contains only that person\'s own data.',u_none:'No report selected',u_none_s:'Open a report from History (or run a new one) and its people will appear here.',u_src:'Report',net_u:'Net (user)',ids:'IDs',share_note:'Admin share'},
+ no_rep_s:'Your finished reports will be saved here.',version:'Version',nav_users:'User Reports',pct_t:'Admin share (%)',pct_s:'Enter 0-100. This percent is taken from every offer\'s payout. Example: 40 means you keep 40% and the user gets 60%.',pct_ph:'0-100',pct_bad:'Admin share must be a number between 0 and 100',k_admin:'Admin share',c_admin:'Admin',dl:'Download',dl_x:'Download Excel',dl_admin:'Admin Excel',dl_all:'Download all',saved:'Saved:',show_f:'Show folder',saved_n:n=>`${n} files saved`,u_sub:'A separate Excel file for each person in the selected report. Each file contains only that person\'s own data.',u_none:'No report selected',u_none_s:'Open a report from History (or run a new one) and its people will appear here.',u_src:'Report',net_u:'Net (user)',ids:'IDs',share_note:'Admin share'},
 bn:{brand_sub:'নাম অনুযায়ী হিসাব',nav_new:'নতুন হিসাব',nav_hist:'ইতিহাস',theme_title:'থিম বদলান',dark:'ডার্ক মোড',light:'লাইট মোড',lang:'ভাষা',lang_cur:'বাংলা',
  in_sub:'মাসের ফাইল দিন — প্রতিটি User ID এর নাম admin থেকে এনে নাম অনুযায়ী মোট বের করব।',s1:'ফাইল বাছুন',s2:'Admin লগইন',s3:'হিসাব দেখুন',
  remove:'সরান',other_file:'অন্য ফাইল দিতে এখানে ক্লিক করুন বা ছেড়ে দিন',drop_t:'ফাইলটি এখানে ছেড়ে দিন',drop_s:'অথবা ক্লিক করে কম্পিউটার থেকে বাছুন',showhide:'দেখান/লুকান',
@@ -297,7 +297,7 @@ bn:{brand_sub:'নাম অনুযায়ী হিসাব',nav_new:'ন�
  looking_s:'প্রতিটি User ID admin এ সার্চ হচ্ছে',stopped:'কাজ থেমে গেছে',rows:'সারি',open_x:'Excel খুলুন',folder:'ফোল্ডার',k_names:'মোট নাম',k_conv:'কনভার্শন',k_net:'Net মোট',
  missing:n=>`<b>${n} টি ID</b> এর নাম admin এ পাওয়া যায়নি — টেবিলে "⚠ NOT FOUND" নামে আছে।`,res_by:'নাম অনুযায়ী ফলাফল',search:'নাম খুঁজুন...',no_res:'কোনো ফলাফল নেই',c_name:'নাম',c_conv:'কনভার্শন',
  c_offer:'অফার',c_count:'সংখ্যা',top:'অফার অনুযায়ী (শীর্ষ)',hist_sub:'আগের হিসাবগুলো — ক্লিক করে আবার দেখুন।',people:'জন',view:'দেখুন',del:'মুছুন',no_rep:'এখনও কোনো হিসাব নেই',
- no_rep_s:'প্রথম হিসাব শেষ হলে এখানে জমা থাকবে।',version:'সংস্করণ',nav_users:'ইউজার রিপোর্ট',pct_t:'Admin ভাগ (%)',pct_s:'০-১০০ এর মধ্যে দিন। প্রতিটি অফারের ডলার/পয়েন্ট থেকে এই শতাংশ কাটা হবে। যেমন ৪০ দিলে আপনি ৪০% পাবেন, ইউজার ৬০%।',pct_ph:'0-100',pct_bad:'Admin ভাগ ০ থেকে ১০০ এর মধ্যে একটি সংখ্যা হতে হবে',k_admin:'Admin ভাগ',c_admin:'Admin',dl:'ডাউনলোড',dl_x:'Excel ডাউনলোড',dl_all:'সব ডাউনলোড',saved:'সেভ হয়েছে:',show_f:'ফোল্ডার দেখুন',saved_n:n=>`${n} টি ফাইল সেভ হয়েছে`,u_sub:'নির্বাচিত হিসাবের প্রতিজনের জন্য আলাদা Excel ফাইল। প্রতিটি ফাইলে শুধু তার নিজের তথ্য থাকে।',u_none:'কোনো হিসাব নির্বাচিত নেই',u_none_s:'ইতিহাস থেকে একটি হিসাব খুলুন (বা নতুন হিসাব করুন), তার লোকজন এখানে দেখাবে।',u_src:'হিসাব',net_u:'Net (ইউজার)',ids:'ID',share_note:'Admin ভাগ'}};
+ no_rep_s:'প্রথম হিসাব শেষ হলে এখানে জমা থাকবে।',version:'সংস্করণ',nav_users:'ইউজার রিপোর্ট',pct_t:'Admin ভাগ (%)',pct_s:'০-১০০ এর মধ্যে দিন। প্রতিটি অফারের ডলার/পয়েন্ট থেকে এই শতাংশ কাটা হবে। যেমন ৪০ দিলে আপনি ৪০% পাবেন, ইউজার ৬০%।',pct_ph:'0-100',pct_bad:'Admin ভাগ ০ থেকে ১০০ এর মধ্যে একটি সংখ্যা হতে হবে',k_admin:'Admin ভাগ',c_admin:'Admin',dl:'ডাউনলোড',dl_x:'Excel ডাউনলোড',dl_admin:'Admin Excel',dl_all:'সব ডাউনলোড',saved:'সেভ হয়েছে:',show_f:'ফোল্ডার দেখুন',saved_n:n=>`${n} টি ফাইল সেভ হয়েছে`,u_sub:'নির্বাচিত হিসাবের প্রতিজনের জন্য আলাদা Excel ফাইল। প্রতিটি ফাইলে শুধু তার নিজের তথ্য থাকে।',u_none:'কোনো হিসাব নির্বাচিত নেই',u_none_s:'ইতিহাস থেকে একটি হিসাব খুলুন (বা নতুন হিসাব করুন), তার লোকজন এখানে দেখাবে।',u_src:'হিসাব',net_u:'Net (ইউজার)',ids:'ID',share_note:'Admin ভাগ'}};
 const T=(k,...a)=>{const v=(L[S.lang]||L.en)[k];return typeof v==='function'?v(...a):v};
 
 
@@ -329,7 +329,7 @@ function render(){
   setBadge();
   const v=$('#view');
   v.innerHTML=S.page==='history'?viewHistory():S.page==='users'?viewUsers():(S.stage==='input'?viewInput():S.stage==='run'?viewRun():viewResult());
-  v.firstElementChild&&v.firstElementChild.classList.add('fade');
+  
   if(S.page==='new'&&S.stage==='input')bindInput();
   if(S.page==='new'&&S.stage==='run')updateRun();
 }
@@ -444,6 +444,7 @@ function viewResult(){
   return `
   <div class="bar"><div class="t"><div class="ico">${ic('ok')}</div><div><b>${esc(r.file)}</b><small>${esc(r.date)} · ${t.rows} ${T('rows')} · ${r.unit==='USD'?'USD (Payout)':'Points'} · ${T('share_note')} ${+(r.pct||0)}%</small></div></div>
     <button class="btn primary" onclick="dlMain()">${ic('download')} ${T('dl_x')}</button>
+    <button class="btn" onclick="dlAdmin()">${ic('percent')} ${T('dl_admin')}</button>
     <button class="btn" onclick="newRun()">${ic('plus')} ${T('nav_new')}</button></div>
   <div class="kpis">
     <div class="card kpi"><small>${T('k_names')}</small><b>${t.names}</b></div>
@@ -496,6 +497,8 @@ function toast(msg,path){const e=$('#toast');e.innerHTML=ic('ok')+`<span>${esc(m
   e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),9000)}
 function dlDone(r,many){if(!r)return;if(r.ok)toast(many?T('saved_n',r.n)+' → '+r.path:T('saved')+' '+r.path,r.path);else if(!r.cancel)alert(r.msg||'Error')}
 async function dlMain(){dlDone(await api().export_main(S.result.hid))}
+async function dlAdmin(){dlDone(await api().export_admin(S.result.hid))}
+async function dlAdminH(id){dlDone(await api().export_admin(id))}
 async function dlHist(id){dlDone(await api().export_main(id))}
 async function dlUser(i){dlDone(await api().export_user(S.result.hid,S.ulist[i]))}
 async function dlAll(){dlDone(await api().export_all_users(S.result.hid),true)}
@@ -510,6 +513,7 @@ function viewHistory(){
      <div class="num"><small>Net · ${T('k_admin')} ${+(x.pct||0)}%: ${fmtU(x.admin||0,x.unit)}</small><b>${fmtU(x.net,x.unit)}</b></div>
      <div class="acts"><button class="btn sm primary" onclick="viewHist('${x.id}')">${T('view')}</button>
        <button class="btn sm" onclick="dlHist('${x.id}')" title="${T('dl_x')}">${ic('download')}</button>
+       <button class="btn sm" onclick="dlAdminH('${x.id}')" title="${T('dl_admin')}">${ic('percent')}</button>
        <button class="btn sm danger" onclick="delHist('${x.id}')" title="${T('del')}">${ic('trash')}</button></div></div>`).join('')+`</div>`
    :`<div class="card big-empty"><div class="ico">${ic('hist')}</div><b>${T('no_rep')}</b><p>${T('no_rep_s')}</p></div>`);
 }
