@@ -27,8 +27,12 @@ class Api:
 
     # ---- অবস্থা ----
     def get_state(self):
-        return {"email": self._cfg.get("email", ""), "theme": self._cfg.get("theme", "dark"),
+        return {"email": self._cfg.get("email", ""), "theme": self._cfg.get("theme", "dark"), "lang": self._cfg.get("lang", "en"),
                 "history": engine.list_history(), "version": VERSION}
+
+    def set_lang(self, lang):
+        self._cfg["lang"] = "bn" if lang == "bn" else "en"
+        engine.save_cfg(self._cfg)
 
     def set_theme(self, t):
         self._cfg["theme"] = t
@@ -38,9 +42,10 @@ class Api:
     def pick_file(self):
         import webview
         opener = webview.FileDialog.OPEN if hasattr(webview, "FileDialog") else webview.OPEN_DIALOG
+        d = self._cfg.get("dir", "")
         r = self._window.create_file_dialog(
-            opener, directory=self._cfg.get("dir", ""),
-            file_types=("CSV / Excel (*.csv;*.xlsx;*.xls)", "All files (*.*)"))
+            opener, directory=d if d and os.path.isdir(d) else "",
+            file_types=("CSV or Excel (*.csv;*.xlsx;*.xls)", "All files (*.*)"))
         if not r:
             return None
         p = r[0] if isinstance(r, (list, tuple)) else r
@@ -60,11 +65,11 @@ class Api:
     # ---- কাজ ----
     def start(self, path, email, password):
         if self._running:
-            return {"ok": False, "msg": "আগের কাজ চলছে"}
+            return {"ok": False, "msg": "A report is already running"}
         if not path or not os.path.isfile(path):
-            return {"ok": False, "msg": "ফাইলটি পাওয়া যায়নি"}
+            return {"ok": False, "msg": "File not found"}
         if not email or not password:
-            return {"ok": False, "msg": "Email ও password দিন"}
+            return {"ok": False, "msg": "Enter email and password"}
         self._cfg["email"] = email
         engine.save_cfg(self._cfg)
         self._cancel, self._running, self._src = False, True, path
@@ -142,15 +147,43 @@ def fatal(msg):
 
 def main():
     if not webview2_ok():
-        fatal("এই অ্যাপ চালাতে Microsoft Edge WebView2 লাগে।\n\n"
-              "ডাউনলোড: https://go.microsoft.com/fwlink/p/?LinkId=2124703\n"
-              "ইনস্টল করে অ্যাপ আবার খুলুন।")
+        fatal("This app needs Microsoft Edge WebView2.\n\n"
+              "Download: https://go.microsoft.com/fwlink/p/?LinkId=2124703\n"
+              "Install it, then open the app again.")
         return
+    if sys.platform.startswith("win"):
+        try:  # own taskbar identity so Windows shows our icon
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("ZVault.GR.Desktop")
+        except Exception:
+            pass
     import webview
     api = Api()
     w = webview.create_window("Z-Vault (GR)", res_path("web", "index.html"), js_api=api,
-                              width=1180, height=800, min_size=(940, 640), background_color="#09090D")
+                              width=1366, height=860, min_size=(960, 640), background_color="#09090D")
     api.set_window(w)
+
+    def set_icon():  # taskbar / title-bar icon = GR monogram (the exe/shortcut keeps the full logo)
+        if not sys.platform.startswith("win"):
+            return
+        try:
+            import ctypes
+            from ctypes import wintypes
+            u = ctypes.windll.user32
+            u.FindWindowW.restype = wintypes.HWND
+            u.LoadImageW.restype = wintypes.HANDLE
+            u.LoadImageW.argtypes = [wintypes.HINSTANCE, wintypes.LPCWSTR, wintypes.UINT, ctypes.c_int, ctypes.c_int, wintypes.UINT]
+            u.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+            hwnd = u.FindWindowW(None, "Z-Vault (GR)")
+            ico = res_path("assets", "taskbar.ico")
+            if hwnd and os.path.isfile(ico):
+                for which, metric in ((1, 11), (0, 49)):  # ICON_BIG/SM_CXICON, ICON_SMALL/SM_CXSMICON
+                    sz = u.GetSystemMetrics(metric)
+                    h = u.LoadImageW(None, ico, 1, sz, sz, 0x10)
+                    if h:
+                        u.SendMessageW(hwnd, 0x80, which, h)
+        except Exception:
+            traceback.print_exc()
 
     def setup_drop():  # ফাইল টেনে ছেড়ে দেওয়া (সম্ভব না হলে চুপচাপ বাদ, "বাছুন" বাটন আছে)
         try:
@@ -166,10 +199,11 @@ def main():
         except Exception:
             traceback.print_exc()
     w.events.loaded += setup_drop
+    w.events.loaded += set_icon
     try:
         webview.start(gui="edgechromium" if sys.platform.startswith("win") else None)
     except Exception as e:
-        fatal("অ্যাপ চালু করা যায়নি:\n" + str(e))
+        fatal("The app could not start:\n" + str(e))
 
 
 if __name__ == "__main__":

@@ -50,30 +50,30 @@ def pick_cols(t):
 
 def run_job(path, email, password, log, progress, cancelled, delay=0.3, client_factory=AdminClient):
     """মূল কাজ। dict ফেরত দেয়: out, summary, detail, offers, df, unit।"""
-    log("ফাইল পড়ছি...")
+    log("Reading file...")
     df = load_file(path)
     ids = sorted(df["user"].unique(), key=int)
-    log(f"{len(df)} টি সারি, {len(ids)} জন ইউজার পাওয়া গেছে।")
-    log("Admin এ লগইন করছি...")
+    log(f"{len(df)} rows, {len(ids)} users found.")
+    log("Logging in to admin...")
     c = client_factory(email, password)
     c.login()
-    log("লগইন সফল ✔ — নাম খুঁজছি...")
+    log("Login OK ✔ - looking up names...")
     names = {}
     for i, uid in enumerate(ids, 1):
         if cancelled():
-            raise RuntimeError("বাতিল করা হয়েছে")
+            raise RuntimeError("Cancelled")
         names[uid] = c.get_name(uid)
         progress(i, len(ids))
         if not names[uid]:
-            log(f"⚠ ID {uid} এর নাম পাওয়া যায়নি")
+            log(f"⚠ Name not found for ID {uid}")
         time.sleep(delay)
     summary, detail, offers, rows, rejected = aggregate(df, names)
     out = os.path.join(os.path.dirname(os.path.abspath(path)),
-                       "hisab_" + os.path.splitext(os.path.basename(path))[0] + ".xlsx")
+                       "Z-Vault_Report_" + os.path.splitext(os.path.basename(path))[0] + ".xlsx")
     write_report(out, summary, detail, offers, rows, rejected)
     if not df.attrs.get("has_points", True):
-        log("ℹ ফাইলে Reward/Points কলাম নেই, তাই Payout (USD) দিয়ে হিসাব করা হয়েছে।")
-    log(f"✔ Excel তৈরি: {out}")
+        log("ℹ No Reward/Points column in the file, so Payout (USD) was used.")
+    log(f"✔ Excel created: {out}")
     return {"out": out, "summary": summary, "detail": detail, "offers": offers, "df": df, "unit": unit(df)}
 
 

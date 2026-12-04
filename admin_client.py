@@ -34,7 +34,7 @@ class AdminClient:
         pw = soup.find("input", {"type": "password"})
         if not pw:
             self._dump("login_page.html", r.text)
-            raise AdminError("লগইন ফর্মে password ফিল্ড পাওয়া যায়নি (debug/login_page.html দেখুন)")
+            raise AdminError("Password field not found on the login form (see debug/login_page.html)")
         form = pw.find_parent("form")
         data = {}
         for i in form.find_all(["input", "select", "textarea"]):
@@ -44,13 +44,13 @@ class AdminClient:
         user_in = next((i for i in form.find_all("input")
                         if i.get("name") and i.get("type", "text") in ("email", "text")), None)
         if not user_in:
-            raise AdminError("লগইন ফর্মে email ফিল্ড পাওয়া যায়নি")
+            raise AdminError("Email field not found on the login form")
         data[user_in["name"]] = self.email
         action = urljoin(r.url, form.get("action") or r.url)
         r2 = self.s.post(action, data=data, timeout=30, allow_redirects=True)
         if BeautifulSoup(r2.text, "lxml").find("input", {"type": "password"}):
             self._dump("login_failed.html", r2.text)
-            raise AdminError("লগইন ব্যর্থ — email/password ঠিক আছে? (reCAPTCHA/2FA থাকলে এই পদ্ধতি চলবে না)")
+            raise AdminError("Login failed. Are the email and password correct? (This method does not work with reCAPTCHA or 2FA.)")
         self._landing = r2
 
     # ---------- Users পেজ ও সার্চ ফর্ম ----------
@@ -67,7 +67,7 @@ class AdminClient:
                 self._detect_search(r)
                 return
         self._dump("landing.html", self._landing.text)
-        raise AdminError("Users পেজ পাওয়া যায়নি — .env এ ADMIN_USERS_URL দিন")
+        raise AdminError("Users page not found. Set ADMIN_USERS_URL.")
 
     def _detect_search(self, resp):
         if self.param:

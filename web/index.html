@@ -1,37 +1,41 @@
 <!doctype html>
-<html lang="bn" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Z-Vault (GR)</title>
 <style>
 :root{
-  --bg:#F7F4F7; --surface:#FFFFFF; --surface2:#FBF7FA; --text:#17131A; --muted:#756B7A; --line:#ECE4EA;
-  --accent:#E5147A; --accent2:#FF4F9E; --accent-soft:#FFE9F3; --ok:#12A150; --ok-soft:#E7F7EE;
+  --bg:#F4F6FB; --surface:#FFFFFF; --surface2:#F7F8FC; --text:#14172B; --muted:#6B7191; --line:#E6E9F3;
+  --accent:#6366F1; --accent2:#8B5CF6; --accent-soft:#EEEEFE; --ok:#12A150; --ok-soft:#E7F7EE;
   --bad:#E5484D; --bad-soft:#FDECEC; --warn:#C77700; --warn-soft:#FFF3DC;
   --shadow:0 1px 2px rgba(20,24,40,.04),0 8px 24px -12px rgba(40,44,100,.14);
-  --side:#FFFFFF; --ring:rgba(229,20,122,.25);
+  --side:#FFFFFF; --ring:rgba(99,102,241,.22);
 }
 [data-theme="dark"]{
-  --bg:#09090D; --surface:#13131A; --surface2:#1A1A24; --text:#F4EFF3; --muted:#9A8F9C; --line:#2A2530;
-  --accent:#FF2E93; --accent2:#FF6BB3; --accent-soft:#2A1220; --ok:#3DDC97; --ok-soft:#12302A;
+  --bg:#0A0B18; --surface:#13152A; --surface2:#191C36; --text:#EEF0FF; --muted:#8E94B8; --line:#262A4A;
+  --accent:#8B8BFF; --accent2:#A78BFA; --accent-soft:#222558; --ok:#3DDC97; --ok-soft:#12302A;
   --bad:#FF7A80; --bad-soft:#3A1B25; --warn:#FFC25C; --warn-soft:#3A2D12;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.6);
-  --side:#0D0D12; --ring:rgba(255,46,147,.35);
+  --side:#0F1128; --ring:rgba(139,139,255,.3);
 }
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/Inter-Regular.otf)}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/Inter-SemiBold.otf)}
+@font-face{font-family:Inter;font-weight:700;src:url(fonts/Inter-Bold.otf)}
+@font-face{font-family:Inter;font-weight:800;src:url(fonts/Inter-ExtraBold.otf)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{font-family:"Segoe UI","Nirmala UI","Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--text);
+body{font-family:Inter,"Segoe UI","Nirmala UI","Noto Sans Bengali",system-ui,sans-serif;background:var(--bg);color:var(--text);
   font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow:hidden;user-select:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 input{font:inherit;color:inherit}
 svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.app{display:grid;grid-template-columns:236px 1fr;height:100vh}
+.app{display:grid;grid-template-columns:232px 1fr;height:100vh}
 
 /* sidebar */
 .side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 14px}
 .brand{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 6px 22px}
-.brand img{width:100%;max-width:170px;height:auto;border-radius:24px;box-shadow:0 14px 34px -14px rgba(255,31,138,.6);display:block}
+.brand img{width:100%;max-width:170px;height:auto;border-radius:24px;box-shadow:0 14px 34px -14px rgba(99,102,241,.55);display:block}
 .brand small{color:var(--muted);font-size:12px;font-weight:600}
 .nav{display:flex;flex-direction:column;gap:4px}
 .nav button{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--muted);font-weight:600;text-align:left;transition:.15s}
@@ -42,10 +46,11 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .side .grow{flex:1}
 .theme{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface2);color:var(--muted);font-weight:600;width:100%;transition:.15s}
 .theme:hover{color:var(--text)}
+.theme.lang{margin-bottom:8px}.theme em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:2px 9px;border-radius:99px}
 .ver{color:var(--muted);font-size:11px;text-align:center;margin-top:10px;opacity:.7}
 
 /* main */
-.main{overflow:auto;padding:30px 38px 40px}
+.main{overflow:auto;padding:28px 30px 40px}
 .wrap{max-width:1120px;margin:0 auto}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}
 .head h1{font-size:26px;letter-spacing:-.02em}
@@ -89,10 +94,11 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .form h3{font-size:16px}
 .field label{display:block;font-weight:700;font-size:12.5px;color:var(--muted);margin-bottom:6px}
 .inp{position:relative}
-.inp svg.i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.inp>svg.i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
 .inp input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);padding:0 44px 0 42px;outline:0;transition:.15s;user-select:text}
 .inp input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--ring);background:var(--surface)}
-.inp .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:8px;border-radius:8px;color:var(--muted)}
+.inp .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border-radius:8px;color:var(--muted)}
+.inp .eye svg{position:static;transform:none}
 .inp .eye:hover{color:var(--text);background:var(--surface)}
 .note{display:flex;gap:10px;padding:11px 13px;border-radius:12px;background:var(--accent-soft);color:var(--text);font-size:12.5px}
 .note svg{color:var(--accent);margin-top:2px}
@@ -133,7 +139,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .kpi .neg{color:var(--bad)}.kpi .pos{color:var(--ok)}
 .warn{display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:14px;background:var(--warn-soft);color:var(--text);margin-bottom:18px;border:1px solid var(--warn)}
 .warn svg{color:var(--warn)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
 .cols>*{min-width:0}
 .tscroll{overflow-x:auto}
 .tcard{overflow:hidden}
@@ -141,7 +147,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .tools h3{font-size:15px}
 .tools .inp{width:240px}
 .tools .inp input{height:38px;padding-left:38px;border-radius:10px}
-.tools .inp svg.i{left:12px;width:16px;height:16px}
+.tools .inp>svg.i{left:12px;width:16px;height:16px}
 table{width:100%;border-collapse:collapse}
 th{font-size:12px;color:var(--muted);text-align:right;padding:10px 14px;background:var(--surface2);border-block:1px solid var(--line);font-weight:700;white-space:nowrap;cursor:pointer}
 th:first-child{text-align:left;padding-left:18px}
@@ -158,7 +164,7 @@ tr.row:hover td{background:var(--surface2)}
 .nm .ch{color:var(--muted);transition:.15s;width:15px;height:15px}
 tr.open .ch{transform:rotate(90deg)}
 .neg{color:var(--bad)} .muted{color:var(--muted)}
-.netc{min-width:150px}
+.netc{min-width:130px}
 .netc .v{font-weight:800}
 .netc .b{height:5px;border-radius:9px;background:var(--line);margin-top:5px;overflow:hidden}
 .netc .b i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
@@ -190,7 +196,7 @@ tr.nf .av{background:var(--warn)!important}
 .big-empty .ico{width:64px;height:64px;border-radius:20px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin:0 auto 14px}
 .big-empty .ico svg{width:30px;height:30px}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px;border:2px solid var(--bg)}
-@media (max-width:1440px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1180px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1060px){.kpis{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:1fr}}
 @media (max-width:860px){.app{grid-template-columns:72px 1fr}.nav button span,.brand small,.theme span,.ver,.nav .badge{display:none}.brand img{border-radius:14px}.main{padding:22px 20px}.run{grid-template-columns:1fr}}
 .fade{animation:fade .28s ease}
@@ -199,17 +205,18 @@ tr.nf .av{background:var(--warn)!important}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
-  <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF2E93"/><stop offset="1" stop-color="#FF6BB3"/></linearGradient>
+  <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
 </defs></svg>
 <div class="app">
   <aside class="side">
-    <div class="brand"><img src="logo.png" alt="Z-Vault (GR)"><small>নাম অনুযায়ী হিসাব</small></div>
+    <div class="brand"><img src="logo.png" alt="Z-Vault (GR)"><small data-i="brand_sub"></small></div>
     <nav class="nav">
-      <button id="nav-new" onclick="nav('new')"><svg class="i" id="i-plus"></svg><span>নতুন হিসাব</span></button>
-      <button id="nav-history" onclick="nav('history')"><svg class="i" id="i-hist"></svg><span>ইতিহাস</span><em class="badge" id="hbadge" style="font-style:normal">0</em></button>
+      <button id="nav-new" onclick="nav('new')"><svg class="i" id="i-plus"></svg><span data-i="nav_new"></span></button>
+      <button id="nav-history" onclick="nav('history')"><svg class="i" id="i-hist"></svg><span data-i="nav_hist"></span><em class="badge" id="hbadge" style="font-style:normal">0</em></button>
     </nav>
     <div class="grow"></div>
-    <button class="theme" onclick="toggleTheme()" title="থিম বদলান"><svg class="i" id="i-theme"></svg><span id="theme-l">ডার্ক মোড</span></button>
+    <button class="theme lang" onclick="toggleLang()"><svg class="i" id="i-lang"></svg><span><span data-i="lang"></span></span><em id="lang-cur"></em></button>
+    <button class="theme" onclick="toggleTheme()"><svg class="i" id="i-theme"></svg><span id="theme-l"></span></button>
     <div class="ver" id="ver"></div>
   </aside>
   <main class="main"><div class="wrap" id="view"></div></main>
@@ -222,6 +229,7 @@ const IC={
  plus:'<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
  moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+ globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
  eyeoff:'<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/>',
  folder:'<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
@@ -242,25 +250,53 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=s=>document.querySelector(s);
 
 const S={page:'new',stage:'input',file:null,email:'',pass:'',showPass:false,result:null,sort:{k:'net',d:-1},q:'',open:new Set(),
-  running:false,prog:[0,0],t0:0,logs:[],err:null,history:[],theme:'dark',showLog:false,ready:false,version:''};
+  running:false,prog:[0,0],t0:0,logs:[],err:null,history:[],theme:'dark',lang:'en',showLog:false,ready:false,version:''};
 const api=()=>window.pywebview&&window.pywebview.api;
+const L={
+en:{brand_sub:'Name-wise report',nav_new:'New Report',nav_hist:'History',theme_title:'Switch theme',dark:'Dark mode',light:'Light mode',lang:'Language',lang_cur:'English',
+ in_sub:'Add the monthly file. Each User ID is looked up in the admin panel and totals are grouped by name.',s1:'Choose file',s2:'Admin login',s3:'View results',
+ remove:'Remove',other_file:'Click or drop here to use a different file',drop_t:'Drop your file here',drop_s:'or click to browse your computer',showhide:'Show / hide',
+ pw_note:'Your password is never saved. It is only used to log in for this job. Results stay on your computer.',start:'Start report',ready:'Ready. Click start',need:'Add a file, email and password to start',
+ bad_file:'Please choose a CSV or Excel file',cancelling:'Cancelling...',stopped_h:'Report stopped',running_h:'Report running',cancel:'Cancel',logging:'Logging in...',connecting:'Connecting to the admin panel',
+ searched:'Searched',elapsed:'Elapsed',remaining:'Remaining (est.)',hide_log:'Hide log',show_log:'Show log',err_h:'An error occurred',retry:'Try again',looking:'Looking up names...',
+ looking_s:'Each User ID is searched in the admin panel',stopped:'Stopped',rows:'rows',open_x:'Open Excel',folder:'Folder',k_names:'Total names',k_conv:'Conversions',k_net:'Net total',
+ missing:n=>`<b>${n} ID(s)</b> were not found in admin. They appear as "⚠ NOT FOUND" in the table.`,res_by:'Results by name',search:'Search name...',no_res:'No results',c_name:'Name',c_conv:'Conversions',
+ c_offer:'Offer',c_count:'Count',top:'Top offers',hist_sub:'Previous reports. Click View to open one again.',people:'people',view:'View',del:'Delete',no_rep:'No reports yet',
+ no_rep_s:'Your finished reports will be saved here.',version:'Version'},
+bn:{brand_sub:'নাম অনুযায়ী হিসাব',nav_new:'নতুন হিসাব',nav_hist:'ইতিহাস',theme_title:'থিম বদলান',dark:'ডার্ক মোড',light:'লাইট মোড',lang:'ভাষা',lang_cur:'বাংলা',
+ in_sub:'মাসের ফাইল দিন — প্রতিটি User ID এর নাম admin থেকে এনে নাম অনুযায়ী মোট বের করব।',s1:'ফাইল বাছুন',s2:'Admin লগইন',s3:'হিসাব দেখুন',
+ remove:'সরান',other_file:'অন্য ফাইল দিতে এখানে ক্লিক করুন বা ছেড়ে দিন',drop_t:'ফাইলটি এখানে ছেড়ে দিন',drop_s:'অথবা ক্লিক করে কম্পিউটার থেকে বাছুন',showhide:'দেখান/লুকান',
+ pw_note:'Password কোথাও সেভ হয় না, শুধু এই কাজে লগইনের জন্য ব্যবহার হয়। ফলাফল আপনার কম্পিউটারেই থাকে।',start:'হিসাব শুরু করুন',ready:'প্রস্তুত — শুরু করুন',need:'ফাইল, email ও password দিলে চালু হবে',
+ bad_file:'শুধু CSV বা Excel ফাইল দিন',cancelling:'বাতিল হচ্ছে...',stopped_h:'হিসাব থামল',running_h:'হিসাব চলছে',cancel:'বাতিল',logging:'লগইন করছি...',connecting:'Admin panel এ সংযোগ হচ্ছে',
+ searched:'খোঁজা হয়েছে',elapsed:'সময় গেছে',remaining:'বাকি (আনুমানিক)',hide_log:'লগ লুকান',show_log:'লগ দেখান',err_h:'ত্রুটি হয়েছে',retry:'আবার চেষ্টা করুন',looking:'নামগুলো খুঁজছি...',
+ looking_s:'প্রতিটি User ID admin এ সার্চ হচ্ছে',stopped:'কাজ থেমে গেছে',rows:'সারি',open_x:'Excel খুলুন',folder:'ফোল্ডার',k_names:'মোট নাম',k_conv:'কনভার্শন',k_net:'Net মোট',
+ missing:n=>`<b>${n} টি ID</b> এর নাম admin এ পাওয়া যায়নি — টেবিলে "⚠ NOT FOUND" নামে আছে।`,res_by:'নাম অনুযায়ী ফলাফল',search:'নাম খুঁজুন...',no_res:'কোনো ফলাফল নেই',c_name:'নাম',c_conv:'কনভার্শন',
+ c_offer:'অফার',c_count:'সংখ্যা',top:'অফার অনুযায়ী (শীর্ষ)',hist_sub:'আগের হিসাবগুলো — ক্লিক করে আবার দেখুন।',people:'জন',view:'দেখুন',del:'মুছুন',no_rep:'এখনও কোনো হিসাব নেই',
+ no_rep_s:'প্রথম হিসাব শেষ হলে এখানে জমা থাকবে।',version:'সংস্করণ'}};
+const T=(k,...a)=>{const v=(L[S.lang]||L.en)[k];return typeof v==='function'?v(...a):v};
 
-/* ---------- থিম ---------- */
+
+/* theme */
 function effTheme(){return S.theme==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):S.theme}
 function applyTheme(){const t=effTheme();document.documentElement.dataset.theme=t;
-  $('#i-theme').innerHTML=IC[t==='dark'?'sun':'moon'];$('#theme-l').textContent=t==='dark'?'লাইট মোড':'ডার্ক মোড'}
+  $('#i-theme').innerHTML=IC[t==='dark'?'sun':'moon'];$('#theme-l').textContent=t==='dark'?L[S.lang].light:L[S.lang].dark}
+function applyLang(){document.documentElement.lang=S.lang;
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T(e.dataset.i));
+  $('#lang-cur').textContent=T('lang_cur');$('#theme-l').parentElement.title=T('theme_title');
+  $('#ver').textContent=T('version')+' '+S.version;applyTheme()}
+function toggleLang(){S.lang=S.lang==='en'?'bn':'en';applyLang();render();api()&&api().set_lang(S.lang)}
 function toggleTheme(){S.theme=effTheme()==='dark'?'light':'dark';applyTheme();api()&&api().set_theme(S.theme)}
 
-/* ---------- সংখ্যা ---------- */
+/* numbers */
 const fmt=v=>{const u=S.result?S.result.unit:'Points';
   if(u==='Points')return Math.round(v).toLocaleString('en-US');
   return (v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const fmtU=(v,u)=>{const o=S.result;S.result={unit:u};const r=fmt(v);S.result=o;return r};
-const colors=['#FF2E93','#E11D74','#F59E0B','#10B981','#06B6D4','#8B5CF6','#3B82F6','#EF4444'];
+const colors=['#6366F1','#EC4899','#F59E0B','#10B981','#06B6D4','#8B5CF6','#3B82F6','#EF4444'];
 const colorOf=n=>{let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return colors[h%colors.length]};
 const ini=n=>n.startsWith('⚠')?'!':(n.trim()[0]||'?').toUpperCase();
 
-/* ---------- নেভিগেশন ---------- */
+/* navigation */
 function nav(p){S.page=p;render()}
 function setBadge(){$('#hbadge').textContent=S.history.length}
 function render(){
@@ -273,47 +309,47 @@ function render(){
   if(S.page==='new'&&S.stage==='run')updateRun();
 }
 
-/* ---------- ইনপুট ---------- */
+/* input */
 function viewInput(){
   const f=S.file, ready=f&&S.email&&S.pass;
   const base=f?f.split(/[\\/]/).pop():'', dir=f?f.slice(0,f.length-base.length):'';
   return `
-  <div class="head"><div><h1>নতুন হিসাব</h1><p>মাসের ফাইল দিন — প্রতিটি User ID এর নাম admin থেকে এনে নাম অনুযায়ী মোট বের করব।</p></div></div>
+  <div class="head"><div><h1>${T('nav_new')}</h1><p>${T('in_sub')}</p></div></div>
   <div class="steps">
-    <div class="step ${f?'done':''}"><i>${f?'✓':'১'}</i>ফাইল বাছুন</div>
-    <div class="step ${S.email&&S.pass?'done':''}"><i>${S.email&&S.pass?'✓':'২'}</i>Admin লগইন</div>
-    <div class="step"><i>৩</i>হিসাব দেখুন</div>
+    <div class="step ${f?'done':''}"><i>${f?'✓':'1'}</i>${T('s1')}</div>
+    <div class="step ${S.email&&S.pass?'done':''}"><i>${S.email&&S.pass?'✓':'2'}</i>${T('s2')}</div>
+    <div class="step"><i>3</i>${T('s3')}</div>
   </div>
   <div class="grid2">
     <div class="card drop" id="drop" onclick="pick()">
       ${f?`<div class="file" onclick="event.stopPropagation()"><div class="ico">${ic('sheet')}</div>
         <div style="min-width:0"><b title="${esc(base)}">${esc(base)}</b><small title="${esc(dir)}">${esc(dir)}</small></div>
-        <button title="সরান" onclick="clearFile(event)">${ic('x')}</button></div>
-        <p style="margin-top:16px">অন্য ফাইল দিতে এখানে ক্লিক করুন বা ছেড়ে দিন</p>`
-      :`<div class="ico">${ic('upload')}</div><h3>ফাইলটি এখানে ছেড়ে দিন</h3><p>অথবা ক্লিক করে কম্পিউটার থেকে বাছুন</p>
+        <button title="${T('remove')}" onclick="clearFile(event)">${ic('x')}</button></div>
+        <p style="margin-top:16px">${T('other_file')}</p>`
+      :`<div class="ico">${ic('upload')}</div><h3>${T('drop_t')}</h3><p>${T('drop_s')}</p>
         <div class="chips"><span class="chip">.CSV</span><span class="chip">.XLSX</span><span class="chip">.XLS</span></div>`}
     </div>
     <div class="card form">
-      <h3>Admin লগইন</h3>
+      <h3>${T('s2')}</h3>
       <div class="field"><label>Email</label><div class="inp">${ic('mail')}<input id="em" type="text" placeholder="admin@genzreward.com" value="${esc(S.email)}" autocomplete="off"></div></div>
       <div class="field"><label>Password</label><div class="inp">${ic('lock')}<input id="pw" type="${S.showPass?'text':'password'}" placeholder="••••••••" value="${esc(S.pass)}" autocomplete="off">
-        <button class="eye" onclick="togglePass()" title="দেখান/লুকান">${ic(S.showPass?'eyeoff':'eye')}</button></div></div>
-      <div class="note">${ic('info')}<span>Password কোথাও সেভ হয় না, শুধু এই কাজে লগইনের জন্য ব্যবহার হয়। ফলাফল আপনার কম্পিউটারেই থাকে।</span></div>
+        <button class="eye" onclick="togglePass()" title="${T('showhide')}">${ic(S.showPass?'eyeoff':'eye')}</button></div></div>
+      <div class="note">${ic('info')}<span>${T('pw_note')}</span></div>
     </div>
   </div>
-  <div class="go"><button class="btn primary lg" id="go" onclick="start()" ${ready?'':'disabled'}>${ic('play')} হিসাব শুরু করুন</button>
-    <span class="hint" id="gohint">${ready?'প্রস্তুত — শুরু করুন':'ফাইল, email ও password দিলে চালু হবে'}</span></div>`;
+  <div class="go"><button class="btn primary lg" id="go" onclick="start()" ${ready?'':'disabled'}>${ic('play')} ${T('start')}</button>
+    <span class="hint" id="gohint">${ready?T('ready'):T('need')}</span></div>`;
 }
 function bindInput(){
   $('#em').oninput=e=>{S.email=e.target.value;refreshGo()};$('#pw').oninput=e=>{S.pass=e.target.value;refreshGo()};
   $('#pw').onkeydown=e=>{if(e.key==='Enter')start()};$('#em').onkeydown=e=>{if(e.key==='Enter')$('#pw').focus()};
 }
-function refreshGo(){const ok=S.file&&S.email&&S.pass;const b=$('#go');if(b)b.disabled=!ok;$('#gohint').textContent=ok?'প্রস্তুত — শুরু করুন':'ফাইল, email ও password দিলে চালু হবে';
-  const st=document.querySelectorAll('.step');if(st[1]){st[1].classList.toggle('done',!!(S.email&&S.pass));st[1].firstChild.textContent=S.email&&S.pass?'✓':'২'}}
+function refreshGo(){const ok=S.file&&S.email&&S.pass;const b=$('#go');if(b)b.disabled=!ok;$('#gohint').textContent=ok?T('ready'):T('need');
+  const st=document.querySelectorAll('.step');if(st[1]){st[1].classList.toggle('done',!!(S.email&&S.pass));st[1].firstChild.textContent=S.email&&S.pass?'✓':'2'}}
 function togglePass(){S.showPass=!S.showPass;const p=S.pass,e=S.email;render();$('#pw').focus()}
-async function pick(){if(!api())return;const p=await api().pick_file();if(p){S.file=p;render()}}
+async function pick(){if(!api())return;try{const p=await api().pick_file();if(p){S.file=p;render()}}catch(e){alert(String(e))}}
 function clearFile(e){e.stopPropagation();S.file=null;render()}
-window.onFileDropped=p=>{if(!p)return;if(!/\.(csv|xlsx|xls)$/i.test(p)){alert('শুধু CSV বা Excel ফাইল দিন');return}
+window.onFileDropped=p=>{if(!p)return;if(!/\.(csv|xlsx|xls)$/i.test(p)){alert(T('bad_file'));return}
   S.page='new';if(S.stage==='input'){S.file=p;render()}};
 ['dragover','drop'].forEach(ev=>window.addEventListener(ev,e=>e.preventDefault()));
 let dc=0;
@@ -321,29 +357,29 @@ window.addEventListener('dragenter',()=>{dc++;const d=$('#drop');d&&d.classList.
 window.addEventListener('dragleave',()=>{dc=Math.max(0,dc-1);if(!dc){const d=$('#drop');d&&d.classList.remove('over')}});
 window.addEventListener('drop',()=>{dc=0;const d=$('#drop');d&&d.classList.remove('over')});
 
-/* ---------- চালানো ---------- */
+/* run */
 async function start(){
   if(!(S.file&&S.email&&S.pass))return;
   const r=await api().start(S.file,S.email,S.pass);
   if(!r.ok){alert(r.msg);return}
   S.stage='run';S.running=true;S.prog=[0,0];S.t0=Date.now();S.logs=[];S.err=null;S.showLog=false;render();loop();
 }
-async function cancel(){await api().cancel();$('#runst')&&($('#runst').textContent='বাতিল হচ্ছে...')}
+async function cancel(){await api().cancel();$('#runst')&&($('#runst').textContent=T('cancelling'))}
 function viewRun(){
-  return `<div class="head"><div><h1>${S.err?'হিসাব থামল':'হিসাব চলছে'}</h1><p>${esc(S.file.split(/[\\/]/).pop())}</p></div>
-    <div><button class="btn danger" id="cbtn" onclick="cancel()">${ic('x')} বাতিল</button></div></div>
+  return `<div class="head"><div><h1>${S.err?T('stopped_h'):T('running_h')}</h1><p>${esc(S.file.split(/[\\/]/).pop())}</p></div>
+    <div><button class="btn danger" id="cbtn" onclick="cancel()">${ic('x')} ${T('cancel')}</button></div></div>
   <div class="card run">
     <div class="ring"><svg viewBox="0 0 180 180"><circle class="bg" cx="90" cy="90" r="78"/><circle class="fg" id="rf" cx="90" cy="90" r="78" stroke-dasharray="490.1" stroke-dashoffset="490.1"/></svg>
       <div class="pct"><div><span id="pc">0</span><small>%</small></div></div></div>
     <div>
-      <h2 id="runst">লগইন করছি...</h2><div class="sub" id="runsub">Admin panel এ সংযোগ হচ্ছে</div>
-      <div class="meta"><div><small>খোঁজা হয়েছে</small><b id="mp">0 / 0</b></div><div><small>সময় গেছে</small><b id="mt">0s</b></div><div><small>বাকি (আনুমানিক)</small><b id="me">—</b></div></div>
+      <h2 id="runst">${T('logging')}</h2><div class="sub" id="runsub">${T('connecting')}</div>
+      <div class="meta"><div><small>${T('searched')}</small><b id="mp">0 / 0</b></div><div><small>${T('elapsed')}</small><b id="mt">0s</b></div><div><small>${T('remaining')}</small><b id="me">—</b></div></div>
       <div class="lastlog" id="ll">—</div>
-      <button class="btn sm" onclick="toggleLog()">${ic('term')} লগ ${S.showLog?'লুকান':'দেখান'}</button>
+      <button class="btn sm" onclick="toggleLog()">${ic('term')} ${S.showLog?T('hide_log'):T('show_log')}</button>
     </div>
   </div>
-  ${S.err?`<div class="err">${ic('alert')}<div><b>ত্রুটি হয়েছে</b><div style="margin-top:2px">${esc(S.err)}</div>
-     <div style="margin-top:12px;display:flex;gap:8px"><button class="btn sm" onclick="backToInput()">আবার চেষ্টা করুন</button></div></div></div>`:''}
+  ${S.err?`<div class="err">${ic('alert')}<div><b>${T('err_h')}</b><div style="margin-top:2px">${esc(S.err)}</div>
+     <div style="margin-top:12px;display:flex;gap:8px"><button class="btn sm" onclick="backToInput()">${T('retry')}</button></div></div></div>`:''}
   ${S.showLog?`<div class="card logbox" id="lb">${esc(S.logs.join('\n'))}</div>`:''}`;
 }
 function toggleLog(){S.showLog=!S.showLog;render()}
@@ -354,10 +390,10 @@ function updateRun(){
   const rf=$('#rf');if(!rf)return;rf.style.strokeDashoffset=490.1*(1-p);$('#pc').textContent=Math.round(p*100);
   $('#mp').textContent=`${i} / ${n}`;$('#mt').textContent=dur(el);
   $('#me').textContent=i>2&&n?dur(el/i*(n-i)):'—';
-  if(n){$('#runst').textContent='নামগুলো খুঁজছি...';$('#runsub').textContent='প্রতিটি User ID admin এ সার্চ হচ্ছে'}
+  if(n){$('#runst').textContent=T('looking');$('#runsub').textContent=T('looking_s')}
   $('#ll').textContent=S.logs.length?S.logs[S.logs.length-1].split('\n').pop():'—';
   const lb=$('#lb');if(lb){lb.textContent=S.logs.join('\n');lb.scrollTop=lb.scrollHeight}
-  if(S.err){$('#runst').textContent='কাজ থেমে গেছে';rf.style.stroke='var(--bad)';const c=$('#cbtn');c&&(c.style.display='none')}
+  if(S.err){$('#runst').textContent=T('stopped');rf.style.stroke='var(--bad)';const c=$('#cbtn');c&&(c.style.display='none')}
 }
 async function loop(){
   while(S.running){
@@ -374,37 +410,37 @@ async function loop(){
   }
 }
 
-/* ---------- ফলাফল ---------- */
+/* results */
 function viewResult(){
   const r=S.result,t=r.totals;
   return `
-  <div class="bar"><div class="t"><div class="ico">${ic('ok')}</div><div><b>${esc(r.file)}</b><small>${esc(r.date)} · ${t.rows} সারি · ${r.unit==='USD'?'USD (Payout) হিসাবে':'Points হিসাবে'}</small></div></div>
-    <button class="btn primary" onclick="openX()">${ic('sheet')} Excel খুলুন</button>
-    <button class="btn" onclick="openD()">${ic('folder')} ফোল্ডার</button>
-    <button class="btn" onclick="newRun()">${ic('plus')} নতুন হিসাব</button></div>
+  <div class="bar"><div class="t"><div class="ico">${ic('ok')}</div><div><b>${esc(r.file)}</b><small>${esc(r.date)} · ${t.rows} ${T('rows')} · ${r.unit==='USD'?'USD (Payout)':'Points'}</small></div></div>
+    <button class="btn primary" onclick="openX()">${ic('sheet')} ${T('open_x')}</button>
+    <button class="btn" onclick="openD()">${ic('folder')} ${T('folder')}</button>
+    <button class="btn" onclick="newRun()">${ic('plus')} ${T('nav_new')}</button></div>
   <div class="kpis">
-    <div class="card kpi"><small>মোট নাম</small><b>${t.names}</b></div>
-    <div class="card kpi"><small>কনভার্শন</small><b>${t.conv.toLocaleString('en-US')}</b></div>
+    <div class="card kpi"><small>${T('k_names')}</small><b>${t.names}</b></div>
+    <div class="card kpi"><small>${T('k_conv')}</small><b>${t.conv.toLocaleString('en-US')}</b></div>
     <div class="card kpi"><small>Earned</small><b>${fmt(t.earned)}</b></div>
     <div class="card kpi"><small>Rejected</small><b class="${t.rej<0?'neg':''}">${fmt(t.rej)}</b></div>
-    <div class="card kpi net"><small>Net মোট</small><b>${fmt(t.net)}</b></div>
+    <div class="card kpi net"><small>${T('k_net')}</small><b>${fmt(t.net)}</b></div>
   </div>
-  ${t.missing?`<div class="warn">${ic('alert')}<span><b>${t.missing} টি ID</b> এর নাম admin এ পাওয়া যায়নি — টেবিলে "⚠ NOT FOUND" নামে আছে।</span></div>`:''}
+  ${t.missing?`<div class="warn">${ic('alert')}<span>${L[S.lang].missing(t.missing)}</span></div>`:''}
   <div class="cols">
-    <div class="card tcard"><div class="tools"><h3>নাম অনুযায়ী ফলাফল</h3>
-      <div class="inp">${ic('search')}<input id="q" placeholder="নাম খুঁজুন..." value="${esc(S.q)}"></div></div>
+    <div class="card tcard"><div class="tools"><h3>${T('res_by')}</h3>
+      <div class="inp">${ic('search')}<input id="q" placeholder="${T('search')}" value="${esc(S.q)}"></div></div>
       <div class="tscroll" id="tb">${tableHTML()}</div></div>
-    <div class="card side2"><h3>অফার অনুযায়ী (শীর্ষ)</h3>${offersHTML()}</div>
+    <div class="card side2"><h3>${T('top')}</h3>${offersHTML()}</div>
   </div>`;
 }
 function tableHTML(){
   const r=S.result,q=S.q.trim().toLowerCase();
   let rows=r.rows.filter(x=>x.name.toLowerCase().includes(q));
   const {k,d}=S.sort;rows=[...rows].sort((a,b)=>k==='name'?d*a.name.localeCompare(b.name):d*(a[k]-b[k]));
-  if(!rows.length)return `<div class="empty">কোনো ফলাফল নেই</div>`;
+  if(!rows.length)return `<div class="empty">${T('no_res')}</div>`;
   const max=Math.max(...r.rows.map(x=>Math.abs(x.net)),1);
   const th=(key,l)=>`<th onclick="sortBy('${key}')">${l}${k===key?`<span class="ar">${d<0?'↓':'↑'}</span>`:''}</th>`;
-  let h=`<table><thead><tr>${th('name','নাম')}${th('conv','কনভার্শন')}${th('earned','Earned')}${th('rej','Rejected')}${th('net','Net')}</tr></thead><tbody>`;
+  let h=`<table><thead><tr>${th('name',T('c_name'))}${th('conv',T('c_conv'))}${th('earned','Earned')}${th('rej','Rejected')}${th('net','Net')}</tr></thead><tbody>`;
   for(const x of rows){
     const o=S.open.has(x.name),nf=x.name.startsWith('⚠');
     h+=`<tr class="row ${o?'open':''} ${nf?'nf':''}" onclick="toggleRow(${JSON.stringify(x.name).replace(/"/g,'&quot;')})">
@@ -414,7 +450,7 @@ function tableHTML(){
       <td class="${x.rej<0?'neg':'muted'}">${x.rej?fmt(x.rej):'—'}</td>
       <td class="netc"><div class="v">${fmt(x.net)}</div><div class="b"><i style="width:${Math.max(2,Math.abs(x.net)/max*100)}%"></i></div></td></tr>`;
     if(o){const offs=(r.offers[x.name]||[]).slice().sort((a,b)=>b.net-a.net);
-      h+=`<tr class="sub"><td colspan="5"><table><thead><tr><th style="text-align:left">অফার</th><th>সংখ্যা</th><th>Earned</th><th>Rejected</th><th>Net</th></tr></thead><tbody>`+
+      h+=`<tr class="sub"><td colspan="5"><table><thead><tr><th style="text-align:left">${T('c_offer')}</th><th>${T('c_count')}</th><th>Earned</th><th>Rejected</th><th>Net</th></tr></thead><tbody>`+
         offs.map(f=>`<tr><td style="text-align:left">${esc(f.offer)}</td><td>${f.count}</td><td>${fmt(f.earned)}</td><td class="${f.rej<0?'neg':'muted'}">${f.rej?fmt(f.rej):'—'}</td><td><b>${fmt(f.net)}</b></td></tr>`).join('')+`</tbody></table></td></tr>`}
   }
   return h+'</tbody></table>';
@@ -432,27 +468,27 @@ function openX(){api().open_file(S.result.out)}
 function openD(){api().open_folder(S.result.out)}
 function newRun(){S.stage='input';S.file=null;S.pass='';S.result=null;render()}
 
-/* ---------- ইতিহাস ---------- */
+/* ---------- History ---------- */
 function viewHistory(){
   const h=S.history;
-  return `<div class="head"><div><h1>ইতিহাস</h1><p>আগের হিসাবগুলো — ক্লিক করে আবার দেখুন।</p></div></div>`+
+  return `<div class="head"><div><h1>${T('nav_hist')}</h1><p>${T('hist_sub')}</p></div></div>`+
    (h.length?`<div class="hist">`+h.map(x=>`<div class="card h"><div class="ico">${ic('sheet')}</div>
-     <div class="info"><b>${esc(x.file)}</b><small>${esc(x.date)} · ${x.names} জন</small></div>
+     <div class="info"><b>${esc(x.file)}</b><small>${esc(x.date)} · ${x.names} ${T('people')}</small></div>
      <div class="num"><small>Net</small><b>${fmtU(x.net,x.unit)}</b></div>
-     <div class="acts"><button class="btn sm primary" onclick="viewHist('${x.id}')">দেখুন</button>
+     <div class="acts"><button class="btn sm primary" onclick="viewHist('${x.id}')">${T('view')}</button>
        <button class="btn sm" onclick="api().open_file(${JSON.stringify(x.out).replace(/"/g,'&quot;')})" title="Excel">${ic('sheet')}</button>
-       <button class="btn sm danger" onclick="delHist('${x.id}')" title="মুছুন">${ic('trash')}</button></div></div>`).join('')+`</div>`
-   :`<div class="card big-empty"><div class="ico">${ic('hist')}</div><b>এখনও কোনো হিসাব নেই</b><p>প্রথম হিসাব শেষ হলে এখানে জমা থাকবে।</p></div>`);
+       <button class="btn sm danger" onclick="delHist('${x.id}')" title="${T('del')}">${ic('trash')}</button></div></div>`).join('')+`</div>`
+   :`<div class="card big-empty"><div class="ico">${ic('hist')}</div><b>${T('no_rep')}</b><p>${T('no_rep_s')}</p></div>`);
 }
 async function viewHist(id){const p=await api().history_get(id);if(!p)return;S.result=p;S.open=new Set();S.q='';S.sort={k:'net',d:-1};S.stage='result';S.page='new';render()}
 async function delHist(id){S.history=await api().history_delete(id);render()}
 
-/* ---------- শুরু ---------- */
+/* boot */
 async function boot(){
   const st=await api().get_state();S.email=st.email||'';S.theme=st.theme||'dark';S.history=st.history||[];S.version=st.version;
-  $('#ver').textContent='সংস্করণ '+S.version;applyTheme();S.ready=true;render();
+  S.lang=st.lang||'en';applyLang();S.ready=true;render();
 }
-$('#i-plus').innerHTML=IC.plus;$('#i-hist').innerHTML=IC.hist;applyTheme();render();
+$('#i-plus').innerHTML=IC.plus;$('#i-hist').innerHTML=IC.hist;$('#i-lang').innerHTML=IC.globe;applyLang();render();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.theme==='auto')applyTheme()});
 if(api())boot();else window.addEventListener('pywebviewready',boot);
 </script>

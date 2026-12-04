@@ -22,7 +22,7 @@ PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesInstallIn64BitMode=x64compatible
 
 [Tasks]
-Name: "desktopicon"; Description: "ডেস্কটপে শর্টকাট রাখুন"; GroupDescription: "অতিরিক্ত:"; Flags: checkedonce
+Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional:"; Flags: checkedonce
 
 [Files]
 Source: "dist\ZVault\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -32,4 +32,4 @@ Name: "{autoprograms}\Z-Vault (GR)"; Filename: "{app}\ZVault.exe"
 Name: "{autodesktop}\Z-Vault (GR)"; Filename: "{app}\ZVault.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\ZVault.exe"; Description: "Z-Vault (GR) চালু করুন"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\ZVault.exe"; Description: "Launch Z-Vault (GR)"; Flags: nowait postinstall skipifsilent

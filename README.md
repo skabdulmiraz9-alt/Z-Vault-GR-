@@ -1,8 +1,8 @@
 # Z-Vault (GR)
-CSV/XLSX postback ফাইল → admin থেকে ইউজারের নাম → নাম অনুযায়ী Earned / Rejected / Net হিসাব → Excel রিপোর্ট।
+CSV/XLSX postback file → user names from admin → Earned / Rejected / Net per name → Excel report.
 
-Windows ডেস্কটপ অ্যাপ। GitHub Actions এ `ZVault-GR-Setup.exe` ইনস্টলার বানায়।
+Windows desktop app. GitHub Actions builds the `ZVault-GR-Setup.exe` installer.
 
-- `desktop.py`, `web/` — অ্যাপ ও ডিজাইন
-- `engine.py`, `core.py`, `admin_client.py` — হিসাব ও admin সংযোগ
-- `installer.iss` — Windows ইনস্টলার
+- `desktop.py`, `web/` — app and UI
+- `engine.py`, `core.py`, `admin_client.py` — calculation and admin connection
+- `installer.iss` — Windows installer

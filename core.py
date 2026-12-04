@@ -50,7 +50,7 @@ def load_file(path):
                 if any(_norm(c) in COLS["user"] for c in r if c is not None)), None)
     if hdr is None:
         sample = [[c for c in r if c is not None and str(c) != "nan"] for r in rows[:3]]
-        raise ValueError(f"User ID কলাম পাওয়া যায়নি। ফাইলের প্রথম সারিগুলো: {sample}")
+        raise ValueError(f"User ID column not found. First rows of the file: {sample}")
     heads = [_norm(c) if c is not None else "" for c in rows[hdr]]
     body = pd.DataFrame(rows[hdr + 1:], columns=range(len(heads)))
     out = pd.DataFrame()
@@ -58,7 +58,7 @@ def load_file(path):
         idx = next((heads.index(n) for n in names if n in heads), None)
         if idx is None:
             if key == "offer":
-                raise ValueError("Offer Name কলাম পাওয়া যায়নি।")
+                raise ValueError("Offer Name column not found.")
             out[key] = None
         else:
             out[key] = body[idx]
