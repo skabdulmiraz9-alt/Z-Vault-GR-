@@ -1,5 +1,6 @@
 """Z-Vault (GR) — মূল ইঞ্জিন (GUI ছাড়া): কনফিগ, হিসাব চালানো, ফলাফল JSON আকারে।"""
-import json, os, subprocess, sys, time
+import json
+import pandas as pd, os, subprocess, sys, time
 from datetime import datetime
 
 APP_DIR = os.path.join(os.path.expanduser("~"), ".genz_hisab")
@@ -48,10 +49,22 @@ def pick_cols(t):
     return earned, rej, net
 
 
-def run_job(path, email, password, log, progress, cancelled, delay=0.3, client_factory=AdminClient, pct=0.0):
+def run_job(path, email, password, log, progress, cancelled, delay=0.3, client_factory=AdminClient, pct=0.0, reject_path=None):
     """মূল কাজ। dict ফেরত দেয়: out, summary, detail, offers, df, unit।"""
     log("Reading file...")
     df = load_file(path)
+    if reject_path:  # optional second file: every row in it is a rejection (value forced negative)
+        log("Reading reject file...")
+        rd = load_file(reject_path)
+        if bool(rd.attrs.get("has_points")) != bool(df.attrs.get("has_points")):
+            raise ValueError("The reject file must use the same unit (Points or USD) as the main file.")
+        keep = dict(df.attrs)
+        rd["points"] = -rd["points"].abs()
+        rd["usd"] = -rd["usd"].abs()
+        rd["status"] = rd["status"].where(rd["status"] != "", "rejected")
+        log(f"{len(rd)} rows from the reject file added.")
+        df = pd.concat([df, rd], ignore_index=True)
+        df.attrs.update(keep)
     ids = sorted(df["user"].unique(), key=int)
     log(f"{len(df)} rows, {len(ids)} users found.")
     log("Logging in to admin...")
@@ -74,7 +87,7 @@ def run_job(path, email, password, log, progress, cancelled, delay=0.3, client_f
     return {"summary": summary, "detail": detail, "offers": offers, "rows_df": rows, "df": df, "unit": unit(df), "pct": pct}
 
 
-def to_payload(r, src):
+def to_payload(r, src, rsrc=None):
     """run_job result -> JSON-friendly dict (UI, history and Excel export all use it).
     pct = admin share in percent. admin = gross * pct/100; net = what the user receives."""
     pct = max(0.0, min(100.0, float(r.get("pct") or 0)))
@@ -101,7 +114,7 @@ def to_payload(r, src):
         lines.setdefault(str(nm), []).append([str(uid), str(of), float(v), "" if st is None else str(st)])
     missing = sum(len(x["ids"].split(",")) for x in rows if x["name"].startswith("⚠"))
     return {
-        "unit": r["unit"], "file": os.path.basename(src), "pct": pct,
+        "unit": r["unit"], "file": os.path.basename(src), "rfile": os.path.basename(rsrc) if rsrc else "", "pct": pct,
         "date": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "totals": dict(names=len([x for x in rows if not x["name"].startswith("⚠")]),
                        conv=sum(x["conv"] for x in rows), earned=sum(x["earned"] for x in rows),

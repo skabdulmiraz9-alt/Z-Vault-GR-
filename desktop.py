@@ -146,11 +146,13 @@ class Api:
             engine.open_path(d)
 
     # ---- কাজ ----
-    def start(self, path, email, password, pct=0):
+    def start(self, path, email, password, pct=0, rpath=""):
         if self._running:
             return {"ok": False, "msg": "A report is already running"}
         if not path or not os.path.isfile(path):
             return {"ok": False, "msg": "File not found"}
+        if rpath and not os.path.isfile(rpath):
+            return {"ok": False, "msg": "Reject file not found"}
         if not email or not password:
             return {"ok": False, "msg": "Enter email and password"}
         try:
@@ -163,19 +165,19 @@ class Api:
         self._cfg["pct"] = pct
         engine.save_cfg(self._cfg)
         self._cancel, self._running, self._src = False, True, path
-        threading.Thread(target=self._work, args=(path, email, password, pct), daemon=True).start()
+        threading.Thread(target=self._work, args=(path, email, password, pct, rpath or None), daemon=True).start()
         return {"ok": True}
 
     def cancel(self):
         self._cancel = True
 
-    def _work(self, path, email, password, pct=0.0):
+    def _work(self, path, email, password, pct=0.0, rpath=None):
         try:
             r = engine.run_job(path, email, password,
                                lambda m: self._q.put({"k": "log", "v": m}),
                                lambda i, n: self._q.put({"k": "prog", "v": [i, n]}),
-                               lambda: self._cancel, pct=pct)
-            payload = engine.to_payload(r, path)
+                               lambda: self._cancel, pct=pct, reject_path=rpath)
+            payload = engine.to_payload(r, path, rpath)
             payload["hid"] = engine.save_history(payload)
             self._q.put({"k": "done", "v": payload})
         except Exception as e:

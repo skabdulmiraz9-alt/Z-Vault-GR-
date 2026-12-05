@@ -93,6 +93,16 @@ th:last-child,td:last-child{padding-right:20px}
 
 /* input stage */
 .grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+.leftcol{display:flex;flex-direction:column;gap:14px;min-width:0}.leftcol .drop{flex:1;min-height:250px}
+.tag{position:absolute;top:14px;left:16px;font-size:11px;font-weight:800;letter-spacing:.3px;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.rdrop .tag{position:static;display:inline-block;margin-bottom:5px}
+.tag.opt{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.drop{position:relative}
+.rdrop{position:relative;display:flex;align-items:center;gap:14px;padding:14px 18px;border:2px dashed var(--line);cursor:pointer;transition:.2s}
+.rdrop:hover,.rdrop.over{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 5px var(--ring)}
+.rdrop .ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--bad-soft);color:var(--bad);flex:none}
+.rdrop .tx{min-width:0;flex:1}.rdrop .tx b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rdrop .tx small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.rdrop button{color:var(--muted);padding:6px;border-radius:8px}.rdrop button:hover{background:var(--bad-soft);color:var(--bad)}
 .drop{padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:300px;border:2px dashed var(--line);
   cursor:pointer;transition:.18s;background:linear-gradient(180deg,var(--surface),var(--surface2))}
 .drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 6px var(--ring)}
@@ -275,7 +285,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=s=>document.querySelector(s);
 
 const S={page:'new',stage:'input',file:null,email:'',pass:'',showPass:false,result:null,sort:{k:'net',d:-1},q:'',open:new Set(),
-  running:false,prog:[0,0],t0:0,logs:[],err:null,history:[],theme:'dark',lang:'en',pct:'',toast:null,uq:'',showLog:false,ready:false,version:''};
+  running:false,prog:[0,0],t0:0,logs:[],err:null,history:[],theme:'dark',lang:'en',rfile:null,dz:'main',pct:'',toast:null,uq:'',showLog:false,ready:false,version:''};
 const api=()=>window.pywebview&&window.pywebview.api;
 const L={
 en:{brand_sub:'Name-wise report',nav_new:'New Report',nav_hist:'History',theme_title:'Switch theme',dark:'Dark mode',light:'Light mode',lang:'Language',lang_cur:'English',
@@ -287,7 +297,7 @@ en:{brand_sub:'Name-wise report',nav_new:'New Report',nav_hist:'History',theme_t
  looking_s:'Each User ID is searched in the admin panel',stopped:'Stopped',rows:'rows',open_x:'Open Excel',folder:'Folder',k_names:'Total names',k_conv:'Conversions',k_net:'Net total',
  missing:n=>`<b>${n} ID(s)</b> were not found in admin. They appear as "⚠ NOT FOUND" in the table.`,res_by:'Results by name',search:'Search name...',no_res:'No results',c_name:'Name',c_conv:'Conversions',
  c_offer:'Offer',c_count:'Count',top:'Top offers',hist_sub:'Previous reports. Click View to open one again.',people:'people',view:'View',del:'Delete',no_rep:'No reports yet',
- no_rep_s:'Your finished reports will be saved here.',version:'Version',nav_users:'User Reports',pct_t:'Admin share (%)',pct_s:'Enter 0-100. This percent is taken from every offer\'s payout. Example: 40 means you keep 40% and the user gets 60%.',pct_ph:'0-100',pct_bad:'Admin share must be a number between 0 and 100',k_admin:'Admin share',c_admin:'Admin',dl:'Download',dl_x:'Download Excel',dl_admin:'Admin Excel',dl_all:'Download all',saved:'Saved:',show_f:'Show folder',saved_n:n=>`${n} files saved`,u_sub:'A separate Excel file for each person in the selected report. Each file contains only that person\'s own data.',u_none:'No report selected',u_none_s:'Open a report from History (or run a new one) and its people will appear here.',u_src:'Report',net_u:'Net (user)',ids:'IDs',share_note:'Admin share'},
+ no_rep_s:'Your finished reports will be saved here.',version:'Version',nav_users:'User Reports',pct_t:'Admin share (%)',pct_s:'Enter 0-100. This percent is taken from every offer\'s payout. Example: 40 means you keep 40% and the user gets 60%.',pct_ph:'0-100',pct_bad:'Admin share must be a number between 0 and 100',k_admin:'Admin share',c_admin:'Admin',dl:'Download',dl_x:'Download Excel',required:'Required',optional:'Optional',rj_t:'Reject file',rj_s:'Add a separate reject / reversal file. Skip it if rejects are already inside the main file.',rj_drop:'Click or drop a reject file',rj_with:'Reject file',main_t:'Main file',dl_admin:'Admin Excel',dl_all:'Download all',saved:'Saved:',show_f:'Show folder',saved_n:n=>`${n} files saved`,u_sub:'A separate Excel file for each person in the selected report. Each file contains only that person\'s own data.',u_none:'No report selected',u_none_s:'Open a report from History (or run a new one) and its people will appear here.',u_src:'Report',net_u:'Net (user)',ids:'IDs',share_note:'Admin share'},
 bn:{brand_sub:'নাম অনুযায়ী হিসাব',nav_new:'নতুন হিসাব',nav_hist:'ইতিহাস',theme_title:'থিম বদলান',dark:'ডার্ক মোড',light:'লাইট মোড',lang:'ভাষা',lang_cur:'বাংলা',
  in_sub:'মাসের ফাইল দিন — প্রতিটি User ID এর নাম admin থেকে এনে নাম অনুযায়ী মোট বের করব।',s1:'ফাইল বাছুন',s2:'Admin লগইন',s3:'হিসাব দেখুন',
  remove:'সরান',other_file:'অন্য ফাইল দিতে এখানে ক্লিক করুন বা ছেড়ে দিন',drop_t:'ফাইলটি এখানে ছেড়ে দিন',drop_s:'অথবা ক্লিক করে কম্পিউটার থেকে বাছুন',showhide:'দেখান/লুকান',
@@ -297,7 +307,7 @@ bn:{brand_sub:'নাম অনুযায়ী হিসাব',nav_new:'ন�
  looking_s:'প্রতিটি User ID admin এ সার্চ হচ্ছে',stopped:'কাজ থেমে গেছে',rows:'সারি',open_x:'Excel খুলুন',folder:'ফোল্ডার',k_names:'মোট নাম',k_conv:'কনভার্শন',k_net:'Net মোট',
  missing:n=>`<b>${n} টি ID</b> এর নাম admin এ পাওয়া যায়নি — টেবিলে "⚠ NOT FOUND" নামে আছে।`,res_by:'নাম অনুযায়ী ফলাফল',search:'নাম খুঁজুন...',no_res:'কোনো ফলাফল নেই',c_name:'নাম',c_conv:'কনভার্শন',
  c_offer:'অফার',c_count:'সংখ্যা',top:'অফার অনুযায়ী (শীর্ষ)',hist_sub:'আগের হিসাবগুলো — ক্লিক করে আবার দেখুন।',people:'জন',view:'দেখুন',del:'মুছুন',no_rep:'এখনও কোনো হিসাব নেই',
- no_rep_s:'প্রথম হিসাব শেষ হলে এখানে জমা থাকবে।',version:'সংস্করণ',nav_users:'ইউজার রিপোর্ট',pct_t:'Admin ভাগ (%)',pct_s:'০-১০০ এর মধ্যে দিন। প্রতিটি অফারের ডলার/পয়েন্ট থেকে এই শতাংশ কাটা হবে। যেমন ৪০ দিলে আপনি ৪০% পাবেন, ইউজার ৬০%।',pct_ph:'0-100',pct_bad:'Admin ভাগ ০ থেকে ১০০ এর মধ্যে একটি সংখ্যা হতে হবে',k_admin:'Admin ভাগ',c_admin:'Admin',dl:'ডাউনলোড',dl_x:'Excel ডাউনলোড',dl_admin:'Admin Excel',dl_all:'সব ডাউনলোড',saved:'সেভ হয়েছে:',show_f:'ফোল্ডার দেখুন',saved_n:n=>`${n} টি ফাইল সেভ হয়েছে`,u_sub:'নির্বাচিত হিসাবের প্রতিজনের জন্য আলাদা Excel ফাইল। প্রতিটি ফাইলে শুধু তার নিজের তথ্য থাকে।',u_none:'কোনো হিসাব নির্বাচিত নেই',u_none_s:'ইতিহাস থেকে একটি হিসাব খুলুন (বা নতুন হিসাব করুন), তার লোকজন এখানে দেখাবে।',u_src:'হিসাব',net_u:'Net (ইউজার)',ids:'ID',share_note:'Admin ভাগ'}};
+ no_rep_s:'প্রথম হিসাব শেষ হলে এখানে জমা থাকবে।',version:'সংস্করণ',nav_users:'ইউজার রিপোর্ট',pct_t:'Admin ভাগ (%)',pct_s:'০-১০০ এর মধ্যে দিন। প্রতিটি অফারের ডলার/পয়েন্ট থেকে এই শতাংশ কাটা হবে। যেমন ৪০ দিলে আপনি ৪০% পাবেন, ইউজার ৬০%।',pct_ph:'0-100',pct_bad:'Admin ভাগ ০ থেকে ১০০ এর মধ্যে একটি সংখ্যা হতে হবে',k_admin:'Admin ভাগ',c_admin:'Admin',dl:'ডাউনলোড',dl_x:'Excel ডাউনলোড',required:'আবশ্যক',optional:'ঐচ্ছিক',rj_t:'Reject ফাইল',rj_s:'আলাদা reject / reversal ফাইল থাকলে দিন। মূল ফাইলেই reject থাকলে এটা বাদ দিন।',rj_drop:'ক্লিক করুন বা reject ফাইল ছেড়ে দিন',rj_with:'Reject ফাইল',main_t:'মূল ফাইল',dl_admin:'Admin Excel',dl_all:'সব ডাউনলোড',saved:'সেভ হয়েছে:',show_f:'ফোল্ডার দেখুন',saved_n:n=>`${n} টি ফাইল সেভ হয়েছে`,u_sub:'নির্বাচিত হিসাবের প্রতিজনের জন্য আলাদা Excel ফাইল। প্রতিটি ফাইলে শুধু তার নিজের তথ্য থাকে।',u_none:'কোনো হিসাব নির্বাচিত নেই',u_none_s:'ইতিহাস থেকে একটি হিসাব খুলুন (বা নতুন হিসাব করুন), তার লোকজন এখানে দেখাবে।',u_src:'হিসাব',net_u:'Net (ইউজার)',ids:'ID',share_note:'Admin ভাগ'}};
 const T=(k,...a)=>{const v=(L[S.lang]||L.en)[k];return typeof v==='function'?v(...a):v};
 
 
@@ -308,7 +318,7 @@ function applyTheme(){const t=effTheme();document.documentElement.dataset.theme=
 function applyLang(){document.documentElement.lang=S.lang;
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T(e.dataset.i));
   $('#lang-cur').textContent=T('lang_cur');$('#theme-l').parentElement.title=T('theme_title');
-  $('#ver').textContent=T('version')+' '+S.version;applyTheme()}
+  $('#ver').textContent='Powered By UR JARIF';applyTheme()}
 function toggleLang(){S.lang=S.lang==='en'?'bn':'en';applyLang();render();api()&&api().set_lang(S.lang)}
 function toggleTheme(){S.theme=effTheme()==='dark'?'light':'dark';applyTheme();api()&&api().set_theme(S.theme)}
 
@@ -346,14 +356,21 @@ function viewInput(){
     <div class="step"><i>3</i>${T('s3')}</div>
   </div>
   <div class="grid2">
-    <div class="card drop" id="drop" onclick="pick()">
+   <div class="leftcol">
+    <div class="card drop" id="drop" data-zone="main" onclick="pick('main')"><span class="tag">${T('main_t')} · ${T('required')}</span>
       ${f?`<div class="file" onclick="event.stopPropagation()"><div class="ico">${ic('sheet')}</div>
         <div style="min-width:0"><b title="${esc(base)}">${esc(base)}</b><small title="${esc(dir)}">${esc(dir)}</small></div>
-        <button title="${T('remove')}" onclick="clearFile(event)">${ic('x')}</button></div>
+        <button title="${T('remove')}" onclick="clearFile(event,'main')">${ic('x')}</button></div>
         <p style="margin-top:16px">${T('other_file')}</p>`
       :`<div class="ico">${ic('upload')}</div><h3>${T('drop_t')}</h3><p>${T('drop_s')}</p>
         <div class="chips"><span class="chip">.CSV</span><span class="chip">.XLSX</span><span class="chip">.XLS</span></div>`}
     </div>
+    <div class="card rdrop" id="rdrop" data-zone="reject" onclick="pick('reject')">
+      <div class="ico">${ic('alert')}</div>
+      ${S.rfile?`<div class="tx"><span class="tag opt">${T('rj_t')} · ${T('optional')}</span><b title="${esc(S.rfile)}">${esc(S.rfile.split(/[\\/]/).pop())}</b><small>${esc(S.rfile)}</small></div><button title="${T('remove')}" onclick="clearFile(event,'reject')">${ic('x')}</button>`
+      :`<div class="tx"><span class="tag opt">${T('rj_t')} · ${T('optional')}</span><b>${T('rj_drop')}</b><small>${T('rj_s')}</small></div>`}
+    </div>
+   </div>
     <div class="card form">
       <h3>${T('s2')}</h3>
       <div class="field"><label>Email</label><div class="inp">${ic('mail')}<input id="em" type="text" placeholder="admin@genzreward.com" value="${esc(S.email)}" autocomplete="off"></div></div>
@@ -375,20 +392,22 @@ function bindInput(){
 function refreshGo(){const ok=S.file&&S.email&&S.pass;const b=$('#go');if(b)b.disabled=!ok;$('#gohint').textContent=ok?T('ready'):T('need');
   const st=document.querySelectorAll('.step');if(st[1]){st[1].classList.toggle('done',!!(S.email&&S.pass));st[1].firstChild.textContent=S.email&&S.pass?'✓':'2'}}
 function togglePass(){S.showPass=!S.showPass;const p=S.pass,e=S.email;render();$('#pw').focus()}
-async function pick(){if(!api())return;try{const p=await api().pick_file();if(p){S.file=p;render()}}catch(e){alert(String(e))}}
-function clearFile(e){e.stopPropagation();S.file=null;render()}
+async function pick(z){if(!api())return;try{const p=await api().pick_file();if(p){if(z==='reject')S.rfile=p;else S.file=p;render()}}catch(e){alert(String(e))}}
+function clearFile(e,z){e.stopPropagation();if(z==='reject')S.rfile=null;else S.file=null;render()}
 window.onFileDropped=p=>{if(!p)return;if(!/\.(csv|xlsx|xls)$/i.test(p)){alert(T('bad_file'));return}
-  S.page='new';if(S.stage==='input'){S.file=p;render()}};
-['dragover','drop'].forEach(ev=>window.addEventListener(ev,e=>e.preventDefault()));
+  S.page='new';if(S.stage==='input'){if(S.dz==='reject')S.rfile=p;else S.file=p;render()}};
+window.addEventListener('drop',e=>e.preventDefault());
 let dc=0;
-window.addEventListener('dragenter',()=>{dc++;const d=$('#drop');d&&d.classList.add('over')});
-window.addEventListener('dragleave',()=>{dc=Math.max(0,dc-1);if(!dc){const d=$('#drop');d&&d.classList.remove('over')}});
-window.addEventListener('drop',()=>{dc=0;const d=$('#drop');d&&d.classList.remove('over')});
+function setOver(z){document.querySelectorAll('[data-zone]').forEach(x=>x.classList.toggle('over',x.dataset.zone===z))}
+window.addEventListener('dragover',e=>{e.preventDefault();const z=e.target.closest&&e.target.closest('[data-zone]');S.dz=z?z.dataset.zone:'main';setOver(S.dz)});
+window.addEventListener('dragenter',()=>{dc++});
+window.addEventListener('dragleave',()=>{dc=Math.max(0,dc-1);if(!dc)setOver(null)});
+window.addEventListener('drop',()=>{dc=0;setOver(null)});
 
 /* run */
 async function start(){
   if(!(S.file&&S.email&&S.pass))return;
-  const r=await api().start(S.file,S.email,S.pass,S.pct||'0');
+  const r=await api().start(S.file,S.email,S.pass,S.pct||'0',S.rfile||'');
   if(!r.ok){alert(r.msg);return}
   S.stage='run';S.running=true;S.prog=[0,0];S.t0=Date.now();S.logs=[];S.err=null;S.showLog=false;render();loop();
 }
@@ -442,7 +461,7 @@ async function loop(){
 function viewResult(){
   const r=S.result,t=r.totals;
   return `
-  <div class="bar"><div class="t"><div class="ico">${ic('ok')}</div><div><b>${esc(r.file)}</b><small>${esc(r.date)} · ${t.rows} ${T('rows')} · ${r.unit==='USD'?'USD (Payout)':'Points'} · ${T('share_note')} ${+(r.pct||0)}%</small></div></div>
+  <div class="bar"><div class="t"><div class="ico">${ic('ok')}</div><div><b>${esc(r.file)}</b><small>${esc(r.date)} · ${t.rows} ${T('rows')} · ${r.unit==='USD'?'USD (Payout)':'Points'} · ${T('share_note')} ${+(r.pct||0)}%${r.rfile?` · ${T('rj_with')}: ${esc(r.rfile)}`:''}</small></div></div>
     <button class="btn primary" onclick="dlMain()">${ic('download')} ${T('dl_x')}</button>
     <button class="btn" onclick="dlAdmin()">${ic('percent')} ${T('dl_admin')}</button>
     <button class="btn" onclick="newRun()">${ic('plus')} ${T('nav_new')}</button></div>
@@ -502,7 +521,7 @@ async function dlAdminH(id){dlDone(await api().export_admin(id))}
 async function dlHist(id){dlDone(await api().export_main(id))}
 async function dlUser(i){dlDone(await api().export_user(S.result.hid,S.ulist[i]))}
 async function dlAll(){dlDone(await api().export_all_users(S.result.hid),true)}
-function newRun(){S.stage='input';S.file=null;S.pass='';render()}
+function newRun(){S.stage='input';S.file=null;S.rfile=null;S.pass='';render()}
 
 /* ---------- History ---------- */
 function viewHistory(){
