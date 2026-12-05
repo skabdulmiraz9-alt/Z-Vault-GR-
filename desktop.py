@@ -27,8 +27,12 @@ class Api:
 
     # ---- অবস্থা ----
     def get_state(self):
-        return {"email": self._cfg.get("email", ""), "theme": self._cfg.get("theme", "dark"), "lang": self._cfg.get("lang", "en"), "pct": self._cfg.get("pct", ""),
+        return {"email": self._cfg.get("email", ""), "theme": self._cfg.get("theme", "dark"), "lang": self._cfg.get("lang", "en"), "sb": bool(self._cfg.get("sb", False)), "pct": self._cfg.get("pct", ""),
                 "history": engine.list_history(), "version": VERSION}
+
+    def set_sidebar(self, v):
+        self._cfg["sb"] = bool(v)
+        engine.save_cfg(self._cfg)
 
     def set_lang(self, lang):
         self._cfg["lang"] = "bn" if lang == "bn" else "en"
