@@ -27,7 +27,7 @@ class Api:
 
     # ---- অবস্থা ----
     def get_state(self):
-        return {"email": self._cfg.get("email", ""), "theme": self._cfg.get("theme", "dark"), "lang": self._cfg.get("lang", "en"), "sb": bool(self._cfg.get("sb", False)), "pct": self._cfg.get("pct", ""),
+        return {"email": self._cfg.get("email", ""), "url": self._cfg.get("url", ""), "theme": self._cfg.get("theme", "dark"), "lang": self._cfg.get("lang", "en"), "sb": bool(self._cfg.get("sb", False)), "pct": self._cfg.get("pct", ""),
                 "history": engine.list_history(), "version": VERSION}
 
     def set_sidebar(self, v):
@@ -150,7 +150,7 @@ class Api:
             engine.open_path(d)
 
     # ---- কাজ ----
-    def start(self, path, email, password, pct=0, rpath=""):
+    def start(self, path, email, password, pct=0, rpath="", url=""):
         if self._running:
             return {"ok": False, "msg": "A report is already running"}
         if not path or not os.path.isfile(path):
@@ -160,27 +160,33 @@ class Api:
         if not email or not password:
             return {"ok": False, "msg": "Enter email and password"}
         try:
+            from admin_client import normalize_url, AdminError
+            url = normalize_url(url)
+        except AdminError as e:
+            return {"ok": False, "msg": str(e)}
+        try:
             pct = float(str(pct).replace(",", ".") or 0)
         except ValueError:
             return {"ok": False, "msg": "Admin share must be a number between 0 and 100"}
         if not 0 <= pct <= 100:
             return {"ok": False, "msg": "Admin share must be a number between 0 and 100"}
         self._cfg["email"] = email
+        self._cfg["url"] = url
         self._cfg["pct"] = pct
         engine.save_cfg(self._cfg)
         self._cancel, self._running, self._src = False, True, path
-        threading.Thread(target=self._work, args=(path, email, password, pct, rpath or None), daemon=True).start()
+        threading.Thread(target=self._work, args=(path, email, password, pct, rpath or None, url), daemon=True).start()
         return {"ok": True}
 
     def cancel(self):
         self._cancel = True
 
-    def _work(self, path, email, password, pct=0.0, rpath=None):
+    def _work(self, path, email, password, pct=0.0, rpath=None, url=""):
         try:
             r = engine.run_job(path, email, password,
                                lambda m: self._q.put({"k": "log", "v": m}),
                                lambda i, n: self._q.put({"k": "prog", "v": [i, n]}),
-                               lambda: self._cancel, pct=pct, reject_path=rpath)
+                               lambda: self._cancel, pct=pct, reject_path=rpath, admin_url=url)
             payload = engine.to_payload(r, path, rpath)
             payload["hid"] = engine.save_history(payload)
             self._q.put({"k": "done", "v": payload})

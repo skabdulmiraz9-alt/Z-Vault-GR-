@@ -49,7 +49,7 @@ def pick_cols(t):
     return earned, rej, net
 
 
-def run_job(path, email, password, log, progress, cancelled, delay=0.3, client_factory=AdminClient, pct=0.0, reject_path=None):
+def run_job(path, email, password, log, progress, cancelled, delay=0.3, client_factory=AdminClient, pct=0.0, reject_path=None, admin_url=None):
     """মূল কাজ। dict ফেরত দেয়: out, summary, detail, offers, df, unit।"""
     log("Reading file...")
     df = load_file(path)
@@ -68,7 +68,7 @@ def run_job(path, email, password, log, progress, cancelled, delay=0.3, client_f
     ids = sorted(df["user"].unique(), key=int)
     log(f"{len(df)} rows, {len(ids)} users found.")
     log("Logging in to admin...")
-    c = client_factory(email, password)
+    c = client_factory(email, password, admin_url)
     c.login()
     log("Login OK ✔ - looking up names...")
     names = {}

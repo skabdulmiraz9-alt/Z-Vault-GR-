@@ -361,24 +361,24 @@ const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24">${IC[n]}</svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
 
-const S={page:'new',stage:'input',file:null,email:'',pass:'',showPass:false,result:null,sort:{k:'net',d:-1},q:'',open:new Set(),
+const S={page:'new',stage:'input',file:null,url:'',email:'',pass:'',showPass:false,result:null,sort:{k:'net',d:-1},q:'',open:new Set(),
   running:false,prog:[0,0],t0:0,logs:[],err:null,history:[],theme:'dark',lang:'en',sb:false,rfile:null,dz:'main',pct:'',toast:null,uq:'',showLog:false,ready:false,version:''};
 const api=()=>window.pywebview&&window.pywebview.api;
 const L={
-en:{last_none:'No reports yet',last_hint:'Your latest report will show here',last_rep:'Latest report',last_names:'names',brand_sub:'Name-wise report',nav_new:'New Report',nav_hist:'History',theme_title:'Switch theme',dark:'Dark mode',light:'Light mode',lang:'Language',lang_cur:'English',
+en:{url_l:'Admin Panel URL',last_none:'No reports yet',last_hint:'Your latest report will show here',last_rep:'Latest report',last_names:'names',brand_sub:'Name-wise report',nav_new:'New Report',nav_hist:'History',theme_title:'Switch theme',dark:'Dark mode',light:'Light mode',lang:'Language',lang_cur:'English',
  in_sub:'Add the monthly file. Each User ID is looked up in the admin panel and totals are grouped by name.',s1:'Choose file',s2:'Admin login',s3:'View results',
  remove:'Remove',other_file:'Click or drop here to use a different file',drop_t:'Drop your file here',drop_s:'or click to browse your computer',showhide:'Show / hide',
- pw_note:'Your password is never saved. It is only used to log in for this job. Results stay on your computer.',start:'Start report',ready:'Ready. Click start',need:'Add a file, email and password to start',
+ pw_note:'Your password is never saved. It is only used to log in for this job. Results stay on your computer.',start:'Start report',ready:'Ready. Click start',need:'Add a file, admin URL, email and password to start',
  bad_file:'Please choose a CSV or Excel file',cancelling:'Cancelling...',stopped_h:'Report stopped',running_h:'Report running',cancel:'Cancel',logging:'Logging in...',connecting:'Connecting to the admin panel',
  searched:'Searched',elapsed:'Elapsed',remaining:'Remaining (est.)',hide_log:'Hide log',show_log:'Show log',err_h:'An error occurred',retry:'Try again',looking:'Looking up names...',
  looking_s:'Each User ID is searched in the admin panel',stopped:'Stopped',rows:'rows',open_x:'Open Excel',folder:'Folder',k_names:'Total names',k_conv:'Conversions',k_net:'Net total',
  missing:n=>`<b>${n} ID(s)</b> were not found in admin. They appear as "⚠ NOT FOUND" in the table.`,res_by:'Results by name',search:'Search name...',no_res:'No results',c_name:'Name',c_conv:'Conversions',
  c_offer:'Offer',c_count:'Count',top:'Top offers',hist_sub:'Previous reports. Click View to open one again.',people:'people',view:'View',del:'Delete',no_rep:'No reports yet',
  no_rep_s:'Your finished reports will be saved here.',version:'Version',nav_users:'User Reports',pct_t:'Admin share (%)',pct_s:'Enter 0-100. This percent is taken from every offer\'s payout. Example: 40 means you keep 40% and the user gets 60%.',pct_ph:'0-100',pct_bad:'Admin share must be a number between 0 and 100',k_admin:'Admin share',c_admin:'Admin',dl:'Download',dl_x:'Download Excel',required:'Required',optional:'Optional',rj_t:'Reject file',rj_s:'Add a separate reject / reversal file. Skip it if rejects are already inside the main file.',rj_drop:'Click or drop a reject file',rj_with:'Reject file',main_t:'Main file',dl_admin:'Admin Excel',dl_all:'Download all',saved:'Saved:',show_f:'Show folder',saved_n:n=>`${n} files saved`,u_sub:'A separate Excel file for each person in the selected report. Each file contains only that person\'s own data.',u_none:'No report selected',u_none_s:'Open a report from History (or run a new one) and its people will appear here.',u_src:'Report',net_u:'Net (user)',ids:'IDs',share_note:'Admin share'},
-bn:{last_none:'এখনও কোনো রিপোর্ট নেই',last_hint:'সর্বশেষ রিপোর্ট এখানে দেখা যাবে',last_rep:'সর্বশেষ রিপোর্ট',last_names:'জন',brand_sub:'নাম অনুযায়ী হিসাব',nav_new:'নতুন হিসাব',nav_hist:'ইতিহাস',theme_title:'থিম বদলান',dark:'ডার্ক মোড',light:'লাইট মোড',lang:'ভাষা',lang_cur:'বাংলা',
+bn:{url_l:'Admin Panel URL',last_none:'এখনও কোনো রিপোর্ট নেই',last_hint:'সর্বশেষ রিপোর্ট এখানে দেখা যাবে',last_rep:'সর্বশেষ রিপোর্ট',last_names:'জন',brand_sub:'নাম অনুযায়ী হিসাব',nav_new:'নতুন হিসাব',nav_hist:'ইতিহাস',theme_title:'থিম বদলান',dark:'ডার্ক মোড',light:'লাইট মোড',lang:'ভাষা',lang_cur:'বাংলা',
  in_sub:'মাসের ফাইল দিন — প্রতিটি User ID এর নাম admin থেকে এনে নাম অনুযায়ী মোট বের করব।',s1:'ফাইল বাছুন',s2:'Admin লগইন',s3:'হিসাব দেখুন',
  remove:'সরান',other_file:'অন্য ফাইল দিতে এখানে ক্লিক করুন বা ছেড়ে দিন',drop_t:'ফাইলটি এখানে ছেড়ে দিন',drop_s:'অথবা ক্লিক করে কম্পিউটার থেকে বাছুন',showhide:'দেখান/লুকান',
- pw_note:'Password কোথাও সেভ হয় না, শুধু এই কাজে লগইনের জন্য ব্যবহার হয়। ফলাফল আপনার কম্পিউটারেই থাকে।',start:'হিসাব শুরু করুন',ready:'প্রস্তুত — শুরু করুন',need:'ফাইল, email ও password দিলে চালু হবে',
+ pw_note:'Password কোথাও সেভ হয় না, শুধু এই কাজে লগইনের জন্য ব্যবহার হয়। ফলাফল আপনার কম্পিউটারেই থাকে।',start:'হিসাব শুরু করুন',ready:'প্রস্তুত — শুরু করুন',need:'ফাইল, admin URL, email ও password দিলে চালু হবে',
  bad_file:'শুধু CSV বা Excel ফাইল দিন',cancelling:'বাতিল হচ্ছে...',stopped_h:'হিসাব থামল',running_h:'হিসাব চলছে',cancel:'বাতিল',logging:'লগইন করছি...',connecting:'Admin panel এ সংযোগ হচ্ছে',
  searched:'খোঁজা হয়েছে',elapsed:'সময় গেছে',remaining:'বাকি (আনুমানিক)',hide_log:'লগ লুকান',show_log:'লগ দেখান',err_h:'ত্রুটি হয়েছে',retry:'আবার চেষ্টা করুন',looking:'নামগুলো খুঁজছি...',
  looking_s:'প্রতিটি User ID admin এ সার্চ হচ্ছে',stopped:'কাজ থেমে গেছে',rows:'সারি',open_x:'Excel খুলুন',folder:'ফোল্ডার',k_names:'মোট নাম',k_conv:'কনভার্শন',k_net:'Net মোট',
@@ -428,13 +428,13 @@ function render(){
 
 /* input */
 function viewInput(){
-  const f=S.file, ready=f&&S.email&&S.pass;
+  const f=S.file, ready=f&&S.url&&S.email&&S.pass;
   const base=f?f.split(/[\\/]/).pop():'', dir=f?f.slice(0,f.length-base.length):'';
   return `
   <div class="head"><div><h1>${T('nav_new')}</h1><p>${T('in_sub')}</p></div></div>
   <div class="steps">
     <div class="step ${f?'done':''}"><i>${f?'✓':'1'}</i>${T('s1')}</div>
-    <div class="step ${S.email&&S.pass?'done':''}"><i>${S.email&&S.pass?'✓':'2'}</i>${T('s2')}</div>
+    <div class="step ${S.url&&S.email&&S.pass?'done':''}"><i>${S.url&&S.email&&S.pass?'✓':'2'}</i>${T('s2')}</div>
     <div class="step ${S.merged&&ready?'fin':''}"><i>${S.merged&&ready?CHK:'3'}</i>${T('s3')}</div>
   </div>
   <div class="grid2">
@@ -455,7 +455,8 @@ function viewInput(){
    </div>
     <div class="card form">
       <h3>${T('s2')}</h3>
-      <div class="field"><label>Email</label><div class="inp">${ic('mail')}<input id="em" type="text" placeholder="admin@genzreward.com" value="${esc(S.email)}" autocomplete="off"></div></div>
+      <div class="field"><label>${T('url_l')}</label><div class="inp">${ic('globe')}<input id="ur" type="text" placeholder="https://www.website.com/administrator/login" value="${esc(S.url)}" autocomplete="off" spellcheck="false"></div></div>
+      <div class="field"><label>Email</label><div class="inp">${ic('mail')}<input id="em" type="text" placeholder="admin@website.com" value="${esc(S.email)}" autocomplete="off"></div></div>
       <div class="field"><label>Password</label><div class="inp">${ic('lock')}<input id="pw" type="${S.showPass?'text':'password'}" placeholder="••••••••" value="${esc(S.pass)}" autocomplete="off">
         <button class="eye" onclick="togglePass()" title="${T('showhide')}">${ic(S.showPass?'eyeoff':'eye')}</button></div></div>
       <div class="note">${ic('info')}<span>${T('pw_note')}</span></div>
@@ -471,7 +472,7 @@ const CHK='<svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7
 let merging=false;
 function stepSync(){
   const st=document.querySelectorAll('.step');if(st.length<3)return;
-  const ready=!!(S.file&&S.email&&S.pass);
+  const ready=!!(S.file&&S.url&&S.email&&S.pass);
   const b=st[2].querySelector('i');
   if(ready&&!S.merged&&!merging)return mergeAnim(st);
   if(!ready&&S.merged&&!merging){S.merged=false;st[2].classList.remove('fin','anim');b.textContent='3';b.classList.remove('back');void b.offsetWidth;b.classList.add('back')}
@@ -499,17 +500,17 @@ async function mergeAnim(st){
    [0,1].forEach(k=>{b[k].classList.remove('back');void b[k].offsetWidth;b[k].classList.add('back')});
    setTimeout(()=>[0,1].forEach(k=>b[k].classList.remove('back')),600);
   }
-  if(!document.body.contains(st[2])){merging=false;if(!(S.file&&S.email&&S.pass))S.merged=false;return}
-  if(!(S.file&&S.email&&S.pass)){merging=false;S.merged=false;return stepSync()}
+  if(!document.body.contains(st[2])){merging=false;if(!(S.file&&S.url&&S.email&&S.pass))S.merged=false;return}
+  if(!(S.file&&S.url&&S.email&&S.pass)){merging=false;S.merged=false;return stepSync()}
   b[2].innerHTML=CHK;st[2].classList.add('fin','anim');
   setTimeout(()=>{st[2].classList.remove('anim');merging=false;stepSync()},1200);
 }
 function bindInput(){stepSync();
-  $('#em').oninput=e=>{S.email=e.target.value;refreshGo()};$('#pw').oninput=e=>{S.pass=e.target.value;refreshGo()};
-  $('#pct').oninput=e=>{S.pct=e.target.value.replace(/[^0-9.,]/g,'');if(S.pct!==e.target.value)e.target.value=S.pct};$('#pw').onkeydown=e=>{if(e.key==='Enter')start()};$('#em').onkeydown=e=>{if(e.key==='Enter')$('#pw').focus()};
+  $('#ur').oninput=e=>{S.url=e.target.value;refreshGo()};$('#em').oninput=e=>{S.email=e.target.value;refreshGo()};$('#pw').oninput=e=>{S.pass=e.target.value;refreshGo()};
+  $('#pct').oninput=e=>{S.pct=e.target.value.replace(/[^0-9.,]/g,'');if(S.pct!==e.target.value)e.target.value=S.pct};$('#pw').onkeydown=e=>{if(e.key==='Enter')start()};$('#ur').onkeydown=e=>{if(e.key==='Enter')$('#em').focus()};$('#em').onkeydown=e=>{if(e.key==='Enter')$('#pw').focus()};
 }
-function refreshGo(){const ok=S.file&&S.email&&S.pass;const b=$('#go');if(b)b.disabled=!ok;$('#gohint').textContent=ok?T('ready'):T('need');
-  const st=document.querySelectorAll('.step');if(st[1]){st[1].classList.toggle('done',!!(S.email&&S.pass));st[1].firstChild.textContent=S.email&&S.pass?'✓':'2'}stepSync()}
+function refreshGo(){const ok=S.file&&S.url&&S.email&&S.pass;const b=$('#go');if(b)b.disabled=!ok;$('#gohint').textContent=ok?T('ready'):T('need');
+  const st=document.querySelectorAll('.step');if(st[1]){st[1].classList.toggle('done',!!(S.url&&S.email&&S.pass));st[1].firstChild.textContent=S.url&&S.email&&S.pass?'✓':'2'}stepSync()}
 function togglePass(){S.showPass=!S.showPass;const p=S.pass,e=S.email;render();$('#pw').focus()}
 async function pick(z){if(!api())return;try{const p=await api().pick_file();if(p){if(z==='reject')S.rfile=p;else S.file=p;render()}}catch(e){alert(String(e))}}
 function clearFile(e,z){e.stopPropagation();if(z==='reject')S.rfile=null;else S.file=null;render()}
@@ -525,10 +526,10 @@ window.addEventListener('drop',()=>{dc=0;setOver(null)});
 
 /* run */
 async function start(){
-  if(!(S.file&&S.email&&S.pass))return;
+  if(!(S.file&&S.url&&S.email&&S.pass))return;
   if(start.busy)return;start.busy=true;
   try{
-  const r=await api().start(S.file,S.email,S.pass,S.pct||'0',S.rfile||'');
+  const r=await api().start(S.file,S.email,S.pass,S.pct||'0',S.rfile||'',S.url);
   if(!r.ok){alert(r.msg);return}
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const mn=$('.main').getBoundingClientRect(),stp=document.querySelector('.step.fin')||$('#go'),bt=stp.getBoundingClientRect();
@@ -702,7 +703,7 @@ async function delHist(id){S.history=await api().history_delete(id);render()}
 
 /* boot */
 async function boot(){
-  const st=await api().get_state();S.email=st.email||'';S.theme=st.theme||'dark';S.history=st.history||[];S.version=st.version;
+  const st=await api().get_state();S.email=st.email||'';S.url=st.url||'';S.theme=st.theme||'dark';S.history=st.history||[];S.version=st.version;
   S.lang=st.lang||'en';S.sb=!!st.sb;$('#app').classList.toggle('collapsed',S.sb);S.pct=st.pct===''||st.pct==null?'':String(st.pct);applyLang();S.ready=true;render();
 }
 $('#i-plus').innerHTML=IC.plus;$('#i-hist').innerHTML=IC.hist;$('#i-lang').innerHTML=IC.globe;$('#i-side').innerHTML=IC.side;$('#i-users').innerHTML=IC.users;applyLang();render();
