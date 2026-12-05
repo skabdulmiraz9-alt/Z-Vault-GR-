@@ -39,10 +39,17 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .sin{width:232px;height:100%;display:flex;flex-direction:column;padding:54px 14px 10px;transition:transform .4s cubic-bezier(.4,0,.2,1),opacity .28s ease}
 .app.collapsed .side{border-right-color:transparent;visibility:hidden;transition:border-color .4s,visibility 0s .4s}
 .app.collapsed .sin{transform:translateX(-36px);opacity:0;pointer-events:none}
-.sbtn{position:absolute;top:10px;left:0;z-index:30;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--muted);transform:translateX(186px);transition:transform .4s cubic-bezier(.4,0,.2,1),background .15s,color .15s}
-.sbtn:hover{background:var(--surface2);color:var(--text)}
-.sbtn svg{width:20px;height:20px}
-.app.collapsed .sbtn{transform:translateX(12px)}
+.sbtn{position:absolute;top:10px;left:0;z-index:40;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--muted);background:var(--surface);border:1px solid var(--line);box-shadow:0 4px 14px -8px rgba(40,40,120,.35);transform:translateX(184px);transition:transform .4s cubic-bezier(.4,0,.2,1),background .2s,color .2s,border-color .2s,box-shadow .2s}
+.sbtn:hover{color:var(--accent);border-color:var(--accent);box-shadow:0 6px 18px -8px var(--accent)}
+.sbtn:active{transform:translateX(184px) scale(.92)}
+.sbtn svg{width:21px;height:21px;stroke-width:1.7}
+.sbtn .chev{transform-box:fill-box;transform-origin:center;transition:transform .4s cubic-bezier(.4,0,.2,1)}
+.sbtn .pn{transition:transform .4s cubic-bezier(.4,0,.2,1)}
+.app.collapsed .sbtn{transform:translateX(14px)}
+.app.collapsed .sbtn:active{transform:translateX(14px) scale(.92)}
+.app.collapsed .sbtn .chev{transform:rotate(180deg)}
+/* fixed top strip: content scrolls under it, button never overlaps content */
+.tstrip{position:absolute;top:0;left:var(--sw);right:14px;height:58px;z-index:20;pointer-events:none;background:linear-gradient(var(--bg) 78%,transparent);transition:left .4s cubic-bezier(.4,0,.2,1)}
 .brand{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 6px 22px}
 .brand img{width:100%;max-width:170px;height:auto;border-radius:24px;box-shadow:0 14px 34px -14px rgba(99,102,241,.55);display:block}
 .brand small{color:var(--muted);font-size:12px;font-weight:600}
@@ -79,7 +86,7 @@ th:last-child,td:last-child{padding-right:20px}
 .ver b{font-weight:400;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* main */
-.main{overflow:auto;padding:54px 30px 40px;min-width:0}
+.main{overflow:auto;padding:58px 30px 40px;min-width:0}
 .wrap{max-width:1480px;margin:0 auto}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}
 .head h1{font-size:26px;letter-spacing:-.02em}
@@ -99,6 +106,24 @@ th:last-child,td:last-child{padding-right:20px}
 .step{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-weight:600;font-size:13px}
 .step i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:800}
 .step.done i{background:var(--ok-soft);color:var(--ok)}
+.step i{position:relative;transition:background .3s,color .3s}
+.step i svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.step i svg path{stroke-dasharray:1;stroke-dashoffset:0}
+.step.fin{border-color:var(--ok);color:var(--text);transition:border-color .4s,box-shadow .4s}
+.step.fin i{background:var(--ok);color:#fff}
+.step.fin.anim i svg path{stroke-dashoffset:1;animation:draw .45s .12s cubic-bezier(.5,0,.2,1) forwards}
+.step.fin.anim i{animation:pop .75s cubic-bezier(.3,1.5,.5,1)}
+.step.fin.anim i::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--ok);animation:burst .8s .05s ease-out forwards;opacity:0}
+.step.fin.anim{animation:glow 1.1s ease-out}
+.step.hide i{opacity:0;transform:scale(.3);transition:none}
+.step.back i{animation:back .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(2)}100%{transform:scale(1)}}
+@keyframes burst{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+@keyframes glow{0%{box-shadow:0 0 0 0 var(--ok)}40%{box-shadow:0 0 22px 2px color-mix(in srgb,var(--ok) 55%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes back{from{transform:scale(.3)}to{transform:scale(1)}}
+#goo{position:fixed;inset:0;z-index:80;pointer-events:none;filter:url(#goo)}
+#goo b{position:absolute;left:0;top:0;border-radius:50%;background:var(--ok);will-change:transform}
 .step.done{color:var(--text)}
 
 /* input stage */
@@ -262,9 +287,11 @@ body{text-rendering:optimizeLegibility}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
+  <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter>
   <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
 </defs></svg>
 <div class="app" id="app">
+  <div class="tstrip"></div>
   <button class="sbtn" id="sbtn" onclick="toggleSide()" title="Ctrl+B"><svg class="i" id="i-side"></svg></button>
   <aside class="side"><div class="sin">
     <div class="brand"><img src="logo.png" alt="Z-Vault (GR)"><small data-i="brand_sub"></small></div>
@@ -294,7 +321,7 @@ const IC={
  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
  percent:'<path d="m19 5-14 14"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
- side:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',
+ side:'<rect x="3" y="4" width="18" height="16" rx="4.5"/><path class="pn" d="M9.5 4.6v14.8"/><path class="chev" d="m16.5 9.2-2.8 2.8 2.8 2.8"/>',
  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
  eyeoff:'<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/>',
  folder:'<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
@@ -386,7 +413,7 @@ function viewInput(){
   <div class="steps">
     <div class="step ${f?'done':''}"><i>${f?'✓':'1'}</i>${T('s1')}</div>
     <div class="step ${S.email&&S.pass?'done':''}"><i>${S.email&&S.pass?'✓':'2'}</i>${T('s2')}</div>
-    <div class="step"><i>3</i>${T('s3')}</div>
+    <div class="step ${S.merged&&ready?'fin':''}"><i>${S.merged&&ready?CHK:'3'}</i>${T('s3')}</div>
   </div>
   <div class="grid2">
    <div class="leftcol">
@@ -418,12 +445,49 @@ function viewInput(){
   <div class="go"><button class="btn primary lg" id="go" onclick="start()" ${ready?'':'disabled'}>${ic('play')} ${T('start')}</button>
     <span class="hint" id="gohint">${ready?T('ready'):T('need')}</span></div>`;
 }
-function bindInput(){
+const CHK='<svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7"/></svg>';
+let merging=false;
+function stepSync(){
+  const st=document.querySelectorAll('.step');if(st.length<3)return;
+  const ready=!!(S.file&&S.email&&S.pass);
+  const b=st[2].querySelector('i');
+  if(ready&&!S.merged&&!merging)return mergeAnim(st);
+  if(!ready&&S.merged&&!merging){S.merged=false;st[2].classList.remove('fin','anim');b.textContent='3';b.classList.remove('back');void b.offsetWidth;b.classList.add('back')}
+}
+async function mergeAnim(st){
+  merging=true;S.merged=true;
+  const b=[0,1,2].map(k=>st[k].querySelector('i'));
+  const ctr=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+  const ok=getComputedStyle(document.documentElement).getPropertyValue('--ok')||'#22C55E';
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(!calm){
+   const ov=document.createElement('div');ov.id='goo';document.body.appendChild(ov);
+   const to=ctr(b[2]),D=24;
+   const clones=[0,1].map(k=>{const [x,y]=ctr(b[k]);const c=document.createElement('b');c.style.cssText=`width:${D}px;height:${D}px;margin:${-D/2}px 0 0 ${-D/2}px;transform:translate(${x}px,${y}px)`;ov.appendChild(c);return{c,x,y}});
+   st[0].classList.add('hide');st[1].classList.add('hide');
+   // grow first, then fly together and merge into ball 3
+   const anims=clones.map(({c,x,y})=>c.animate([
+     {transform:`translate(${x}px,${y}px) scale(1)`,offset:0},
+     {transform:`translate(${x}px,${y}px) scale(1.9)`,offset:.28,easing:'cubic-bezier(.6,0,.25,1)'},
+     {transform:`translate(${to[0]}px,${to[1]}px) scale(1.45)`,offset:.82},
+     {transform:`translate(${to[0]}px,${to[1]}px) scale(1.9)`,offset:1}],{duration:1050,fill:'forwards'}));
+   await Promise.all(anims.map(a=>a.finished.catch(()=>{})));
+   ov.remove();
+   st[0].classList.remove('hide');st[1].classList.remove('hide');
+   [0,1].forEach(k=>{b[k].classList.remove('back');void b[k].offsetWidth;b[k].classList.add('back')});
+   setTimeout(()=>[0,1].forEach(k=>b[k].classList.remove('back')),600);
+  }
+  if(!document.body.contains(st[2])){merging=false;if(!(S.file&&S.email&&S.pass))S.merged=false;return}
+  if(!(S.file&&S.email&&S.pass)){merging=false;S.merged=false;return stepSync()}
+  b[2].innerHTML=CHK;st[2].classList.add('fin','anim');
+  setTimeout(()=>{st[2].classList.remove('anim');merging=false;stepSync()},1200);
+}
+function bindInput(){stepSync();
   $('#em').oninput=e=>{S.email=e.target.value;refreshGo()};$('#pw').oninput=e=>{S.pass=e.target.value;refreshGo()};
   $('#pct').oninput=e=>{S.pct=e.target.value.replace(/[^0-9.,]/g,'');if(S.pct!==e.target.value)e.target.value=S.pct};$('#pw').onkeydown=e=>{if(e.key==='Enter')start()};$('#em').onkeydown=e=>{if(e.key==='Enter')$('#pw').focus()};
 }
 function refreshGo(){const ok=S.file&&S.email&&S.pass;const b=$('#go');if(b)b.disabled=!ok;$('#gohint').textContent=ok?T('ready'):T('need');
-  const st=document.querySelectorAll('.step');if(st[1]){st[1].classList.toggle('done',!!(S.email&&S.pass));st[1].firstChild.textContent=S.email&&S.pass?'✓':'2'}}
+  const st=document.querySelectorAll('.step');if(st[1]){st[1].classList.toggle('done',!!(S.email&&S.pass));st[1].firstChild.textContent=S.email&&S.pass?'✓':'2'}stepSync()}
 function togglePass(){S.showPass=!S.showPass;const p=S.pass,e=S.email;render();$('#pw').focus()}
 async function pick(z){if(!api())return;try{const p=await api().pick_file();if(p){if(z==='reject')S.rfile=p;else S.file=p;render()}}catch(e){alert(String(e))}}
 function clearFile(e,z){e.stopPropagation();if(z==='reject')S.rfile=null;else S.file=null;render()}
