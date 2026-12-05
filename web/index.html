@@ -51,7 +51,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 /* fixed top strip: content scrolls under it, button never overlaps content */
 .tstrip{position:absolute;top:0;left:var(--sw);right:14px;height:58px;z-index:20;pointer-events:none;background:linear-gradient(var(--bg) 78%,transparent);transition:left .4s cubic-bezier(.4,0,.2,1)}
 .brand{display:flex;flex-direction:column;align-items:center;gap:7px;padding:2px 6px 20px}
-.brand img{width:100%;max-width:118px;height:auto;border-radius:20px;box-shadow:0 12px 28px -12px rgba(99,102,241,.55);display:block}
+.brand img{width:100%;max-width:150px;height:auto;border-radius:20px;box-shadow:0 12px 28px -12px rgba(99,102,241,.55);display:block}
 .brand small{color:var(--muted);font-size:12px;font-weight:600}
 .nav{display:flex;flex-direction:column;gap:4px}
 .nav button{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--muted);font-weight:600;text-align:left;transition:.15s}
@@ -59,7 +59,13 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .nav button.on{background:var(--accent-soft);color:var(--accent)}
 .nav .badge{margin-left:auto;background:var(--surface2);color:var(--muted);font-size:11px;padding:1px 8px;border-radius:99px;font-weight:700}
 .nav button.on .badge{background:var(--surface);color:var(--accent)}
-.side .grow{flex:1}
+.side .grow{flex:1;display:flex;align-items:center;min-height:0}
+.last{width:100%;text-align:left;padding:14px;border-radius:16px;background:linear-gradient(160deg,var(--accent-soft),transparent);border:1px solid var(--line);transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .2s}
+.last:hover{transform:translateY(-2px);border-color:var(--accent)}
+.last small{display:block;color:var(--muted);font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.last b{display:block;margin-top:6px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.last .amt{margin-top:8px;font-size:21px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.last .sub{margin-top:2px;color:var(--muted);font-size:11.5px;font-weight:600}
 .theme{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface2);color:var(--muted);font-weight:600;width:100%;transition:.15s}
 .theme:hover{color:var(--text)}
 .theme.lang{margin-bottom:8px}.theme em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:2px 9px;border-radius:99px}
@@ -124,7 +130,7 @@ th:last-child,td:last-child{padding-right:20px}
 @keyframes back{from{transform:scale(.3)}to{transform:scale(1)}}
 .curtain{position:fixed;z-index:90;pointer-events:none;background:radial-gradient(circle at var(--cx) var(--cy),#7DF9B8 0,#34D399 22%,#10B981 55%,#059669 100%);display:grid;place-items:center;overflow:hidden}
 .curtain::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--cx) var(--cy),rgba(255,255,255,.55),transparent 40%)}
-.step.shoot{animation:shoot .45s ease-out forwards;position:relative;z-index:95}
+.step.shoot{animation:shoot .45s ease-out forwards}
 @keyframes shoot{0%{box-shadow:0 0 0 0 rgba(52,211,153,.9);transform:scale(1)}60%{box-shadow:0 0 0 18px rgba(52,211,153,.25),0 0 40px 8px rgba(52,211,153,.7);transform:scale(1.08)}100%{box-shadow:0 0 0 30px rgba(52,211,153,0),0 0 60px 14px rgba(52,211,153,.8);transform:scale(1.1)}}
 .curtain .cp{width:64px;height:64px;border-radius:50%;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite;opacity:0;transition:opacity .25s .25s}
 .curtain.on .cp{opacity:1}
@@ -307,7 +313,7 @@ body{text-rendering:optimizeLegibility}
       <button id="nav-history" onclick="nav('history')"><svg class="i" id="i-hist"></svg><span data-i="nav_hist"></span><em class="badge" id="hbadge" style="font-style:normal">0</em></button>
       <button id="nav-users" onclick="nav('users')"><svg class="i" id="i-users"></svg><span data-i="nav_users"></span></button>
     </nav>
-    <div class="grow"></div>
+    <div class="grow"><div id="lastw" style="width:100%"></div></div>
     <button class="theme lang" onclick="toggleLang()"><svg class="i" id="i-lang"></svg><span><span data-i="lang"></span></span><em id="lang-cur"></em></button>
     <button class="theme" onclick="toggleTheme()"><svg class="i" id="i-theme"></svg><span id="theme-l"></span></button>
     <div class="ver" id="ver"></div>
@@ -352,7 +358,7 @@ const S={page:'new',stage:'input',file:null,email:'',pass:'',showPass:false,resu
   running:false,prog:[0,0],t0:0,logs:[],err:null,history:[],theme:'dark',lang:'en',sb:false,rfile:null,dz:'main',pct:'',toast:null,uq:'',showLog:false,ready:false,version:''};
 const api=()=>window.pywebview&&window.pywebview.api;
 const L={
-en:{brand_sub:'Name-wise report',nav_new:'New Report',nav_hist:'History',theme_title:'Switch theme',dark:'Dark mode',light:'Light mode',lang:'Language',lang_cur:'English',
+en:{last_rep:'Latest report',last_names:'names',brand_sub:'Name-wise report',nav_new:'New Report',nav_hist:'History',theme_title:'Switch theme',dark:'Dark mode',light:'Light mode',lang:'Language',lang_cur:'English',
  in_sub:'Add the monthly file. Each User ID is looked up in the admin panel and totals are grouped by name.',s1:'Choose file',s2:'Admin login',s3:'View results',
  remove:'Remove',other_file:'Click or drop here to use a different file',drop_t:'Drop your file here',drop_s:'or click to browse your computer',showhide:'Show / hide',
  pw_note:'Your password is never saved. It is only used to log in for this job. Results stay on your computer.',start:'Start report',ready:'Ready. Click start',need:'Add a file, email and password to start',
@@ -362,7 +368,7 @@ en:{brand_sub:'Name-wise report',nav_new:'New Report',nav_hist:'History',theme_t
  missing:n=>`<b>${n} ID(s)</b> were not found in admin. They appear as "⚠ NOT FOUND" in the table.`,res_by:'Results by name',search:'Search name...',no_res:'No results',c_name:'Name',c_conv:'Conversions',
  c_offer:'Offer',c_count:'Count',top:'Top offers',hist_sub:'Previous reports. Click View to open one again.',people:'people',view:'View',del:'Delete',no_rep:'No reports yet',
  no_rep_s:'Your finished reports will be saved here.',version:'Version',nav_users:'User Reports',pct_t:'Admin share (%)',pct_s:'Enter 0-100. This percent is taken from every offer\'s payout. Example: 40 means you keep 40% and the user gets 60%.',pct_ph:'0-100',pct_bad:'Admin share must be a number between 0 and 100',k_admin:'Admin share',c_admin:'Admin',dl:'Download',dl_x:'Download Excel',required:'Required',optional:'Optional',rj_t:'Reject file',rj_s:'Add a separate reject / reversal file. Skip it if rejects are already inside the main file.',rj_drop:'Click or drop a reject file',rj_with:'Reject file',main_t:'Main file',dl_admin:'Admin Excel',dl_all:'Download all',saved:'Saved:',show_f:'Show folder',saved_n:n=>`${n} files saved`,u_sub:'A separate Excel file for each person in the selected report. Each file contains only that person\'s own data.',u_none:'No report selected',u_none_s:'Open a report from History (or run a new one) and its people will appear here.',u_src:'Report',net_u:'Net (user)',ids:'IDs',share_note:'Admin share'},
-bn:{brand_sub:'নাম অনুযায়ী হিসাব',nav_new:'নতুন হিসাব',nav_hist:'ইতিহাস',theme_title:'থিম বদলান',dark:'ডার্ক মোড',light:'লাইট মোড',lang:'ভাষা',lang_cur:'বাংলা',
+bn:{last_rep:'সর্বশেষ রিপোর্ট',last_names:'জন',brand_sub:'নাম অনুযায়ী হিসাব',nav_new:'নতুন হিসাব',nav_hist:'ইতিহাস',theme_title:'থিম বদলান',dark:'ডার্ক মোড',light:'লাইট মোড',lang:'ভাষা',lang_cur:'বাংলা',
  in_sub:'মাসের ফাইল দিন — প্রতিটি User ID এর নাম admin থেকে এনে নাম অনুযায়ী মোট বের করব।',s1:'ফাইল বাছুন',s2:'Admin লগইন',s3:'হিসাব দেখুন',
  remove:'সরান',other_file:'অন্য ফাইল দিতে এখানে ক্লিক করুন বা ছেড়ে দিন',drop_t:'ফাইলটি এখানে ছেড়ে দিন',drop_s:'অথবা ক্লিক করে কম্পিউটার থেকে বাছুন',showhide:'দেখান/লুকান',
  pw_note:'Password কোথাও সেভ হয় না, শুধু এই কাজে লগইনের জন্য ব্যবহার হয়। ফলাফল আপনার কম্পিউটারেই থাকে।',start:'হিসাব শুরু করুন',ready:'প্রস্তুত — শুরু করুন',need:'ফাইল, email ও password দিলে চালু হবে',
@@ -399,7 +405,9 @@ const ini=n=>n.startsWith('⚠')?'!':(n.trim()[0]||'?').toUpperCase();
 
 /* navigation */
 function nav(p){S.page=p;render()}
-function setBadge(){$('#hbadge').textContent=S.history.length}
+function setBadge(){$('#hbadge').textContent=S.history.length;const h=S.history[0],w=$('#lastw');if(!w)return;
+  if(!h){w.innerHTML='';return}
+  w.innerHTML=`<button class="last" onclick="viewHist('${h.id}')"><small>${T('last_rep')}</small><b title="${esc(h.file)}">${esc(h.file)}</b><div class="amt">${fmtU(h.net,h.unit)}</div><div class="sub">${h.names} ${T('last_names')} · ${esc(String(h.date).slice(0,10))}</div></button>`}
 function render(){
   $('#nav-new').classList.toggle('on',S.page==='new');$('#nav-history').classList.toggle('on',S.page==='history');$('#nav-users').classList.toggle('on',S.page==='users');
   setBadge();
