@@ -441,7 +441,9 @@ body{text-rendering:optimizeLegibility}
 .sw.on{background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 16px color-mix(in srgb,var(--accent) 45%,transparent)}
 .sw.on b{transform:translateX(20px)}
 .srow:active .sw b{width:26px}.srow:active .sw.on b{transform:translateX(14px)}
-html.noanim .sw,html.noanim .sw b{transition:background .35s,box-shadow .35s,transform .45s cubic-bezier(.3,1.6,.5,1),width .2s!important}
+html.noanim #sw-anim,html.noanim #sw-anim b{transition:background .35s,box-shadow .35s,transform .45s cubic-bezier(.3,1.6,.5,1),width .2s!important}
+html.noanim #i-anim,html.noanim #i-anim *{transition:opacity .3s,transform .45s cubic-bezier(.3,1.4,.5,1),stroke-dashoffset .5s .1s!important}
+html.noanim #i-anim.zz{animation:icoZz .6s cubic-bezier(.3,1.4,.5,1)!important}
 #sclose{position:fixed;top:14px;right:18px;z-index:122;width:44px;height:44px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transform:rotate(-120deg) scale(.4);transition:opacity .25s,transform .4s,background .15s}
 #set.open #sclose{opacity:1;transform:none;transition:opacity .35s .2s,transform .6s .2s cubic-bezier(.3,1.5,.5,1),background .15s}
 #sclose svg.i{width:20px;height:20px;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
@@ -492,8 +494,16 @@ html.noanim .sw,html.noanim .sw b{transition:background .35s,box-shadow .35s,tra
 .burst .r1,.burst .r2{width:36px;height:36px;border:2.5px solid var(--ok)}
 .burst .d{width:6px;height:6px;background:var(--ok)}
 html.noanim #splash{display:none}
+.tgi .wv,.tgi .sp,.tgi .bl{transform-box:fill-box;transform-origin:center;transition:opacity .3s,transform .45s cubic-bezier(.3,1.4,.5,1)}
+.tgi .xm,.tgi .sl,.tgi .xx2{stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .45s .12s cubic-bezier(.5,0,.2,1)}
+.tgi.off .xm,.tgi.off .sl,.tgi.off .xx2{stroke-dashoffset:0}
+.tgi .cc{stroke-dasharray:64;stroke-dashoffset:64;transition:stroke-dashoffset .5s}.tgi.off .cc{stroke-dashoffset:0}
+.tgi.off .wv{opacity:0;transform:translateX(-5px) scale(.4)}.tgi.off .sp{opacity:0;transform:scale(.3) rotate(120deg)}
+.tgi.off .bl{transform:rotate(-14deg)}
+#zm h3 svg.i{width:30px;height:30px;transform-origin:center;transition:transform .55s cubic-bezier(.3,1.5,.5,1)}
+#zm h3{gap:12px}
+#splash:not(.go) *{animation-play-state:paused!important}
 html.noanim *,html.noanim *::before,html.noanim *::after{animation:none!important;transition:none!important}
-html.noanim .sw,html.noanim .sw b{animation:none!important}
 </style>
 <script>
 /* Android app: same window.pywebview.api calls, served by the Python engine inside the app */
@@ -529,9 +539,9 @@ if(window.ZVAndroid&&!window.pywebview){(function(){
     <button class="srow" style="--n:1" onclick="toggleTheme()"><div class="si"><svg class="i" id="i-theme" viewBox="0 0 24 24"></svg></div><span id="theme-l"></span></button>
     <button class="srow" style="--n:2" onclick="openZoom()"><div class="si"><svg class="i" id="i-aa" viewBox="0 0 24 24"></svg></div><span data-i="s_size"></span><em id="zoom-cur">100%</em></button>
     <div class="sec" data-i="s_fx"></div>
-    <button class="srow" style="--n:3" onclick="togPref('anim')"><div class="si"><svg class="i" id="i-anim" viewBox="0 0 24 24"></svg></div><span data-i="s_anim"></span><div class="sw" id="sw-anim"><b></b></div></button>
-    <button class="srow" style="--n:4" onclick="togPref('sound')"><div class="si"><svg class="i" id="i-vol" viewBox="0 0 24 24"></svg></div><span data-i="s_sound"></span><div class="sw" id="sw-sound"><b></b></div></button>
-    <button class="srow" style="--n:5" onclick="togPref('notify')"><div class="si"><svg class="i" id="i-bell" viewBox="0 0 24 24"></svg></div><span data-i="s_notify"></span><div class="sw" id="sw-notify"><b></b></div></button>
+    <button class="srow" style="--n:3" onclick="togPref('anim')"><div class="si"><svg class="i tgi" id="i-anim" viewBox="0 0 24 24"></svg></div><span data-i="s_anim"></span><div class="sw" id="sw-anim"><b></b></div></button>
+    <button class="srow" style="--n:4" onclick="togPref('sound')"><div class="si"><svg class="i tgi" id="i-vol" viewBox="0 0 24 24"></svg></div><span data-i="s_sound"></span><div class="sw" id="sw-sound"><b></b></div></button>
+    <button class="srow" style="--n:5" onclick="togPref('notify')"><div class="si"><svg class="i tgi" id="i-bell" viewBox="0 0 24 24"></svg></div><span data-i="s_notify"></span><div class="sw" id="sw-notify"><b></b></div></button>
     <div class="sec" data-i="s_help"></div>
     <button class="srow" style="--n:6" onclick="pulse('i-help');openGuide(0)"><div class="si"><svg class="i" id="i-help" viewBox="0 0 24 24"></svg></div><span data-i="s_guide"></span><em data-i="s_show"></em></button>
   </div>
@@ -591,10 +601,10 @@ const IC={
  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
  play:'<polygon points="6 3 20 12 6 21 6 3"/>',
  gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
- spark:'<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/>',
- vol:'<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
- bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
- aa:'<path d="m3 17 4-10 4 10"/><path d="M4.5 13h5"/><path d="M14.5 17l2.5-6 2.5 6"/><path d="M15.3 15.2h3.4"/>',
+ spark:'<g class="sp"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></g><circle class="cc" cx="12" cy="12" r="10"/><path class="xx2" d="M15 9l-6 6M9 9l6 6"/>',
+ vol:'<path d="M11 5 6 9H2v6h4l5 4V5z"/><g class="wv"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></g><path class="xm" d="M16 9.5l5 5M21 9.5l-5 5"/>',
+ bell:'<path class="bl" d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path class="bl" d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path class="sl" d="M3 3l18 18"/>',
+ aa:'<path d="M2 20 8 5l6 15"/><path d="M4 15h8"/><path d="m15 20 3.5-8L22 20"/><path d="M16.5 17h4"/>',
  help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
  file2:'<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/>',
  key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
@@ -658,11 +668,12 @@ const SND={
 const snd=n=>{if(S.sound&&SND[n])try{SND[n]()}catch(e){}};
 document.addEventListener('pointerdown',ac,{once:true,capture:true});
 function pulse(id){const e=document.getElementById(id);if(!e)return;e.classList.remove('zz');void e.getBoundingClientRect();e.classList.add('zz');clearTimeout(e._z);e._z=setTimeout(()=>e.classList.remove('zz'),700)}
+function zIcon(){const e=$('#i-aa2');if(e)e.style.transform=`scale(${(.5+(S.zoom-50)/50*.75).toFixed(3)})`}
 function applyPrefs(){
   document.documentElement.classList.toggle('noanim',!S.anim);
   try{localStorage.setItem('zvAnim',S.anim?'1':'0')}catch(e){}
-  ['anim','sound','notify'].forEach(k=>{const e=document.getElementById('sw-'+k);e&&e.classList.toggle('on',!!S[k])});
-  const z=$('#zoom-cur');if(z)z.textContent=S.zoom+'%'}
+  ['anim','sound','notify'].forEach(k=>{const e=document.getElementById('sw-'+k);e&&e.classList.toggle('on',!!S[k]);const g=document.getElementById({anim:'i-anim',sound:'i-vol',notify:'i-bell'}[k]);g&&g.classList.toggle('off',!S[k])});
+  const z=$('#zoom-cur');if(z)z.textContent=S.zoom+'%';zIcon()}
 function togPref(k){S[k]=!S[k];
   pulse({anim:'i-anim',sound:'i-vol',notify:'i-bell'}[k]);
   applyPrefs();
@@ -1087,8 +1098,8 @@ async function delHist(id){S.history=await api().history_delete(id);render()}
 /* boot */
 async function boot(){
   const st=await api().get_state();S.email=st.email||'';S.url=st.url||'';S.theme=st.theme||'dark';S.history=st.history||[];S.version=st.version;
-  S.anim=st.anim!==false;S.sound=st.sound!==false;S.notify=st.notify!==false;S.zoom=Math.max(50,Math.min(100,+st.zoom||100));S.zcur=S.zoom;S.guideSeen=!!st.guide;layoutZoom();S.lang=st.lang||'en';S.sb=!!st.sb;$('#app').classList.toggle('collapsed',S.sb);S.pct=st.pct===''||st.pct==null?'':String(st.pct);applyLang();S.ready=true;render();
-  setTimeout(()=>snd('vault'),500);
+  window.__booted=1;S.anim=st.anim!==false;S.sound=st.sound!==false;S.notify=st.notify!==false;S.zoom=Math.max(50,Math.min(100,+st.zoom||100));S.zcur=S.zoom;S.guideSeen=!!st.guide;layoutZoom();S.lang=st.lang||'en';S.sb=!!st.sb;$('#app').classList.toggle('collapsed',S.sb);S.pct=st.pct===''||st.pct==null?'':String(st.pct);applyLang();S.ready=true;render();
+  if(!S.anim)endSplash();else{startSplash();setTimeout(()=>snd('vault'),500)}
   if(!S.guideSeen)setTimeout(()=>openGuide(0),S.anim?3500:600);
 }
 $('#i-set').innerHTML=IC.gear;$('#i-set').setAttribute('viewBox','0 0 24 24');$('#i-sx').innerHTML=IC.x;$('#i-zx').innerHTML=IC.x;$('#i-aa').innerHTML=IC.aa;$('#i-aa2').innerHTML=IC.aa;$('#i-anim').innerHTML=IC.spark;$('#i-vol').innerHTML=IC.vol;$('#i-bell').innerHTML=IC.bell;$('#i-help').innerHTML=IC.help;$('#i-plus').innerHTML=IC.plus;$('#i-hist').innerHTML=IC.hist;$('#i-lang').innerHTML=IC.globe;$('#i-side').innerHTML=IC.side;$('#i-users').innerHTML=IC.users;applyLang();render();
@@ -1097,7 +1108,8 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.t
 const _t0=performance.now();
 function endSplash(){const sp=document.getElementById('splash'),ap=document.getElementById('app');if(!sp)return;
   ap.classList.remove('boot');sp.classList.add('out');setTimeout(()=>sp.remove(),900)}
-setTimeout(endSplash,document.documentElement.classList.contains('noanim')?60:3200);
+function startSplash(){const sp=document.getElementById('splash');if(!sp||sp.classList.contains('go'))return;sp.classList.add('go');setTimeout(endSplash,3200)}
+setTimeout(()=>{if(!window.__booted)startSplash()},1500);
 if(api())boot();else window.addEventListener('pywebviewready',boot);
 </script>
 </body>

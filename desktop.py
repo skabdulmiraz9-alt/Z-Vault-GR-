@@ -62,15 +62,17 @@ class Api:
             import subprocess
             t = str(title).replace("'", "''")[:80]
             m = str(msg).replace("'", "''")[:200]
+            img = "file:///" + res_path("web", "logo.png").replace("\\", "/")
             ps = (
                 "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null;"
-                "$x = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02);"
+                "$x = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastImageAndText02);"
+                "$x.GetElementsByTagName('image').Item(0).SetAttribute('src', '%s');"
                 "$n = $x.GetElementsByTagName('text');"
                 "$n.Item(0).AppendChild($x.CreateTextNode('%s')) | Out-Null;"
                 "$n.Item(1).AppendChild($x.CreateTextNode('%s')) | Out-Null;"
                 "$a = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe';"
                 "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($a).Show([Windows.UI.Notifications.ToastNotification]::new($x))"
-            ) % (t, m)
+            ) % (img, t, m)
             subprocess.Popen(["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps],
                              creationflags=0x08000000)
             return True
