@@ -644,29 +644,46 @@ const T=(k,...a)=>{const v=(L[S.lang]||L.en)[k];return typeof v==='function'?v(.
 /* ===== preferences, sound, settings, zoom, guide ===== */
 const calm=()=>!S.anim||matchMedia('(prefers-reduced-motion:reduce)').matches;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let AC=null;
-function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
-function tone(f,t0,d,type,vol,f2){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;
-  o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.1,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}
+let AC=null,MG=null,RV=null,NB=null;
+function ac(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+  const cp=AC.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=3;MG=AC.createGain();MG.gain.value=.9;MG.connect(cp);cp.connect(AC.destination);
+  const len=AC.sampleRate*1.5|0,ib=AC.createBuffer(2,len,AC.sampleRate);for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
+  RV=AC.createConvolver();RV.buffer=ib;const wg=AC.createGain();wg.gain.value=.28;RV.connect(wg);wg.connect(MG);
+  NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const nd=NB.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const ka=AC.createOscillator(),kg=AC.createGain();kg.gain.value=.00001;ka.connect(kg);kg.connect(AC.destination);ka.start()}   // inaudible keep-alive: keeps the output device awake (no first-click lag)
+  if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function env(g,t,a,d,v){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function out(g,send){g.connect(MG);if(send){const x=AC.createGain();x.gain.value=send;g.connect(x);x.connect(RV)}}
+function pn(f,t0,d,v,o){o=o||{};const a=ac();if(!a)return;const t=a.currentTime+t0,g=a.createGain(),lp=a.createBiquadFilter();
+  lp.type='lowpass';lp.frequency.value=o.lp||5000;env(g,t,o.a||.006,d,v);lp.connect(g);
+  [[1,1],[2,.22],[3,.08]].forEach(([m,k])=>{const os=a.createOscillator(),gg=a.createGain();os.type='sine';os.frequency.setValueAtTime(f*m,t);if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2*m,t+d);gg.gain.value=k;os.connect(gg);gg.connect(lp);os.start(t);os.stop(t+d+.05)});
+  out(g,o.send==null?.5:o.send)}
+function bell(f,t0,d,v){const a=ac();if(!a)return;const t=a.currentTime+t0;
+  [[1,1,1],[2.76,.32,.55],[5.4,.1,.3]].forEach(([m,k,dk])=>{const os=a.createOscillator(),g=a.createGain();os.type='sine';os.frequency.value=f*m;env(g,t,.004,d*dk,v*k);os.connect(g);out(g,.6);os.start(t);os.stop(t+d*dk+.05)})}
+function nz(t0,d,f1,f2,v,q,type){const a=ac();if(!a)return;const t=a.currentTime+t0,s=a.createBufferSource();s.buffer=NB;s.loop=true;
+  const bf=a.createBiquadFilter();bf.type=type||'bandpass';bf.Q.value=q||1.2;bf.frequency.setValueAtTime(f1,t);bf.frequency.exponentialRampToValueAtTime(f2,t+d);
+  const g=a.createGain();env(g,t,d*.35,d*.65,v);s.connect(bf);bf.connect(g);out(g,.35);s.start(t);s.stop(t+d+.05)}
 const SND={
-  tap:()=>tone(640,0,.07,'sine',.07,430),
-  on:()=>{tone(520,0,.09,'sine',.09);tone(780,.07,.13,'sine',.09)},
-  off:()=>{tone(780,0,.09,'sine',.09);tone(470,.07,.13,'sine',.09)},
-  open:()=>{tone(280,0,.26,'sine',.08,760);tone(420,.04,.2,'triangle',.03,900)},
-  close:()=>{tone(760,0,.22,'sine',.07,280)},
-  merge:()=>{[440,554,659].forEach((f,i)=>tone(f,i*.1,.18,'sine',.07))},
-  go:()=>{tone(220,0,.45,'sawtooth',.03,880);tone(330,0,.45,'sine',.06,1100)},
-  whoosh:()=>tone(200,0,.6,'sine',.07,520),
-  done:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.08,.5,'sine',.09));tone(2093,.38,.5,'triangle',.025)},
-  land:()=>{tone(190,0,.2,'sine',.15,70);tone(1320,.02,.22,'triangle',.05)},
-  vault:()=>{tone(85,0,.55,'sine',.16,48);tone(660,.55,.6,'sine',.05)},
-  step:()=>{tone(560,0,.08,'triangle',.07,840)},
-  zoom:()=>tone(420,0,.09,'triangle',.06,560)
+  tap:()=>{pn(1568,0,.09,.05,{send:.15,lp:6000});pn(2349,0,.05,.022,{send:.1})},
+  on:()=>{pn(659,0,.2,.07);pn(988,.075,.3,.07)},
+  off:()=>{pn(784,0,.18,.06);pn(494,.075,.28,.05)},
+  open:()=>{nz(0,.35,400,2400,.05,.8);pn(523,.05,.4,.045);pn(784,.11,.45,.04)},
+  close:()=>{nz(0,.28,2200,400,.04,.8);pn(784,0,.25,.04);pn(523,.07,.3,.035)},
+  merge:()=>{[523,659,784].forEach((f,i)=>bell(f,i*.11,.7,.05))},
+  go:()=>{nz(0,.6,250,3200,.09,1.5);pn(110,0,.7,.1,{send:.2,f2:220})},
+  whoosh:()=>nz(0,.55,500,2600,.06,1),
+  done:()=>{[523,659,784,1047].forEach((f,i)=>bell(f,i*.09,1.2,.06));bell(1568,.4,1.4,.035);bell(2093,.5,1.2,.02)},
+  land:()=>{pn(160,0,.22,.16,{send:.1,f2:60,lp:900});bell(1319,.03,.7,.04)},
+  vault:()=>{pn(70,0,.9,.22,{send:.3,f2:38,lp:400});nz(.05,.35,900,300,.05,2);bell(784,.7,1.2,.04);bell(1175,.85,1.2,.03)},
+  step:()=>{pn(880,0,.12,.05,{send:.2});pn(1175,.05,.14,.045,{send:.2})},
+  zoom:()=>pn(1175,0,.07,.035,{send:.15}),
+  del:()=>{nz(0,.95,3400,500,.075,.7);bell(2093,.1,.5,.015);bell(2637,.25,.5,.012);bell(3136,.4,.4,.01)}
 };
 const snd=n=>{if(S.sound&&SND[n])try{SND[n]()}catch(e){}};
-document.addEventListener('pointerdown',ac,{once:true,capture:true});
+ac();
+/* instant click sound: fires on press (not release) for ordinary buttons */
+document.addEventListener('pointerdown',e=>{ac();const b=e.target.closest&&e.target.closest('button,.btn,[onclick]');
+  if(b&&!b.closest('.srow,#setbtn,#sclose,#zm,#guide,#go,.bk,.danger'))snd('tap')},true);
 function pulse(id){const e=document.getElementById(id);if(!e)return;e.classList.remove('zz');void e.getBoundingClientRect();e.classList.add('zz');clearTimeout(e._z);e._z=setTimeout(()=>e.classList.remove('zz'),700)}
 function zIcon(){const e=$('#i-aa2');if(e)e.style.transform=`scale(${(.5+(S.zoom-50)/50*.75).toFixed(3)})`}
 function applyPrefs(){
@@ -751,7 +768,7 @@ const colorOf=n=>{let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return
 const ini=n=>n.startsWith('⚠')?'!':(n.trim()[0]||'?').toUpperCase();
 
 /* navigation */
-function icoPlay(id,cls){snd('tap');const e=document.getElementById(id);if(!e||calm())return;
+function icoPlay(id,cls){const e=document.getElementById(id);if(!e||calm())return;
   e.classList.remove('play','rev','pop');void e.getBoundingClientRect();e.classList.add('play');if(cls)e.classList.add(cls);
   clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('play','rev','pop'),1300)}
 function openTg(){try{if(api()&&api().open_telegram)api().open_telegram();else window.open('https://t.me/urjarif7','_blank')}catch(e){}}
@@ -1067,7 +1084,7 @@ function viewHistory(){
      <div class="acts"><button class="btn sm primary" onclick="viewHist('${x.id}')">${T('view')}</button>
        <button class="btn sm" onclick="dlHist('${x.id}')" title="${T('dl_x')}">${ic('download')}</button>
        <button class="btn sm" onclick="dlAdminH('${x.id}')" title="${T('dl_admin')}">${ic('percent')}</button>
-       <button class="btn sm danger" onclick="delHist('${x.id}')" title="${T('del')}">${ic('trash')}</button></div></div>`).join('')+`</div>`
+       <button class="btn sm danger" onclick="delHist('${x.id}',this)" title="${T('del')}">${ic('trash')}</button></div></div>`).join('')+`</div>`
    :`<div class="card big-empty"><div class="ico">${ic('hist')}</div><b>${T('no_rep')}</b><p>${T('no_rep_s')}</p></div>`);
 }
 async function viewHist(id){const p=await api().history_get(id);if(!p)return;S.result=p;S.open=new Set();S.q='';S.sort={k:'net',d:-1};S.stage='result';S.page='new';render()}
@@ -1093,7 +1110,46 @@ function usersHTML(list){
 }
 document.addEventListener('input',e=>{if(e.target.id==='uq'){S.uq=e.target.value;const r=S.result,q=S.uq.trim().toLowerCase();
   const list=r.rows.filter(x=>!x.name.startsWith('⚠')&&x.name.toLowerCase().includes(q));S.ulist=list.map(x=>x.name);$('#ul').innerHTML=usersHTML(list)}});
-async function delHist(id){S.history=await api().history_delete(id);render()}
+async function delHist(id,btn){
+  const row=btn&&btn.closest('.card.h');
+  if(!row||calm()){S.history=await api().history_delete(id);render();return}
+  if(row.dataset.busy)return;row.dataset.busy=1;snd('del');
+  const req=api().history_delete(id);
+  await dust(row);
+  try{S.history=await req}catch(e){}
+  render()}
+/* Telegram-style "dust" delete: the card is sampled into particles that drift away, then the gap closes */
+async function dust(row){
+  const r=row.getBoundingClientRect(),cs=getComputedStyle(row),PAD=90;
+  const rects=[];   // [x,y,w,h,color,density]
+  const bg=cs.backgroundColor,push=(rc,col,dn)=>{if(rc.width>0&&rc.height>0)rects.push([rc.left-r.left,rc.top-r.top,rc.width,rc.height,col,dn])};
+  push(r,bg&&bg!=='rgba(0, 0, 0, 0)'?bg:getComputedStyle(document.documentElement).getPropertyValue('--surface2'),.1);
+  row.querySelectorAll('*').forEach(el=>{const c=getComputedStyle(el);
+    if(c.backgroundColor!=='rgba(0, 0, 0, 0)'&&el.getBoundingClientRect().width)push(el.getBoundingClientRect(),c.backgroundColor,.8);
+    if(el.tagName==='svg'||el.tagName==='SVG')push(el.getBoundingClientRect(),c.color,.35);
+    [...el.childNodes].forEach(n=>{if(n.nodeType===3&&n.textContent.trim()){const rg=document.createRange();rg.selectNodeContents(n);[...rg.getClientRects()].forEach(q=>push(q,c.color,.85))}})});
+  const W=Math.ceil(r.width),H=Math.ceil(r.height),step=Math.max(2,Math.round(Math.sqrt(W*H/7000)));
+  const P=[];
+  for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){let col=null,dn=0;
+    for(const q of rects){if(x>=q[0]&&x<q[0]+q[2]&&y>=q[1]&&y<q[1]+q[3]){col=q[4];dn=q[5]}}
+    if(!col||Math.random()>dn)continue;
+    const f=x/W;P.push({x:x+(Math.random()-.5)*step,y:y+(Math.random()-.5)*step,c:col,sz:step*(.7+Math.random()*.7),
+      d:f*620+Math.random()*140,l:700+Math.random()*600,vx:25+Math.random()*95,vy:-(10+Math.random()*75),ph:Math.random()*6.28,wb:6+Math.random()*14})}
+  const cv=document.createElement('canvas'),dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=(W+PAD*2)*dpr;cv.height=(H+PAD*2)*dpr;cv.style.cssText=`position:fixed;left:${r.left-PAD}px;top:${r.top-PAD}px;width:${W+PAD*2}px;height:${H+PAD*2}px;pointer-events:none;z-index:90`;
+  document.body.appendChild(cv);const g=cv.getContext('2d');g.scale(dpr,dpr);
+  // the real card is wiped away left→right in step with the particles
+  row.style.cssText+=';-webkit-mask-image:linear-gradient(90deg,transparent 33%,#000 40%);mask-image:linear-gradient(90deg,transparent 33%,#000 40%);-webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat';
+  row.animate([{webkitMaskPosition:'54% 0',maskPosition:'54% 0'},{webkitMaskPosition:'4% 0',maskPosition:'4% 0'}],{duration:760,easing:'linear',fill:'forwards'});
+  const T0=performance.now(),END=Math.max(...P.map(p=>p.d+p.l),800);
+  await new Promise(res=>{const fr=t=>{const e=t-T0;g.clearRect(0,0,cv.width,cv.height);
+    for(const p of P){const k=e-p.d;if(k<0)continue;const u=k/p.l;if(u>=1)continue;
+      const x=p.x+PAD+p.vx*(k/1000)*(1+u)+Math.sin(p.ph+k/180)*p.wb*u,y=p.y+PAD+p.vy*(k/1000)*(1+u*1.5);
+      g.globalAlpha=(1-u)*(1-u*.4);g.fillStyle=p.c;const z=p.sz*(1-u*.5);g.fillRect(x,y,z,z)}
+    if(e<END)requestAnimationFrame(fr);else res()};requestAnimationFrame(fr);
+    setTimeout(()=>{ // close the gap while the dust is still floating
+      const h=row.offsetHeight;row.animate([{height:h+'px',paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,marginBottom:'0px'},{height:'0px',paddingTop:'0px',paddingBottom:'0px',marginBottom:'-12px'}],{duration:420,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});row.style.overflow='hidden'},650)});
+  cv.remove()}
 
 /* boot */
 async function boot(){
