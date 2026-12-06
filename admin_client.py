@@ -3,6 +3,11 @@ import os, re, time
 from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
+try:
+    import lxml  # noqa: F401
+    PARSER = "lxml"
+except ImportError:
+    PARSER = "html.parser"
 
 USERS_URL = os.getenv("ADMIN_USERS_URL", "")          # না দিলে লগইনের পর অটো খুঁজবে
 SEARCH_PARAM = os.getenv("ADMIN_SEARCH_PARAM", "")    # না দিলে ফর্ম থেকে অটো ধরবে
@@ -47,7 +52,7 @@ class AdminClient:
     # ---------- লগইন ----------
     def login(self):
         r = self.s.get(self.login_url, timeout=30)
-        soup = BeautifulSoup(r.text, "lxml")
+        soup = BeautifulSoup(r.text, PARSER)
         pw = soup.find("input", {"type": "password"})
         if not pw:
             self._dump("login_page.html", r.text)
@@ -65,7 +70,7 @@ class AdminClient:
         data[user_in["name"]] = self.email
         action = urljoin(r.url, form.get("action") or r.url)
         r2 = self.s.post(action, data=data, timeout=30, allow_redirects=True)
-        if BeautifulSoup(r2.text, "lxml").find("input", {"type": "password"}):
+        if BeautifulSoup(r2.text, PARSER).find("input", {"type": "password"}):
             self._dump("login_failed.html", r2.text)
             raise AdminError("Login failed. Are the email and password correct? (This method does not work with reCAPTCHA or 2FA.)")
         self._landing = r2
@@ -75,7 +80,7 @@ class AdminClient:
         cands = [self.users_url] if self.users_url else []
         cands += [self.base + self.prefix + p for p in ("/users", "/user", "/users/list")]
         cands += [self.base + p for p in ("/administrator/users", "/admin/users")]
-        soup = BeautifulSoup(self._landing.text, "lxml")
+        soup = BeautifulSoup(self._landing.text, PARSER)
         cands += [urljoin(self._landing.url, a["href"]) for a in soup.find_all("a", href=True)
                   if re.search(r"/users?/?$", a["href"])]
         for u in cands:
@@ -90,7 +95,7 @@ class AdminClient:
     def _detect_search(self, resp):
         if self.param:
             return
-        soup = BeautifulSoup(resp.text, "lxml")
+        soup = BeautifulSoup(resp.text, PARSER)
         inp = soup.find("input", placeholder=re.compile("User ID", re.I)) or soup.find("input", {"type": "search"})
         if inp and inp.get("name"):
             self.param = inp["name"]
@@ -103,7 +108,7 @@ class AdminClient:
 
     @staticmethod
     def _parse(html, uid):
-        soup = BeautifulSoup(html, "lxml")
+        soup = BeautifulSoup(html, PARSER)
         for t in soup.find_all("table"):
             heads = [th.get_text(strip=True).lower() for th in t.find_all("th")]
             if "name" not in heads or "user id" not in heads:
@@ -130,7 +135,7 @@ class AdminClient:
                     r = self.s.post(self.users_url, data={self.param: uid}, timeout=30)
                 else:
                     r = self.s.get(self.users_url, params={self.param: uid}, timeout=30)
-                if BeautifulSoup(r.text, "lxml").find("input", {"type": "password"}):
+                if BeautifulSoup(r.text, PARSER).find("input", {"type": "password"}):
                     self.login()  # সেশন শেষ হলে আবার লগইন
                     continue
                 name = self._parse(r.text, uid)

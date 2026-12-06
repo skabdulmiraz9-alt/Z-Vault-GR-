@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Z-Vault (GR)</title>
 <script>try{var _t=localStorage.getItem('zvTheme');if(_t)document.documentElement.dataset.theme=_t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):_t}catch(e){}</script>
 <style>
@@ -96,6 +96,9 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 #toast .btn{flex:none}
 th:last-child,td:last-child{padding-right:20px}
 .ver{font-family:'Archivo Black',Inter,sans-serif;color:var(--muted);font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;text-align:center;margin-top:16px;padding-bottom:2px;white-space:nowrap}
+.ver b.tgl{cursor:pointer;transition:filter .2s,letter-spacing .25s;text-decoration:underline transparent;text-underline-offset:3px}
+.ver b.tgl:hover{filter:brightness(1.25) drop-shadow(0 0 6px var(--accent));letter-spacing:.06em}
+.ver b.tgl:active{transform:scale(.95)}
 .ver b{font-weight:400;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* main */
@@ -356,8 +359,58 @@ body{text-rendering:optimizeLegibility}
 @keyframes spWh{0%{transform:rotate(0)}60%{transform:rotate(240deg);opacity:1}100%{transform:rotate(300deg) scale(.6);opacity:0}}
 .app.boot{transform:scale(.985);filter:blur(5px)}
 .app{transition:transform .9s cubic-bezier(.2,.8,.2,1),filter .9s ease,grid-template-columns .4s cubic-bezier(.4,0,.2,1)}
+/* ===== phone layout (also used by the Android app) ===== */
+@media (max-width:820px){
+ html,body{overflow:hidden}
+ .app{display:block;height:100vh;height:100dvh}
+ .sbtn,.tstrip,.grow,.lastw,.ver{display:none!important}
+ .side{position:fixed;left:0;right:0;bottom:0;top:auto;height:calc(66px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);z-index:60;overflow:visible;visibility:visible!important;background:var(--side)}
+ .app.collapsed .side{visibility:visible!important}
+ .sin,.app.collapsed .sin{width:100%;height:100%;flex-direction:row;padding:6px 10px calc(6px + env(safe-area-inset-bottom));transform:none!important;opacity:1!important;pointer-events:auto;align-items:stretch;position:static}
+ .nav{flex-direction:row;flex:1;gap:6px}
+ .nav button{flex:1;flex-direction:column;justify-content:center;gap:3px;padding:6px 4px;font-size:11px;text-align:center;border-radius:14px;position:relative}
+ .nav button svg.i{width:21px;height:21px}
+ .nav .badge{position:absolute;top:2px;right:calc(50% - 26px);margin:0;font-size:9.5px;padding:0 6px}
+ .bhd{position:fixed;top:0;left:0;height:56px;padding-left:16px;z-index:55;max-width:none}
+ .bhd img{width:28px;height:28px}.bhd span{font-size:16px}
+ .theme{position:fixed;top:9px;width:40px;height:40px;padding:0;justify-content:center;border-radius:12px;z-index:70;margin:0}
+ .theme span,.theme em{display:none}
+ .theme.lang{right:60px}.theme:not(.lang){right:12px}
+ .theme svg.i{width:20px;height:20px}
+ .main{height:100%;padding:60px 14px calc(84px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+ .head{flex-wrap:wrap;gap:10px;margin-bottom:14px}.head h1{font-size:22px}
+ .steps{gap:6px;margin-bottom:14px}.step{padding:6px 10px 6px 6px;font-size:11.5px;gap:7px}.step i{width:20px;height:20px;font-size:11px}
+ .grid2,.cols{grid-template-columns:minmax(0,1fr)!important}
+ .kpis{grid-template-columns:repeat(2,1fr)!important;gap:10px}.kpi{padding:12px 14px}.kpi b{font-size:19px}
+ .kpi.net{grid-column:1/-1}
+ .bar .t{min-width:0;flex-basis:100%}.bar .btn{flex:1;padding:10px 8px;font-size:12.5px;white-space:nowrap}
+ .pctc{flex-wrap:wrap;gap:12px;padding:14px}.pctc .tx{flex-basis:calc(100% - 70px)}.pctc .pin{margin-left:auto}
+ .go{flex-wrap:wrap}.go .btn{width:100%}
+ .run{grid-template-columns:1fr;justify-items:center;padding:22px;gap:18px;text-align:center}
+ .tools{flex-wrap:wrap}.tools .inp{width:100%}
+ .urow{flex-wrap:wrap;gap:10px;padding:12px 14px}.urow .cn,.urow .nt{width:auto}
+ .card.h{flex-wrap:wrap}
+ #toast{left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));max-width:none}
+ .drop{min-height:190px!important}
+}
 @media (prefers-reduced-motion:reduce){#splash{display:none}*{animation:none!important;transition:none!important}}
 </style>
+<script>
+/* Android app: same window.pywebview.api calls, served by the Python engine inside the app */
+if(window.ZVAndroid&&!window.pywebview){(function(){
+  let n=0;const cb={};
+  window.__zvCb=(id,v)=>{const f=cb[id];delete cb[id];if(f)f(v)};
+  const wait=fn=>new Promise(res=>{const id=++n;cb[id]=res;fn(id)});
+  const call=(name,args)=>wait(id=>ZVAndroid.call(id,name,JSON.stringify(args))).then(s=>JSON.parse(s));
+  const save=p=>wait(id=>ZVAndroid.saveToDownloads(id,p)).then(s=>JSON.parse(s));
+  window.pywebview={api:new Proxy({},{get:(_,name)=>{
+    if(typeof name!=='string'||name==='then')return undefined;
+    if(name==='pick_file')return()=>wait(id=>ZVAndroid.pickFile(id));
+    if(name.startsWith('export_'))return async(...a)=>{const r=await call(name,a);
+      if(r&&r.ok&&r.path){const s=await save(r.path);if(!s.ok)return{ok:false,msg:s.msg};r.path=s.path}return r};
+    return(...a)=>call(name,a)}})};
+})()}
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -453,7 +506,7 @@ function applyTheme(){const t=effTheme();try{localStorage.setItem('zvTheme',S.th
 function applyLang(){document.documentElement.lang=S.lang;
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T(e.dataset.i));
   $('#lang-cur').textContent=T('lang_cur');$('#theme-l').parentElement.title=T('theme_title');
-  $('#ver').innerHTML='Powered by <b>UR JARIF</b>';applyTheme()}
+  $('#ver').innerHTML='Powered by <b class="tgl" title="Telegram: @urjarif7" onclick="openTg()">UR JARIF</b>';applyTheme()}
 function toggleSide(force){S.sb=typeof force==='boolean'?force:!S.sb;$('#app').classList.toggle('collapsed',S.sb);api()&&api().set_sidebar&&api().set_sidebar(S.sb)}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'){e.preventDefault();toggleSide()}});
 function toggleLang(){icoPlay('i-lang','pop');S.lang=S.lang==='en'?'bn':'en';applyLang();render();api()&&api().set_lang(S.lang)}
@@ -475,6 +528,7 @@ const ini=n=>n.startsWith('⚠')?'!':(n.trim()[0]||'?').toUpperCase();
 function icoPlay(id,cls){const e=document.getElementById(id);if(!e||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   e.classList.remove('play','rev','pop');void e.getBoundingClientRect();e.classList.add('play');if(cls)e.classList.add(cls);
   clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('play','rev','pop'),1300)}
+function openTg(){try{if(api()&&api().open_telegram)api().open_telegram();else window.open('https://t.me/urjarif7','_blank')}catch(e){}}
 function nav(p){icoPlay({new:'i-plus',history:'i-hist',users:'i-users'}[p]);S.page=p;render()}
 function setBadge(){$('#hbadge').textContent=S.history.length;const h=S.history[0],w=$('#lastw');if(!w)return;
   if(!h){w.innerHTML=`<div class="last" style="cursor:default"><small>${T('last_rep')}</small><b>${T('last_none')}</b><div class="sub">${T('last_hint')}</div></div>`;return}

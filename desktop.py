@@ -144,6 +144,12 @@ class Api:
             traceback.print_exc()
             return {"ok": False, "msg": str(e)}
 
+    def open_telegram(self):
+        """Opens the developer's Telegram (fixed address, nothing else can be opened from the UI)."""
+        import webbrowser
+        webbrowser.open("https://t.me/urjarif7")
+        return True
+
     def show_in_folder(self, p):
         if p and os.path.exists(p):
             d = p if os.path.isdir(p) else os.path.dirname(p)
