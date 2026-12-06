@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Z-Vault (GR)</title>
+<script>try{var _t=localStorage.getItem('zvTheme');if(_t)document.documentElement.dataset.theme=_t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):_t}catch(e){}</script>
 <style>
 :root{
   --bg:#F4F6FB; --surface:#FFFFFF; --surface2:#F7F8FC; --text:#14172B; --muted:#6B7191; --line:#E6E9F3;
@@ -301,7 +302,33 @@ tr.sub.open td{border-bottom:1px solid var(--line)!important}
 .kpi:hover,.card.h:hover,.urow:hover{transform:translateY(-2px)}
 .themeanim *{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease!important}
 body{text-rendering:optimizeLegibility}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* startup splash: vault door */
+#splash{--sbg:radial-gradient(120% 90% at 50% 30%,#2A2A8F 0,#15163F 45%,#0A0B18 100%);--sdoor:repeating-linear-gradient(90deg,#2B2F8F 0 2px,#23266F 2px 40px);--sline:#818CF8;--stx:#fff;--stg:#9CA3E8;--swh:#6366F1;--sglow:rgba(236,72,153,.55),rgba(99,102,241,.3) 45%,transparent 70%;--sem:#A5B4FC;
+ position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:var(--sbg);color:var(--stx);overflow:hidden}
+[data-theme="light"] #splash{--sbg:radial-gradient(120% 90% at 50% 30%,#FFFFFF 0,#EDEEFF 50%,#DDE0FA 100%);--sdoor:repeating-linear-gradient(90deg,#E4E6FF 0 2px,#D3D6F8 2px 40px);--sline:#6366F1;--stx:#14172B;--stg:#6B7191;--swh:#6366F1;--sglow:rgba(236,72,153,.28),rgba(99,102,241,.18) 45%,transparent 70%;--sem:#6366F1}
+#splash.out{animation:spOut .85s cubic-bezier(.4,0,.2,1) forwards;pointer-events:none}
+@keyframes spOut{0%{opacity:1;transform:scale(1)}60%{opacity:.55;transform:scale(1.04)}100%{opacity:0;transform:scale(1.08)}}
+.sp{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px}
+.sp .glow{position:absolute;left:50%;top:66px;width:340px;height:340px;margin:-170px;border-radius:50%;background:radial-gradient(circle,var(--sglow));opacity:0;animation:spGl 1s .8s forwards;z-index:0}
+.sp>*:not(.glow){position:relative;z-index:1}
+@keyframes spGl{to{opacity:1}}
+.sp .lg{width:132px;height:132px;border-radius:30px;display:block;box-shadow:0 20px 60px -12px rgba(236,72,153,.55),0 0 80px -12px rgba(99,102,241,.7);animation:spZi 1.2s .9s cubic-bezier(.2,.9,.2,1) both}
+@keyframes spZi{from{transform:scale(.6);opacity:0;filter:blur(8px)}to{transform:none;opacity:1;filter:none}}
+.sp .nm{font-family:'Archivo Black',Inter,sans-serif;font-size:34px;letter-spacing:.01em;line-height:1;animation:spUp .7s 1.7s both}
+.sp .nm em{font-style:normal;font-size:13px;letter-spacing:.3em;color:var(--sem);margin-left:8px;vertical-align:6px}
+.sp .tg{color:var(--stg);font-size:13px;font-weight:600;letter-spacing:.04em;animation:spUp .7s 1.95s both}
+@keyframes spUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#splash .d{position:absolute;top:0;width:50%;height:100%;background:var(--sdoor);border:2px solid var(--sline);box-shadow:inset 0 0 40px rgba(0,0,0,.18);z-index:5}
+#splash .dl{left:0;border-width:0 2px 0 0;animation:spDl 1.1s .9s cubic-bezier(.7,0,.2,1) forwards}
+#splash .dr{right:0;border-width:0 0 0 2px;animation:spDr 1.1s .9s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes spDl{to{transform:translateX(-102%)}}@keyframes spDr{to{transform:translateX(102%)}}
+#splash .wheel{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px;z-index:6;border-radius:50%;border:6px solid var(--swh);box-shadow:0 0 24px var(--swh),inset 0 0 24px rgba(99,102,241,.4);animation:spWh 1.6s cubic-bezier(.5,0,.2,1) forwards}
+#splash .wheel::before,#splash .wheel::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:6px;margin-top:-3px;background:var(--swh)}
+#splash .wheel::after{transform:rotate(90deg)}
+@keyframes spWh{0%{transform:rotate(0)}60%{transform:rotate(240deg);opacity:1}100%{transform:rotate(300deg) scale(.6);opacity:0}}
+.app.boot{transform:scale(.985);filter:blur(5px)}
+.app{transition:transform .9s cubic-bezier(.2,.8,.2,1),filter .9s ease,grid-template-columns .4s cubic-bezier(.4,0,.2,1)}
+@media (prefers-reduced-motion:reduce){#splash{display:none}*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -309,7 +336,10 @@ body{text-rendering:optimizeLegibility}
   <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter>
   <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
 </defs></svg>
-<div class="app" id="app">
+<div id="splash"><div class="d dl"></div><div class="d dr"></div><div class="wheel"></div>
+  <div class="sp"><div class="glow"></div><img class="lg" src="logo.png" alt=""><div class="nm">Z-Vault<em>(GR)</em></div><div class="tg">Name-wise report</div></div>
+</div>
+<div class="app boot" id="app">
   <div class="tstrip"></div>
   <button class="sbtn" id="sbtn" onclick="toggleSide()" title="Ctrl+B"><svg class="i" id="i-side"></svg></button>
   <aside class="side"><div class="sin">
@@ -390,7 +420,7 @@ const T=(k,...a)=>{const v=(L[S.lang]||L.en)[k];return typeof v==='function'?v(.
 
 /* theme */
 function effTheme(){return S.theme==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):S.theme}
-function applyTheme(){const t=effTheme();document.documentElement.dataset.theme=t;
+function applyTheme(){const t=effTheme();try{localStorage.setItem('zvTheme',S.theme)}catch(e){}document.documentElement.dataset.theme=t;
   $('#i-theme').innerHTML=IC[t==='dark'?'sun':'moon'];$('#theme-l').textContent=t==='dark'?L[S.lang].light:L[S.lang].dark}
 function applyLang(){document.documentElement.lang=S.lang;
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T(e.dataset.i));
@@ -708,6 +738,10 @@ async function boot(){
 }
 $('#i-plus').innerHTML=IC.plus;$('#i-hist').innerHTML=IC.hist;$('#i-lang').innerHTML=IC.globe;$('#i-side').innerHTML=IC.side;$('#i-users').innerHTML=IC.users;applyLang();render();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.theme==='auto')applyTheme()});
+const _t0=performance.now();
+function endSplash(){const sp=document.getElementById('splash'),ap=document.getElementById('app');if(!sp)return;
+  ap.classList.remove('boot');sp.classList.add('out');setTimeout(()=>sp.remove(),900)}
+setTimeout(endSplash,3200);
 if(api())boot();else window.addEventListener('pywebviewready',boot);
 </script>
 </body>
