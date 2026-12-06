@@ -28,6 +28,8 @@ class Api:
     # ---- অবস্থা ----
     def get_state(self):
         return {"email": self._cfg.get("email", ""), "url": self._cfg.get("url", ""), "theme": self._cfg.get("theme", "dark"), "lang": self._cfg.get("lang", "en"), "sb": bool(self._cfg.get("sb", False)), "pct": self._cfg.get("pct", ""),
+                "anim": bool(self._cfg.get("anim", True)), "sound": bool(self._cfg.get("sound", True)), "notify": bool(self._cfg.get("notify", True)),
+                "zoom": self._cfg.get("zoom", 100), "guide": bool(self._cfg.get("guide", False)),
                 "history": engine.list_history(), "version": VERSION}
 
     def set_sidebar(self, v):
@@ -37,6 +39,43 @@ class Api:
     def set_lang(self, lang):
         self._cfg["lang"] = "bn" if lang == "bn" else "en"
         engine.save_cfg(self._cfg)
+
+    def set_pref(self, key, val):
+        """Saves one app setting (animation, sound, notification, text size, guide seen)."""
+        if key in ("anim", "sound", "notify", "guide"):
+            self._cfg[key] = bool(val)
+        elif key == "zoom":
+            try:
+                self._cfg[key] = max(50, min(100, int(float(val))))
+            except (TypeError, ValueError):
+                return False
+        else:
+            return False
+        engine.save_cfg(self._cfg)
+        return True
+
+    def notify(self, title, msg):
+        """Windows toast notification (best effort; silently ignored elsewhere)."""
+        if not sys.platform.startswith("win"):
+            return False
+        try:
+            import subprocess
+            t = str(title).replace("'", "''")[:80]
+            m = str(msg).replace("'", "''")[:200]
+            ps = (
+                "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null;"
+                "$x = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02);"
+                "$n = $x.GetElementsByTagName('text');"
+                "$n.Item(0).AppendChild($x.CreateTextNode('%s')) | Out-Null;"
+                "$n.Item(1).AppendChild($x.CreateTextNode('%s')) | Out-Null;"
+                "$a = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe';"
+                "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($a).Show([Windows.UI.Notifications.ToastNotification]::new($x))"
+            ) % (t, m)
+            subprocess.Popen(["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps],
+                             creationflags=0x08000000)
+            return True
+        except Exception:
+            return False
 
     def set_theme(self, t):
         self._cfg["theme"] = t
