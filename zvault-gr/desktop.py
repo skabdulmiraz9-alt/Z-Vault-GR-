@@ -1,0 +1,438 @@
+"""Z-Vault (GR) — Windows ডেস্কটপ অ্যাপ (pywebview + HTML UI)।"""
+import os, queue, sys, threading, time, traceback
+
+import engine
+
+def _read_asset(name, default=""):
+    for base in (res_path("assets"), os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")):
+        try:
+            return open(os.path.join(base, name), encoding="utf-8").read().strip() or default
+        except OSError:
+            pass
+    return default
+
+
+
+
+def res_path(*p):
+    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base, *p)
+
+
+VERSION = _read_asset("version.txt", "2.0.0")
+UPDATE_REPO = _read_asset("repo.txt", "")   # "owner/repo", written by the GitHub build
+
+
+def _vt(v):
+    out = []
+    for x in str(v).lstrip("vV").split("."):
+        try:
+            out.append(int(x))
+        except ValueError:
+            out.append(0)
+    return tuple(out + [0] * (4 - len(out)))
+
+
+class Api:
+    """JS থেকে ডাকা হয় (window.pywebview.api.*). `_` দিয়ে শুরু নামগুলো JS এ যায় না।"""
+
+    def __init__(self):
+        self._q = queue.Queue()
+        self._cancel = False
+        self._running = False
+        self._cfg = engine.load_cfg()
+        self._window = None
+        self._src = None
+
+    def set_window(self, w):
+        self._window = w
+
+    # ---- অবস্থা ----
+    def get_state(self):
+        return {"email": self._cfg.get("email", ""), "url": self._cfg.get("url", ""), "theme": self._cfg.get("theme", "dark"), "lang": self._cfg.get("lang", "en"), "sb": bool(self._cfg.get("sb", False)), "pct": self._cfg.get("pct", ""),
+                "pro": bool(self._cfg.get("pro", False)), "anim": bool(self._cfg.get("anim", True)), "sound": bool(self._cfg.get("sound", True)), "notify": bool(self._cfg.get("notify", True)),
+                "zoom": self._cfg.get("zoom", 100), "guide": bool(self._cfg.get("guide", False)),
+                "history": engine.list_history(), "version": VERSION}
+
+    def set_sidebar(self, v):
+        self._cfg["sb"] = bool(v)
+        engine.save_cfg(self._cfg)
+
+    def set_lang(self, lang):
+        self._cfg["lang"] = "bn" if lang == "bn" else "en"
+        engine.save_cfg(self._cfg)
+
+    def set_pref(self, key, val):
+        """Saves one app setting (animation, sound, notification, text size, guide seen)."""
+        if key in ("anim", "sound", "notify", "guide", "pro"):
+            self._cfg[key] = bool(val)
+        elif key == "zoom":
+            try:
+                self._cfg[key] = max(50, min(100, int(float(val))))
+            except (TypeError, ValueError):
+                return False
+        else:
+            return False
+        engine.save_cfg(self._cfg)
+        return True
+
+    # ---- updates (GitHub Releases) ----
+    def check_update(self):
+        """Asks GitHub for the newest release. Never raises; returns {ok, available, version, notes, url, size}."""
+        if not UPDATE_REPO:
+            return {"ok": False, "available": False, "version": VERSION, "why": "no-repo"}
+        try:
+            import json as _j
+            import urllib.request
+            req = urllib.request.Request(
+                "https://api.github.com/repos/%s/releases/latest" % UPDATE_REPO,
+                headers={"Accept": "application/vnd.github+json", "User-Agent": "ZVault-GR"})
+            with urllib.request.urlopen(req, timeout=12) as r:
+                rel = _j.loads(r.read().decode("utf-8"))
+            ver = str(rel.get("tag_name", "")).lstrip("vV")
+            asset = next((a for a in rel.get("assets", []) if a.get("name", "").lower().endswith(".exe")), None)
+            new = bool(asset) and _vt(ver) > _vt(VERSION)
+            self._upd = asset["browser_download_url"] if asset else None
+            return {"ok": True, "available": new, "version": ver or VERSION, "current": VERSION,
+                    "notes": (rel.get("body") or "").strip()[:1200], "size": (asset or {}).get("size", 0),
+                    "url": self._upd if new else None}
+        except Exception as e:
+            return {"ok": False, "available": False, "version": VERSION, "why": str(e)[:160]}
+
+    def install_update(self, url=None):
+        """Downloads the new installer (progress -> poll() as {k:'upd'}), runs it silently, then closes the app."""
+        url = url or getattr(self, "_upd", None)
+        if not url or not url.startswith("https://"):
+            return {"ok": False, "msg": "No update link"}
+        threading.Thread(target=self._do_update, args=(url,), daemon=True).start()
+        return {"ok": True}
+
+    def _do_update(self, url):
+        try:
+            import tempfile
+            import urllib.request
+            dest = os.path.join(tempfile.gettempdir(), "ZVault-GR-Setup.exe")
+            req = urllib.request.Request(url, headers={"User-Agent": "ZVault-GR"})
+            with urllib.request.urlopen(req, timeout=30) as r, open(dest, "wb") as f:
+                total = int(r.headers.get("Content-Length") or 0)
+                got = 0
+                while True:
+                    b = r.read(65536)
+                    if not b:
+                        break
+                    f.write(b)
+                    got += len(b)
+                    self._q.put({"k": "upd", "v": {"got": got, "total": total}})
+            self._q.put({"k": "upd", "v": {"got": 1, "total": 1, "done": True}})
+            import subprocess
+            time.sleep(0.8)
+            subprocess.Popen([dest, "/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS"],
+                             creationflags=0x00000008 if sys.platform.startswith("win") else 0)
+            time.sleep(0.4)
+            os._exit(0)
+        except Exception as e:
+            self._q.put({"k": "upd", "v": {"err": str(e)[:160]}})
+
+    def notify(self, title, msg):
+        """Windows toast notification (best effort; silently ignored elsewhere)."""
+        if not sys.platform.startswith("win"):
+            return False
+        try:
+            import subprocess
+            t = str(title).replace("'", "''")[:80]
+            m = str(msg).replace("'", "''")[:200]
+            img = "file:///" + res_path("web", "logo.png").replace("\\", "/")
+            ps = (
+                "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null;"
+                "$x = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastImageAndText02);"
+                "$x.GetElementsByTagName('image').Item(0).SetAttribute('src', '%s');"
+                "$n = $x.GetElementsByTagName('text');"
+                "$n.Item(0).AppendChild($x.CreateTextNode('%s')) | Out-Null;"
+                "$n.Item(1).AppendChild($x.CreateTextNode('%s')) | Out-Null;"
+                "$a = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe';"
+                "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($a).Show([Windows.UI.Notifications.ToastNotification]::new($x))"
+            ) % (img, t, m)
+            subprocess.Popen(["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps],
+                             creationflags=0x08000000)
+            return True
+        except Exception:
+            return False
+
+    def set_theme(self, t):
+        self._cfg["theme"] = t
+        engine.save_cfg(self._cfg)
+
+    # ---- ফাইল ----
+    def pick_file(self):
+        import webview
+        opener = webview.FileDialog.OPEN if hasattr(webview, "FileDialog") else webview.OPEN_DIALOG
+        d = self._cfg.get("dir", "")
+        r = self._window.create_file_dialog(
+            opener, directory=d if d and os.path.isdir(d) else "",
+            file_types=("CSV or Excel (*.csv;*.xlsx;*.xls)", "All files (*.*)"))
+        if not r:
+            return None
+        p = r[0] if isinstance(r, (list, tuple)) else r
+        self._cfg["dir"] = os.path.dirname(p)
+        engine.save_cfg(self._cfg)
+        return p
+
+    # ---- export (nothing is saved to disk until the user clicks Download) ----
+    def _dlg(self, kind):
+        import webview
+        fd = getattr(webview, "FileDialog", None)
+        return {"save": getattr(fd, "SAVE", None) or getattr(webview, "SAVE_DIALOG", None),
+                "folder": getattr(fd, "FOLDER", None) or getattr(webview, "FOLDER_DIALOG", None)}[kind]
+
+    def _save_dir(self):
+        d = self._cfg.get("save_dir", "")
+        return d if d and os.path.isdir(d) else os.path.join(os.path.expanduser("~"), "Downloads")
+
+    def _ask_save(self, default):
+        r = self._window.create_file_dialog(self._dlg("save"), directory=self._save_dir(), save_filename=default,
+                                            file_types=("Excel (*.xlsx)",))
+        if not r:
+            return None
+        p = r[0] if isinstance(r, (list, tuple)) else r
+        if not p.lower().endswith(".xlsx"):
+            p += ".xlsx"
+        self._cfg["save_dir"] = os.path.dirname(p)
+        engine.save_cfg(self._cfg)
+        return p
+
+    def export_main(self, hid):
+        try:
+            import export
+            p = engine.get_history(hid)
+            stem = os.path.splitext(p["file"])[0]
+            path = self._ask_save("Z-Vault_Report_%s.xlsx" % export.safe_name(stem))
+            if not path:
+                return {"ok": False, "cancel": True}
+            export.build_main(p, path)
+            return {"ok": True, "path": path}
+        except Exception as e:
+            traceback.print_exc()
+            return {"ok": False, "msg": str(e)}
+
+    def export_admin(self, hid):
+        try:
+            import export
+            p = engine.get_history(hid)
+            stem = os.path.splitext(p["file"])[0]
+            path = self._ask_save("Z-Vault_Admin_%s.xlsx" % export.safe_name(stem))
+            if not path:
+                return {"ok": False, "cancel": True}
+            export.build_admin(p, path)
+            return {"ok": True, "path": path}
+        except Exception as e:
+            traceback.print_exc()
+            return {"ok": False, "msg": str(e)}
+
+    def export_user(self, hid, name):
+        try:
+            import export
+            p = engine.get_history(hid)
+            stem = os.path.splitext(p["file"])[0]
+            path = self._ask_save("Z-Vault_%s_%s.xlsx" % (export.safe_name(name), export.safe_name(stem)))
+            if not path:
+                return {"ok": False, "cancel": True}
+            export.build_user(p, name, path)
+            return {"ok": True, "path": path}
+        except Exception as e:
+            traceback.print_exc()
+            return {"ok": False, "msg": str(e)}
+
+    def export_all_users(self, hid):
+        try:
+            import export
+            p = engine.get_history(hid)
+            r = self._window.create_file_dialog(self._dlg("folder"), directory=self._save_dir())
+            if not r:
+                return {"ok": False, "cancel": True}
+            d = r[0] if isinstance(r, (list, tuple)) else r
+            self._cfg["save_dir"] = d
+            engine.save_cfg(self._cfg)
+            stem = export.safe_name(os.path.splitext(p["file"])[0])
+            n = 0
+            for x in p["rows"]:
+                if x["name"].startswith("\u26a0"):
+                    continue
+                export.build_user(p, x["name"], os.path.join(d, "Z-Vault_%s_%s.xlsx" % (export.safe_name(x["name"]), stem)))
+                n += 1
+            return {"ok": True, "path": d, "n": n}
+        except Exception as e:
+            traceback.print_exc()
+            return {"ok": False, "msg": str(e)}
+
+    def open_telegram(self):
+        """Opens the developer's Telegram (fixed address, nothing else can be opened from the UI)."""
+        import webbrowser
+        webbrowser.open("https://t.me/urjarif7")
+        return True
+
+    def show_in_folder(self, p):
+        if p and os.path.exists(p):
+            d = p if os.path.isdir(p) else os.path.dirname(p)
+            engine.open_path(d)
+
+    # ---- কাজ ----
+    def start(self, path, email, password, pct=0, rpath="", url=""):
+        if self._running:
+            return {"ok": False, "msg": "A report is already running"}
+        if not path or not os.path.isfile(path):
+            return {"ok": False, "msg": "File not found"}
+        if rpath and not os.path.isfile(rpath):
+            return {"ok": False, "msg": "Reject file not found"}
+        if not email or not password:
+            return {"ok": False, "msg": "Enter email and password"}
+        try:
+            from admin_client import normalize_url, AdminError
+            url = normalize_url(url)
+        except AdminError as e:
+            return {"ok": False, "msg": str(e)}
+        try:
+            pct = float(str(pct).replace(",", ".") or 0)
+        except ValueError:
+            return {"ok": False, "msg": "Admin share must be a number between 0 and 100"}
+        if not 0 <= pct <= 100:
+            return {"ok": False, "msg": "Admin share must be a number between 0 and 100"}
+        self._cfg["email"] = email
+        self._cfg["url"] = url
+        self._cfg["pct"] = pct
+        engine.save_cfg(self._cfg)
+        self._cancel, self._running, self._src = False, True, path
+        threading.Thread(target=self._work, args=(path, email, password, pct, rpath or None, url), daemon=True).start()
+        return {"ok": True}
+
+    def cancel(self):
+        self._cancel = True
+
+    def _work(self, path, email, password, pct=0.0, rpath=None, url=""):
+        try:
+            r = engine.run_job(path, email, password,
+                               lambda m: self._q.put({"k": "log", "v": m}),
+                               lambda i, n: self._q.put({"k": "prog", "v": [i, n]}),
+                               lambda: self._cancel, pct=pct, reject_path=rpath, admin_url=url)
+            payload = engine.to_payload(r, path, rpath)
+            payload["hid"] = engine.save_history(payload)
+            self._q.put({"k": "done", "v": payload})
+        except Exception as e:
+            self._q.put({"k": "log", "v": traceback.format_exc()})
+            self._q.put({"k": "err", "v": str(e)})
+        finally:
+            self._running = False
+
+    def poll(self):
+        out = []
+        try:
+            while True:
+                out.append(self._q.get_nowait())
+        except queue.Empty:
+            pass
+        return out
+
+    # ---- ইতিহাস ----
+    def history(self):
+        return engine.list_history()
+
+    def history_get(self, hid):
+        try:
+            return engine.get_history(hid)
+        except Exception:
+            return None
+
+    def history_delete(self, hid):
+        engine.delete_history(hid)
+        return engine.list_history()
+
+
+def webview2_ok():
+    """Windows এ Edge WebView2 আছে কি না দেখে (Win10/11 এ সাধারণত থাকে)।"""
+    if not sys.platform.startswith("win"):
+        return True
+    try:
+        import winreg
+        guid = r"SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+        for root, key in ((winreg.HKEY_LOCAL_MACHINE, guid), (winreg.HKEY_CURRENT_USER,
+                          guid.replace("WOW6432Node\\", ""))):
+            try:
+                winreg.CloseKey(winreg.OpenKey(root, key))
+                return True
+            except OSError:
+                pass
+        return False
+    except Exception:
+        return True
+
+
+def fatal(msg):
+    try:
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(0, msg, "Z-Vault (GR)", 0x10)
+    except Exception:
+        print(msg)
+
+
+def main():
+    if not webview2_ok():
+        fatal("This app needs Microsoft Edge WebView2.\n\n"
+              "Download: https://go.microsoft.com/fwlink/p/?LinkId=2124703\n"
+              "Install it, then open the app again.")
+        return
+    if sys.platform.startswith("win"):
+        try:  # own taskbar identity so Windows shows our icon
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("ZVault.GR.Desktop")
+        except Exception:
+            pass
+    import webview
+    api = Api()
+    w = webview.create_window("Z-Vault (GR)", res_path("web", "index.html"), js_api=api,
+                              width=1366, height=860, min_size=(960, 640), background_color="#09090D")
+    api.set_window(w)
+
+    def set_icon():  # taskbar / title-bar icon = GR monogram (the exe/shortcut keeps the full logo)
+        if not sys.platform.startswith("win"):
+            return
+        try:
+            import ctypes
+            from ctypes import wintypes
+            u = ctypes.windll.user32
+            u.FindWindowW.restype = wintypes.HWND
+            u.LoadImageW.restype = wintypes.HANDLE
+            u.LoadImageW.argtypes = [wintypes.HINSTANCE, wintypes.LPCWSTR, wintypes.UINT, ctypes.c_int, ctypes.c_int, wintypes.UINT]
+            u.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+            hwnd = u.FindWindowW(None, "Z-Vault (GR)")
+            ico = res_path("assets", "taskbar.ico")
+            if hwnd and os.path.isfile(ico):
+                for which, metric in ((1, 11), (0, 49)):  # ICON_BIG/SM_CXICON, ICON_SMALL/SM_CXSMICON
+                    sz = u.GetSystemMetrics(metric)
+                    h = u.LoadImageW(None, ico, 1, sz, sz, 0x10)
+                    if h:
+                        u.SendMessageW(hwnd, 0x80, which, h)
+        except Exception:
+            traceback.print_exc()
+
+    def setup_drop():  # ফাইল টেনে ছেড়ে দেওয়া (সম্ভব না হলে চুপচাপ বাদ, "বাছুন" বাটন আছে)
+        try:
+            from webview.dom import DOMEventHandler
+            import json
+
+            def on_drop(e):
+                files = (e.get("dataTransfer") or {}).get("files") or []
+                p = files[0].get("pywebviewFullPath") if files else None
+                if p:
+                    w.evaluate_js("window.onFileDropped(%s)" % json.dumps(p))
+            w.dom.document.events.drop += DOMEventHandler(on_drop, True, True)
+        except Exception:
+            traceback.print_exc()
+    w.events.loaded += setup_drop
+    w.events.loaded += set_icon
+    try:
+        webview.start(gui="edgechromium" if sys.platform.startswith("win") else None)
+    except Exception as e:
+        fatal("The app could not start:\n" + str(e))
+
+
+if __name__ == "__main__":
+    main()
