@@ -1,0 +1,47 @@
+name: Build Z-Vault (GR)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt pyinstaller
+      - name: Stamp version (2.0.<run number>) and repo for the in-app updater
+        shell: pwsh
+        run: |
+          $v = "2.0.${{ github.run_number }}"
+          Set-Content -NoNewline -Path assets/version.txt -Value $v
+          Set-Content -NoNewline -Path assets/repo.txt -Value "${{ github.repository }}"
+          echo "APPVER=$v" >> $env:GITHUB_ENV
+      - name: Build app (PyInstaller)
+        run: pyinstaller --noconfirm --windowed --name ZVault --icon assets/icon.ico --add-data "web;web" --add-data "assets;assets" --collect-all webview desktop.py
+      - name: Build installer (Inno Setup)
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=$env:APPVER installer.iss
+      - name: Portable zip
+        run: Compress-Archive -Path dist\ZVault -DestinationPath ZVault-GR-portable.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZVault-GR-Setup
+          path: installer_out/ZVault-GR-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZVault-GR-portable
+          path: ZVault-GR-portable.zip
+      - name: Publish release (the app's updater reads this)
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ github.event.head_commit.message }}
+        run: |
+          gh release create "v$env:APPVER" installer_out/ZVault-GR-Setup.exe --title "Z-Vault (GR) $env:APPVER" --notes "$env:NOTES" --latest

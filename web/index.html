@@ -423,7 +423,7 @@ body{text-rendering:optimizeLegibility}
 #setbtn:hover .i{transform:rotate(40deg)}#setbtn.open:hover .i{transform:rotate(220deg)}
 #set{position:fixed;inset:0;z-index:120;display:grid;place-items:center;visibility:hidden;transition:visibility 0s .5s}
 #set.open{visibility:visible;transition:visibility 0s}
-#set .bk,#guide .bk,#zm .bk{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);opacity:0;transition:opacity .45s}
+#set .bk,#guide .bk,#zm .bk{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);transform:translateZ(0);opacity:0;transition:opacity .45s}
 #set.open .bk,#guide.open .bk,#zm.open .bk{opacity:1}
 #set .pn{position:relative;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 70px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px 18px 12px;box-shadow:0 30px 80px rgba(0,0,0,.35);opacity:0;transform:translateY(22px) scale(.93);transition:opacity .3s,transform .4s cubic-bezier(.4,0,.2,1)}
 #set.open .pn{opacity:1;transform:none;transition:opacity .35s,transform .55s cubic-bezier(.3,1.35,.5,1)}
@@ -493,6 +493,7 @@ html.noanim #i-anim.zz{animation:icoZz .6s cubic-bezier(.3,1.4,.5,1)!important}
 .burst i{position:absolute;left:0;top:0;border-radius:50%;opacity:0}
 .burst .r1,.burst .r2{width:36px;height:36px;border:2.5px solid var(--ok)}
 .burst .d{width:6px;height:6px;background:var(--ok)}
+html.ovl .app *,html.ovl .app *::before,html.ovl .app *::after{animation-play-state:paused!important}
 html.noanim #splash{display:none}
 .tgi .wv,.tgi .sx,.tgi .bl{transform-box:fill-box;transform-origin:center;transition:opacity .3s,transform .45s cubic-bezier(.3,1.4,.5,1)}
 .tgi .xm,.tgi .sl,.tgi .xx2{stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .45s .12s cubic-bezier(.5,0,.2,1)}
@@ -579,7 +580,7 @@ html.pro .kpi:not(.net) small{color:color-mix(in srgb,var(--kc,var(--muted)) 62%
 /* kbd overlay + updates popup */
 #kb,#updp{position:fixed;inset:0;z-index:140;display:grid;place-items:center;visibility:hidden;transition:visibility 0s .45s}
 #kb.open,#updp.open{visibility:visible;transition:visibility 0s}
-#kb .bk,#updp .bk{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);opacity:0;transition:opacity .45s}
+#kb .bk,#updp .bk{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);transform:translateZ(0);opacity:0;transition:opacity .45s}
 #kb.open .bk,#updp.open .bk{opacity:1}
 #kb .cd,#updp .cd{position:relative;width:min(420px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.4);opacity:0;transform:translateY(18px) scale(.92);transition:opacity .3s,transform .4s}
 #kb.open .cd,#updp.open .cd{opacity:1;transform:none;transition:opacity .35s,transform .55s cubic-bezier(.3,1.4,.5,1)}
@@ -620,6 +621,27 @@ html.pro .kpi:not(.net) small{color:color-mix(in srgb,var(--kc,var(--muted)) 62%
 @keyframes upLoop{0%{transform:translateY(-8px);opacity:0}22%{transform:translateY(0);opacity:1}82%{transform:translateY(0);opacity:1}100%{transform:translateY(4px);opacity:0}}
 #i-upd.dwn .ua{animation:updDrop .75s cubic-bezier(.3,1.35,.5,1)}
 @keyframes updDrop{0%{transform:translateY(-10px);opacity:0}55%{opacity:1}100%{transform:none;opacity:1}}
+
+.cw{position:relative;height:240px;margin-top:2px}
+.chart{display:block;overflow:visible}
+.chart .cb{fill:url(#bg2);transform-box:fill-box;transform-origin:bottom;animation:cbIn .7s cubic-bezier(.3,1.3,.5,1) both;transition:filter .2s,opacity .2s;opacity:.85}
+.chart .cb.hv{filter:brightness(1.35) saturate(1.3);opacity:1}
+@keyframes cbIn{from{transform:scaleY(.05);opacity:0}}
+.chart .ln{stroke:url(#lg)}.chart .ln.glw{opacity:.45;animation:none;stroke-dasharray:none;stroke-dashoffset:0}
+.chart .pt{opacity:1;animation:ptIn .45s cubic-bezier(.3,1.7,.5,1) both;transform-box:fill-box;transform-origin:center}
+@keyframes ptIn{from{transform:scale(0);opacity:0}}
+.chart.still *{animation:none!important}.chart.still .ln:not(.glw){stroke-dashoffset:0}
+.chart .avg{stroke:var(--accent2);stroke-width:1.4;stroke-dasharray:5 6;opacity:.65}
+.chart .avl rect{fill:var(--surface);stroke:var(--line)}.chart .avl text{fill:var(--accent2);font-weight:700;font-size:10.5px}
+.chart .bst rect{fill:linear-gradient(var(--accent),var(--accent2));fill:var(--accent)}.chart .bst text{fill:#fff;font-weight:800;font-size:10.5px}
+.chart .bst{animation:bstIn .6s 1.2s cubic-bezier(.3,1.7,.5,1) both}@keyframes bstIn{from{opacity:0;transform:translate(var(--tx,0),0) scale(.4)}}
+.chart .cgl{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:3 4;opacity:0;transition:opacity .15s}.chart .cgl.on{opacity:.9}
+.chart .chl{fill:none;stroke:var(--accent);stroke-width:2.5;opacity:0;transition:opacity .15s}.chart .chl.on{opacity:1;animation:chPulse 1.3s infinite}
+@keyframes chPulse{0%{r:8;opacity:1}100%{r:15;opacity:0}}
+.ct{position:absolute;pointer-events:none;opacity:0;min-width:150px;max-width:260px;padding:10px 13px;border-radius:14px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);box-shadow:0 12px 32px -8px rgba(0,0,0,.45);transition:opacity .15s,left .1s,top .1s;z-index:5;display:flex;flex-direction:column;gap:1px}
+.ct.on{opacity:1}
+.ct b{font-size:18px;letter-spacing:-.02em}.ct span{font-size:12px;color:var(--muted);font-weight:600}.ct small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--ok);margin-top:4px}.ct em.dn{color:var(--bad)}
 </style>
 <script>
 /* Android app: same window.pywebview.api calls, served by the Python engine inside the app */
@@ -787,6 +809,9 @@ const T=(k,...a)=>{const v=(L[S.lang]||L.en)[k];return typeof v==='function'?v(.
 
 
 
+/* while any overlay is open, freeze the animations underneath (a blurred layer that must re-render every frame can flicker/blank in WebView2) */
+html_ovl:{const ids=['set','zm','guide','kb','updp'],upd=()=>document.documentElement.classList.toggle('ovl',ids.some(i=>document.getElementById(i)&&document.getElementById(i).classList.contains('open')));
+  ids.forEach(i=>{const e=document.getElementById(i);e&&new MutationObserver(upd).observe(e,{attributes:true,attributeFilter:['class']})})}
 /* ===== illustrations ===== */
 const ILL={
  dash:`<ellipse class="bl" cx="85" cy="108" rx="62" ry="10"/><rect class="sf" x="34" y="26" width="102" height="72" rx="12"/><path class="mu" d="M46 40h30v6H46z" style="fill:var(--line)"/><rect class="fi" x="48" y="66" width="10" height="20" rx="3"/><rect class="fi" x="66" y="56" width="10" height="30" rx="3" style="opacity:.7"/><rect class="fi" x="84" y="72" width="10" height="14" rx="3" style="opacity:.5"/><path class="st" d="M104 78l10-14 10 6" /><circle class="fi fl" cx="140" cy="30" r="6"/><circle class="dot fl2" cx="28" cy="40" r="5"/>`,
@@ -803,19 +828,43 @@ const emptyBox=(k,t,d,btn)=>`<div class="card big-empty">${ill(k)}<b>${T(t)}</b>
 
 /* ===== dashboard ===== */
 const shortD=d=>String(d).slice(5,10);
-function chartSVG(items,unit){
-  const W=560,H=210,pl=14,pr=14,pt=26,pb=28,n=items.length;
-  const vs=items.map(x=>x.net),mx=Math.max(...vs,1),mn=Math.min(...vs,0),rg=(mx-mn)||1;
-  const X=i=>n===1?W/2:pl+i*(W-pl-pr)/(n-1),Y=v=>pt+(1-(v-mn)/rg)*(H-pt-pb);
+const cshort=(v,u)=>u==='Points'?Math.round(v).toLocaleString('en-US'):'$'+(Math.abs(v)>=1000?(v/1000).toFixed(1)+'k':(Math.round(v*10)/10).toString());
+function drawChart(still){
+  const el=$('#cw'),items=S.chartItems,unit=S.chartUnit;if(!el||!items||!items.length)return;
+  const W=Math.max(320,el.clientWidth),H=el.clientHeight||240,pl=46,pr=16,pt=40,pb=30,n=items.length,iw=W-pl-pr,st=iw/n;
+  const vs=items.map(x=>x.net),mx=Math.max(...vs,1),mn=Math.min(...vs,0),hi=mx*1.12,lo=mn<0?mn*1.12:0,rg=(hi-lo)||1;
+  const X=i=>pl+st*(i+.5),Y=v=>pt+(1-(v-lo)/rg)*(H-pt-pb),y0=Y(Math.max(0,lo));
   const pts=items.map((x,i)=>[X(i),Y(x.net)]);
-  let d=`M${pts[0][0]},${pts[0][1]}`;
-  for(let i=1;i<pts.length;i++){const[x0,y0]=pts[i-1],[x1,y1]=pts[i],cx=(x0+x1)/2;d+=` C${cx},${y0} ${cx},${y1} ${x1},${y1}`}
-  const area=n>1?`${d} L${pts[n-1][0]},${H-pb} L${pts[0][0]},${H-pb} Z`:'';
-  const grid=[0,.5,1].map(k=>{const y=pt+k*(H-pt-pb);return `<line class="gl" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/>`}).join('');
-  const lab=items.map((x,i)=>`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${shortD(x.date)}</text>`).join('');
-  const dots=pts.map(([x,y],i)=>`<circle class="pt ${i===n-1?'last':''}" cx="${x}" cy="${y}" r="${i===n-1?6:4.5}"/>`).join('');
-  const lv=pts[n-1],tl=fmtU(items[n-1].net,unit);
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${grid}${area?`<path class="ar" d="${area}"/>`:''}${n>1?`<path class="ln" pathLength="1" d="${d}"/>`:''}${dots}<text class="vl" x="${Math.min(W-40,Math.max(40,lv[0]))}" y="${lv[1]-13}" text-anchor="middle">${tl}</text>${lab}</svg>`}
+  let d=`M${pts[0][0]},${pts[0][1]}`;for(let k=1;k<n;k++){const[a,b]=pts[k-1],[c,e]=pts[k],m=(a+c)/2;d+=` C${m},${b} ${m},${e} ${c},${e}`}
+  const area=n>1?`${d} L${pts[n-1][0]},${y0} L${pts[0][0]},${y0} Z`:'';
+  const avg=vs.reduce((a,b)=>a+b,0)/n,ya=Y(avg),bi=vs.indexOf(mx),bw=Math.min(38,st*.52);
+  const grid=[0,1,2,3].map(k=>{const v=lo+rg*(1-k/3)*1,yy=pt+k/3*(H-pt-pb);return `<line class="gl" x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}"/><text x="${pl-8}" y="${yy+4}" text-anchor="end">${cshort(hi-(hi-lo)*k/3,unit)}</text>`}).join('');
+  const bars=items.map((x,i)=>{const t=Math.min(Y(x.net),y0),h=Math.max(3,Math.abs(y0-Y(x.net)));return `<rect class="cb" data-i="${i}" x="${X(i)-bw/2}" y="${t}" width="${bw}" height="${h}" rx="${Math.min(9,bw/2)}" style="animation-delay:${.05*i}s"/>`}).join('');
+  const lab=items.map((x,i)=>`<text x="${X(i)}" y="${H-9}" text-anchor="middle">${shortD(x.date)}</text>`).join('');
+  const dots=pts.map(([x,y],i)=>`<circle class="pt ${i===n-1?'last':''}" cx="${x}" cy="${y}" r="${i===n-1?6:4.5}" style="animation-delay:${.9+.06*i}s"/>`).join('');
+  const lp=pts[n-1],bp=pts[bi];
+  el.innerHTML=`<svg class="chart ${still?'still':''}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+   <defs><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="${pl}" y1="0" x2="${W-pr}" y2="0"><stop offset="0" style="stop-color:var(--accent2)"/><stop offset="1" style="stop-color:var(--accent)"/></linearGradient>
+   <linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.5"/><stop offset="1" style="stop-color:var(--accent2);stop-opacity:.04"/></linearGradient>
+   <filter id="glw" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+   ${grid}${bars}
+   <line class="avg" x1="${pl}" x2="${W-pr}" y1="${ya}" y2="${ya}"/><g class="avl"><rect x="${W-pr-84}" y="${ya-11}" width="84" height="20" rx="10"/><text x="${W-pr-42}" y="${ya+3.5}" text-anchor="middle">avg ${cshort(avg,unit)}</text></g>
+   ${area?`<path class="ar" d="${area}"/>`:''}${n>1?`<path class="ln glw" d="${d}" filter="url(#glw)"/><path class="ln" pathLength="1" d="${d}"/>`:''}
+   <line id="cg" class="cgl" x1="0" x2="0" y1="${pt-8}" y2="${H-pb}"/><circle id="ch" class="chl" r="11" cx="0" cy="0"/>
+   ${dots}
+   <g class="bst" transform="translate(${bp[0]},${bp[1]-24})"><rect x="-19" y="-10" width="38" height="18" rx="9"/><text y="3" text-anchor="middle">★ Best</text></g>
+   ${lab}</svg><div class="ct" id="ct"></div>`;
+  const ct=$('#ct'),cg=$('#cg'),chh=$('#ch'),box=el;
+  const show=i=>{const x=items[i],px=pts[i][0],py=pts[i][1],pv=i?items[i-1].net:null,dl=pv?(x.net-pv)/Math.abs(pv)*100:null;
+    cg.setAttribute('x1',px);cg.setAttribute('x2',px);cg.classList.add('on');chh.setAttribute('cx',px);chh.setAttribute('cy',py);chh.classList.add('on');
+    ct.innerHTML=`<b>${fmtU(x.net,unit)}</b><span>${esc(String(x.date).slice(0,16))}</span><small>${esc(x.file)}</small>${dl===null?'':`<em class="${dl<0?'dn':''}">${dl<0?'▼':'▲'} ${Math.abs(dl).toFixed(1)}%</em>`}`;
+    ct.classList.add('on');const w=ct.offsetWidth,h=ct.offsetHeight;
+    const lx=Math.min(W-w/2-4,Math.max(w/2+4,px)),below=py-h-22<0;ct.style.left=lx+'px';ct.style.top=(below?py+22:py-14)+'px';ct.style.transform=below?'translate(-50%,0)':'translate(-50%,-100%)';
+    box.querySelectorAll('.cb').forEach(b=>b.classList.toggle('hv',+b.dataset.i===i))};
+  const hide=()=>{ct.classList.remove('on');cg.classList.remove('on');chh.classList.remove('on');box.querySelectorAll('.cb').forEach(b=>b.classList.remove('hv'))};
+  box.onpointermove=e=>{const r=box.getBoundingClientRect(),x=e.clientX-r.left;if(x<pl-6||x>W-pr+6){hide();return}show(Math.max(0,Math.min(n-1,Math.floor((x-pl)/st))))};
+  box.onpointerleave=hide}
+addEventListener('resize',()=>{clearTimeout(drawChart.t);drawChart.t=setTimeout(()=>{if(S.page==='dash')drawChart(true)},120)});
 async function loadDashTop(){const h=S.history[0];if(!h||S.dashTopId===h.id)return;S.dashTopId=h.id;
   let p=null;try{p=await api().history_get(h.id)}catch(e){}
   S.dashTop=p?p.rows.filter(x=>!x.name.startsWith('⚠')).sort((a,b)=>b.net-a.net).slice(0,5):[];
@@ -833,14 +882,14 @@ function viewDash(){
   const dl=prev&&prev.net?(cur.net-prev.net)/Math.abs(prev.net)*100:null;
   const chip=dl===null?'':`<span class="dchip ${dl<0?'dn':''}">${ic(dl<0?'down':'up')}${Math.abs(dl).toFixed(1)}%</span>`;
   const tot=same.reduce((a,x)=>a+x.net,0);
-  const trend=same.slice(0,8).reverse();
+  const trend=same.slice(0,8).reverse();S.chartItems=trend;S.chartUnit=u;
   return head+`<div class="dk">
     <div class="card kpi"><small>${T('d_latest')}</small><b>${fmtU(cur.net,u)}${chip}</b><em>${prev?T('d_vs')+' · '+shortD(prev.date):esc(String(cur.date).slice(0,10))}</em></div>
     <div class="card kpi"><small>${T('d_reports')}</small><b>${h.length}</b><em>${esc(String(h[0].date).slice(0,10))}</em></div>
     <div class="card kpi"><small>${T('d_names')}</small><b>${cur.names}</b><em>${esc(cur.file)}</em></div>
     <div class="card kpi net"><small>${T('d_total')}</small><b>${fmtU(tot,u)}</b><em style="color:rgba(255,255,255,.75)">${same.length} ${T('d_reps')}</em></div>
   </div>
-  <div class="dc"><div class="card"><h3>${T('d_trend')}</h3><div class="sub">${T('d_trend_s')}</div>${chartSVG(trend,u)}</div>
+  <div class="dc"><div class="card"><h3>${T('d_trend')}</h3><div class="sub">${T('d_trend_s')}</div><div class="cw" id="cw"></div></div>
     <div class="card"><h3>${T('d_top')}</h3><div class="sub">${T('d_top_s')}</div><div id="dtop">${topHTML()}</div></div></div>
   <div class="card" style="padding:18px 20px"><h3 style="font-size:14px;margin-bottom:6px">${T('d_recent')}</h3>
     ${h.slice(0,4).map(x=>`<div class="rr" onclick="viewHist('${x.id}')"><div class="ico">${ic('sheet')}</div><div class="nm"><b>${esc(x.file)}</b><small>${esc(x.date)} · ${x.names} ${T('people')}</small></div><b>${fmtU(x.net,x.unit)}</b><button class="btn sm primary">${T('view')}</button></div>`).join('')}</div>`}
@@ -1039,7 +1088,7 @@ function toggleLang(){icoPlay('i-lang','pop');S.lang=S.lang==='en'?'bn':'en';app
 function toggleTheme(){const e=document.getElementById('i-theme');const moon=effTheme()==='light';
   if(toggleTheme.busy)return;toggleTheme.busy=true;icoPlay('i-theme',moon?'rev':'');
   setTimeout(()=>{e.classList.remove('play','rev','pop');toggleTheme.busy=false;doToggleTheme()},420)}
-function doToggleTheme(){const r=document.documentElement;r.classList.add('themeanim');clearTimeout(toggleTheme.t);toggleTheme.t=setTimeout(()=>r.classList.remove('themeanim'),500);S.theme=effTheme()==='dark'?'light':'dark';applyTheme();api()&&api().set_theme(S.theme)}
+function doToggleTheme(){const r=document.documentElement;if(!S.setOpen)r.classList.add('themeanim');clearTimeout(toggleTheme.t);toggleTheme.t=setTimeout(()=>r.classList.remove('themeanim'),500);S.theme=effTheme()==='dark'?'light':'dark';applyTheme();api()&&api().set_theme(S.theme)}
 
 /* numbers */
 const fmt=v=>{const u=S.result?S.result.unit:'Points';
@@ -1066,7 +1115,7 @@ function render(){
   v.innerHTML=S.page==='dash'?viewDash():S.page==='history'?viewHistory():S.page==='users'?viewUsers():(S.stage==='input'?viewInput():S.stage==='run'?viewRun():viewResult());
   const key=S.page+'|'+S.stage;
   if(key!==render.k){render.k=key;v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(render.t);render.t=setTimeout(()=>v.classList.remove('enter'),1200);if(S.page==='new'&&S.stage==='result')countUp()}
-  if(S.page==='dash')loadDashTop();
+  if(S.page==='dash'){drawChart(false);loadDashTop()}
   if(S.page==='new'&&S.stage==='input')bindInput();
   if(S.page==='new'&&S.stage==='run')updateRun();
 }
