@@ -336,7 +336,7 @@ body{text-rendering:optimizeLegibility}
 .i.play.nopop,.i.play .none{animation:none}
 /* finish animation */
 #fin{position:fixed;inset:0;z-index:150;pointer-events:none}
-#fin .fbd{position:absolute;inset:0;opacity:0;background:color-mix(in srgb,var(--bg) 58%,transparent);backdrop-filter:blur(26px) saturate(1.2);-webkit-backdrop-filter:blur(26px) saturate(1.2)}
+#fin .fbd{position:absolute;inset:0;opacity:0;background:color-mix(in srgb,var(--bg) 58%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 #fin .fring{position:fixed;width:180px;height:180px;will-change:transform}
 #fin .f1{position:absolute;inset:0;width:180px;height:180px;transform:rotate(-90deg)}
 #fin .f1 circle{fill:none;stroke-width:12;stroke-linecap:round}
@@ -423,7 +423,7 @@ body{text-rendering:optimizeLegibility}
 #setbtn:hover .i{transform:rotate(40deg)}#setbtn.open:hover .i{transform:rotate(220deg)}
 #set{position:fixed;inset:0;z-index:120;display:grid;place-items:center;visibility:hidden;transition:visibility 0s .5s}
 #set.open{visibility:visible;transition:visibility 0s}
-#set .bk,#guide .bk,#zm .bk{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);transform:translateZ(0);opacity:0;transition:opacity .45s}
+#set .bk,#guide .bk,#zm .bk{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;transition:opacity .45s}
 #set.open .bk,#guide.open .bk,#zm.open .bk{opacity:1}
 #set .pn{position:relative;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 70px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px 18px 12px;box-shadow:0 30px 80px rgba(0,0,0,.35);opacity:0;transform:translateY(22px) scale(.93);transition:opacity .3s,transform .4s cubic-bezier(.4,0,.2,1)}
 #set.open .pn{opacity:1;transform:none;transition:opacity .35s,transform .55s cubic-bezier(.3,1.35,.5,1)}
@@ -580,7 +580,7 @@ html.pro .kpi:not(.net) small{color:color-mix(in srgb,var(--kc,var(--muted)) 62%
 /* kbd overlay + updates popup */
 #kb,#updp{position:fixed;inset:0;z-index:140;display:grid;place-items:center;visibility:hidden;transition:visibility 0s .45s}
 #kb.open,#updp.open{visibility:visible;transition:visibility 0s}
-#kb .bk,#updp .bk{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);transform:translateZ(0);opacity:0;transition:opacity .45s}
+#kb .bk,#updp .bk{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;transition:opacity .45s}
 #kb.open .bk,#updp.open .bk{opacity:1}
 #kb .cd,#updp .cd{position:relative;width:min(420px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.4);opacity:0;transform:translateY(18px) scale(.92);transition:opacity .3s,transform .4s}
 #kb.open .cd,#updp.open .cd{opacity:1;transform:none;transition:opacity .35s,transform .55s cubic-bezier(.3,1.4,.5,1)}
@@ -862,7 +862,7 @@ function drawChart(still){
     const lx=Math.min(W-w/2-4,Math.max(w/2+4,px)),below=py-h-22<0;ct.style.left=lx+'px';ct.style.top=(below?py+22:py-14)+'px';ct.style.transform=below?'translate(-50%,0)':'translate(-50%,-100%)';
     box.querySelectorAll('.cb').forEach(b=>b.classList.toggle('hv',+b.dataset.i===i))};
   const hide=()=>{ct.classList.remove('on');cg.classList.remove('on');chh.classList.remove('on');box.querySelectorAll('.cb').forEach(b=>b.classList.remove('hv'))};
-  box.onpointermove=e=>{const r=box.getBoundingClientRect(),x=e.clientX-r.left;if(x<pl-6||x>W-pr+6){hide();return}show(Math.max(0,Math.min(n-1,Math.floor((x-pl)/st))))};
+  box.onpointermove=e=>{const r=box.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let bi=-1,bd=1e9;pts.forEach(([px,py],i)=>{const dd=Math.hypot(px-x,py-y);if(dd<bd){bd=dd;bi=i}});if(bd>20){hide();box.style.cursor='';return}box.style.cursor='pointer';show(bi)};
   box.onpointerleave=hide}
 addEventListener('resize',()=>{clearTimeout(drawChart.t);drawChart.t=setTimeout(()=>{if(S.page==='dash')drawChart(true)},120)});
 async function loadDashTop(){const h=S.history[0];if(!h||S.dashTopId===h.id)return;S.dashTopId=h.id;
@@ -1084,9 +1084,9 @@ function applyLang(){document.documentElement.lang=S.lang;
   $('#ver').innerHTML='Powered by <b class="tgl" title="Telegram: @urjarif7" onclick="openTg()">UR JARIF</b>';applyTheme()}
 function toggleSide(force){S.sb=typeof force==='boolean'?force:!S.sb;$('#app').classList.toggle('collapsed',S.sb);api()&&api().set_sidebar&&api().set_sidebar(S.sb)}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'){e.preventDefault();toggleSide()}});
-function toggleLang(){icoPlay('i-lang','pop');S.lang=S.lang==='en'?'bn':'en';applyLang();render();api()&&api().set_lang(S.lang)}
+function toggleLang(){snd('step');icoPlay('i-lang','pop');S.lang=S.lang==='en'?'bn':'en';applyLang();render();api()&&api().set_lang(S.lang)}
 function toggleTheme(){const e=document.getElementById('i-theme');const moon=effTheme()==='light';
-  if(toggleTheme.busy)return;toggleTheme.busy=true;icoPlay('i-theme',moon?'rev':'');
+  if(toggleTheme.busy)return;toggleTheme.busy=true;snd(moon?'off':'on');icoPlay('i-theme',moon?'rev':'');
   setTimeout(()=>{e.classList.remove('play','rev','pop');toggleTheme.busy=false;doToggleTheme()},420)}
 function doToggleTheme(){const r=document.documentElement;if(!S.setOpen)r.classList.add('themeanim');clearTimeout(toggleTheme.t);toggleTheme.t=setTimeout(()=>r.classList.remove('themeanim'),500);S.theme=effTheme()==='dark'?'light':'dark';applyTheme();api()&&api().set_theme(S.theme)}
 

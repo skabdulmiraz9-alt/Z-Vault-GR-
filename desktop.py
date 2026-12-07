@@ -426,6 +426,13 @@ def main():
             w.dom.document.events.drop += DOMEventHandler(on_drop, True, True)
         except Exception:
             traceback.print_exc()
+    try:  # হ্যাং/ক্র্যাশ হলে কারণ জানতে লগ: ~/.genz_hisab/crash.log
+        import faulthandler
+        _d = os.path.join(os.path.expanduser("~"), ".genz_hisab"); os.makedirs(_d, exist_ok=True)
+        _f = open(os.path.join(_d, "crash.log"), "a"); faulthandler.enable(_f)
+        faulthandler.dump_traceback_later(20, repeat=True, file=_f) if os.environ.get("ZV_HANG_DEBUG") else None
+    except Exception:
+        pass
     w.events.loaded += setup_drop
     w.events.loaded += set_icon
     try:
