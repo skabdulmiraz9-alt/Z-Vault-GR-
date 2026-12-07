@@ -494,11 +494,11 @@ html.noanim #i-anim.zz{animation:icoZz .6s cubic-bezier(.3,1.4,.5,1)!important}
 .burst .r1,.burst .r2{width:36px;height:36px;border:2.5px solid var(--ok)}
 .burst .d{width:6px;height:6px;background:var(--ok)}
 html.noanim #splash{display:none}
-.tgi .wv,.tgi .sp,.tgi .bl{transform-box:fill-box;transform-origin:center;transition:opacity .3s,transform .45s cubic-bezier(.3,1.4,.5,1)}
+.tgi .wv,.tgi .sx,.tgi .bl{transform-box:fill-box;transform-origin:center;transition:opacity .3s,transform .45s cubic-bezier(.3,1.4,.5,1)}
 .tgi .xm,.tgi .sl,.tgi .xx2{stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .45s .12s cubic-bezier(.5,0,.2,1)}
 .tgi.off .xm,.tgi.off .sl,.tgi.off .xx2{stroke-dashoffset:0}
 .tgi .cc{stroke-dasharray:64;stroke-dashoffset:64;transition:stroke-dashoffset .5s}.tgi.off .cc{stroke-dashoffset:0}
-.tgi.off .wv{opacity:0;transform:translateX(-5px) scale(.4)}.tgi.off .sp{opacity:0;transform:scale(.3) rotate(120deg)}
+.tgi.off .wv{opacity:0;transform:translateX(-5px) scale(.4)}.tgi.off .sx{opacity:0;transform:scale(.3) rotate(120deg)}
 .tgi.off .bl{transform:rotate(-14deg)}
 #zm h3 svg.i{width:30px;height:30px;transform-origin:center;transition:transform .55s cubic-bezier(.3,1.5,.5,1)}
 #zm h3{gap:12px}
@@ -506,9 +506,6 @@ html.noanim #splash{display:none}
 html.noanim *,html.noanim *::before,html.noanim *::after{animation:none!important;transition:none!important}
 
 /* ===== v3: dashboard, errors, empty states, updates, pro colours, shortcuts ===== */
-@property --accent{syntax:'<color>';inherits:true;initial-value:#6366F1}
-@property --accent2{syntax:'<color>';inherits:true;initial-value:#8B5CF6}
-html{transition:--accent .6s ease,--accent2 .6s ease}
 :root{--b-accent:#6366F1;--b-accent2:#8B5CF6}
 [data-theme="dark"]{--b-accent:#8B8BFF;--b-accent2:#A78BFA}
 html.pro .bhd,html.pro .last{--accent:var(--b-accent);--accent2:var(--b-accent2)}
@@ -535,8 +532,8 @@ html.pro .kpi:not(.net) small{color:color-mix(in srgb,var(--kc,var(--muted)) 62%
 .dc{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
 .dc>*{min-width:0}.dc .card{padding:18px 20px}
 .dc h3{font-size:14px;margin-bottom:2px}.dc .sub{color:var(--muted);font-size:12.5px;margin-bottom:14px}
-.dl{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--ok-soft);color:var(--ok);margin-left:8px;vertical-align:3px}
-.dl.dn{background:var(--bad-soft);color:var(--bad)}.dl svg.i{width:12px;height:12px;stroke-width:2.6}
+.dchip{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--ok-soft);color:var(--ok);margin-left:8px;vertical-align:3px}
+.dchip.dn{background:var(--bad-soft);color:var(--bad)}.dchip svg.i{width:12px;height:12px;stroke-width:2.6}
 .dk .kpi em{font-style:normal;color:var(--muted);font-size:12px;display:block;margin-top:3px}
 .chart{width:100%;height:210px;display:block;overflow:visible}
 .chart .gl{stroke:var(--line);stroke-width:1;stroke-dasharray:3 5}
@@ -613,6 +610,16 @@ html.pro .kpi:not(.net) small{color:color-mix(in srgb,var(--kc,var(--muted)) 62%
 .tgi .pd{fill:transparent;stroke:currentColor;transition:fill .4s,stroke .4s,transform .5s cubic-bezier(.3,1.5,.5,1);transform-box:fill-box;transform-origin:center}
 .tgi:not(.off) .d1{fill:#EC4899;stroke:#EC4899}.tgi:not(.off) .d2{fill:#F59E0B;stroke:#F59E0B}.tgi:not(.off) .d3{fill:#3B82F6;stroke:#3B82F6}.tgi:not(.off) .d4{fill:#10B981;stroke:#10B981}
 .tgi:not(.off) .pd{transform:scale(1.25)}
+
+.i.play .tr{animation:icTr .95s cubic-bezier(.5,0,.2,1) both}
+.i.play .bb{animation:icBar .8s cubic-bezier(.3,1.5,.5,1) both;transform-box:fill-box;transform-origin:bottom}
+.i.play .b2{animation-delay:.08s}.i.play .b3{animation-delay:.16s}
+@keyframes icTr{0%{stroke-dasharray:32;stroke-dashoffset:32}100%{stroke-dasharray:32;stroke-dashoffset:0}}
+@keyframes icBar{0%{transform:scaleY(.15)}100%{transform:scaleY(1)}}
+.ua{animation:upLoop 2.2s ease-in-out infinite}
+@keyframes upLoop{0%{transform:translateY(-8px);opacity:0}22%{transform:translateY(0);opacity:1}82%{transform:translateY(0);opacity:1}100%{transform:translateY(4px);opacity:0}}
+#i-upd.dwn .ua{animation:updDrop .75s cubic-bezier(.3,1.35,.5,1)}
+@keyframes updDrop{0%{transform:translateY(-10px);opacity:0}55%{opacity:1}100%{transform:none;opacity:1}}
 </style>
 <script>
 /* Android app: same window.pywebview.api calls, served by the Python engine inside the app */
@@ -654,7 +661,7 @@ if(window.ZVAndroid&&!window.pywebview){(function(){
     <button class="srow" style="--n:5" onclick="togPref('pro')"><div class="si"><svg class="i tgi" id="i-pal" viewBox="0 0 24 24"></svg></div><span data-i="s_pro"></span><div class="sw" id="sw-pro"><b></b></div></button>
     <button class="srow" style="--n:6" onclick="togPref('notify')"><div class="si"><svg class="i tgi" id="i-bell" viewBox="0 0 24 24"></svg></div><span data-i="s_notify"></span><div class="sw" id="sw-notify"><b></b></div></button>
     <div class="sec" data-i="s_help"></div>
-    <button class="srow" style="--n:7" onclick="openUpd()"><div class="si"><svg class="i idle" id="i-upd" viewBox="0 0 24 24"></svg></div><span data-i="s_upd"></span><em id="upd-chip"></em></button>
+    <button class="srow" style="--n:7" onclick="dropUpd();openUpd()"><div class="si"><svg class="i idle" id="i-upd" viewBox="0 0 24 24"></svg></div><span data-i="s_upd"></span><em id="upd-chip"></em></button>
     <button class="srow" style="--n:8" onclick="pulse('i-kbd');openKb()"><div class="si"><svg class="i" id="i-kbd" viewBox="0 0 24 24"></svg></div><span data-i="s_kb"></span><em data-i="s_show"></em></button>
     <button class="srow" style="--n:9" onclick="pulse('i-help');openGuide(0)"><div class="si"><svg class="i" id="i-help" viewBox="0 0 24 24"></svg></div><span data-i="s_guide"></span><em data-i="s_show"></em></button>
   </div>
@@ -716,14 +723,14 @@ const IC={
  term:'<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>',
  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
  play:'<polygon points="6 3 20 12 6 21 6 3"/>',
- dash:'<rect x="3" y="3" width="7" height="9" rx="1.6"/><rect x="14" y="3" width="7" height="5" rx="1.6"/><rect x="14" y="12" width="7" height="9" rx="1.6"/><rect x="3" y="16" width="7" height="5" rx="1.6"/>',
+ dash:'<path d="M3 3v18h18"/><rect class="bb b1" x="6.5" y="12" width="3" height="6" rx="1.2"/><rect class="bb b2" x="11" y="15" width="3" height="3" rx="1.1"/><rect class="bb b3" x="15.5" y="10" width="3" height="8" rx="1.2"/><path class="tr" d="M5.5 8.5 10 11l3.5-4.5L19 4"/><path class="tr" d="M15.5 3.6 19.2 3.8 19 7.4"/>',
  kbd:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 15.5h6"/>',
  upd:'<g class="ua"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/></g><path d="M4 20h16"/>',
  pal:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><circle class="pd d1" cx="13.5" cy="6.5" r="1.3"/><circle class="pd d2" cx="17.5" cy="10.5" r="1.3"/><circle class="pd d3" cx="8.5" cy="7.5" r="1.3"/><circle class="pd d4" cx="6.5" cy="12.5" r="1.3"/>',
  up:'<path d="m6 15 6-6 6 6"/>',
  down:'<path d="m6 9 6 6 6-6"/>',
  gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
- spark:'<g class="sp"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></g><circle class="cc" cx="12" cy="12" r="10"/><path class="xx2" d="M15 9l-6 6M9 9l6 6"/>',
+ spark:'<g class="sx"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></g><circle class="cc" cx="12" cy="12" r="10"/><path class="xx2" d="M15 9l-6 6M9 9l6 6"/>',
  vol:'<path d="M11 5 6 9H2v6h4l5 4V5z"/><g class="wv"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></g><path class="xm" d="M16 9.5l5 5M21 9.5l-5 5"/>',
  bell:'<path class="bl" d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path class="bl" d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path class="sl" d="M3 3l18 18"/>',
  aa:'<path d="M2 20 8 5l6 15"/><path d="M4 15h8"/><path d="m15 20 3.5-8L22 20"/><path d="M16.5 17h4"/>',
@@ -824,7 +831,7 @@ function viewDash(){
   if(!h.length)return head+emptyBox('dash','d_empty','d_empty_s',`<button class="btn primary" onclick="nav('new')">${ic('plus')} ${T('d_make')}</button>`);
   const u=h[0].unit,same=h.filter(x=>x.unit===u),cur=same[0],prev=same[1];
   const dl=prev&&prev.net?(cur.net-prev.net)/Math.abs(prev.net)*100:null;
-  const chip=dl===null?'':`<span class="dl ${dl<0?'dn':''}">${ic(dl<0?'down':'up')}${Math.abs(dl).toFixed(1)}%</span>`;
+  const chip=dl===null?'':`<span class="dchip ${dl<0?'dn':''}">${ic(dl<0?'down':'up')}${Math.abs(dl).toFixed(1)}%</span>`;
   const tot=same.reduce((a,x)=>a+x.net,0);
   const trend=same.slice(0,8).reverse();
   return head+`<div class="dk">
@@ -851,7 +858,7 @@ function errCard(){const k=errKind(S.err),[il,pre,n]=ERRV[k];
   const edit=`<button class="btn ${k==='login'||k==='url'||k==='file'?'primary':''}" onclick="backToInput()">${ic('key')} ${T('e_edit')}</button>`;
   const retry=`<button class="btn ${k==='net'||k==='gen'?'primary':''}" onclick="retryRun()">${ic('hist')} ${T('retry')}</button>`;
   return `<div class="card errc">${ill(il)}<h2>${T(pre+'_t')}</h2><div class="ds">${T(pre+'_d')}</div><ul>${li}</ul>
-    <div class="ac">${k==='net'||k==='gen'?retry+edit:edit+retry}<button class="btn" onclick="toggleLog();this.blur()">${ic('term')} ${T('show_log')}</button></div>
+    <div class="ac">${k==='net'||k==='gen'?retry+edit:edit+retry}<button class="btn" id="logbtn" onclick="toggleLog();setTimeout(()=>{const w=$('#lbw');S.showLog&&w&&w.scrollIntoView({behavior:calm()?'auto':'smooth',block:'nearest'})},120)">${ic('term')} ${S.showLog?T('hide_log'):T('show_log')}</button></div>
     <div class="raw"><b>${T('e_raw')}:</b> ${esc(S.err)}</div></div>`}
 function retryRun(){S.err=null;S.stage='input';render();start()}
 
@@ -886,6 +893,7 @@ async function checkUpd(silent){
   let r=null;try{r=await api().check_update()}catch(e){}
   S.upd=r;S.updState=r&&r.ok?(r.available?'avail':'ok'):'offline';updChip();
   if(silent&&r&&r.available&&!S.updLater)openUpd();else if(!silent||$('#updp').classList.contains('open'))drawUpd()}
+function dropUpd(){const e=$('#i-upd');if(!e)return;e.classList.remove('dwn');void e.getBoundingClientRect();e.classList.add('dwn');clearTimeout(e._d);e._d=setTimeout(()=>e.classList.remove('dwn'),900)}
 function openUpd(){if(S.updState==='idle')checkUpd(false);drawUpd();$('#updp').classList.add('open');snd('open')}
 function closeUpd(){if(S.updState==='down')return;$('#updp').classList.remove('open','busy');S.updLater=true;snd('close')}
 function drawUpd(){const c=$('#updc'),u=S.upd||{},st=S.updState;if(!c)return;
@@ -955,6 +963,8 @@ ac();
 /* instant click sound: fires on press (not release) for ordinary buttons */
 document.addEventListener('pointerdown',e=>{ac();const b=e.target.closest&&e.target.closest('button,.btn,[onclick]');
   if(b&&!b.closest('.srow,#setbtn,#sclose,#zm,#guide,#go,.bk,.danger'))snd('tap')},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.btn,.sk');if(!b||calm())return;const v=b.querySelector('svg.i');if(!v)return;
+  v.classList.remove('zz');void v.getBoundingClientRect();v.classList.add('zz');setTimeout(()=>v.classList.remove('zz'),700)},true);
 function pulse(id){const e=document.getElementById(id);if(!e)return;e.classList.remove('zz');void e.getBoundingClientRect();e.classList.add('zz');clearTimeout(e._z);e._z=setTimeout(()=>e.classList.remove('zz'),700)}
 function zIcon(){const e=$('#i-aa2');if(e)e.style.transform=`scale(${(.5+(S.zoom-50)/50*.75).toFixed(3)})`}
 function applyPrefs(){
@@ -1250,7 +1260,7 @@ async function finishAnim(){
   }
   ov.remove();
 }
-function toggleLog(){S.showLog=!S.showLog;const w=$('#lbw');w&&w.classList.toggle('open',S.showLog);const b=$('#logbtn');if(b)b.innerHTML=ic('term')+' '+(S.showLog?T('hide_log'):T('show_log'));if(S.showLog){const lb=$('#lb');lb&&setTimeout(()=>lb.scrollTop=lb.scrollHeight,380)}}
+function toggleLog(){S.showLog=!S.showLog;const w=$('#lbw');w&&w.classList.toggle('open',S.showLog);const b=$('#logbtn');if(b&&b.lastChild)b.lastChild.textContent=' '+(S.showLog?T('hide_log'):T('show_log'));if(S.showLog){const lb=$('#lb');lb&&setTimeout(()=>lb.scrollTop=lb.scrollHeight,380)}}
 function backToInput(){S.stage='input';S.err=null;render()}
 function dur(s){s=Math.round(s);return s>=60?Math.floor(s/60)+'m '+(s%60)+'s':s+'s'}
 function updateRun(){
