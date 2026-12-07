@@ -1424,18 +1424,22 @@ async function dust(row){
   const cv=document.createElement('canvas'),dpr=Math.min(2,devicePixelRatio||1);
   cv.width=(W+PAD*2)*dpr;cv.height=(H+PAD*2)*dpr;cv.style.cssText=`position:fixed;left:${r.left-PAD}px;top:${r.top-PAD}px;width:${W+PAD*2}px;height:${H+PAD*2}px;pointer-events:none;z-index:90`;
   document.body.appendChild(cv);const g=cv.getContext('2d');g.scale(dpr,dpr);
-  // the real card is wiped away left→right in step with the particles
+  // the real card is wiped away left→right in step with the particles (clip-path = reliable everywhere; mask adds a soft edge)
   row.style.cssText+=';-webkit-mask-image:linear-gradient(90deg,transparent 33%,#000 40%);mask-image:linear-gradient(90deg,transparent 33%,#000 40%);-webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat';
-  row.animate([{webkitMaskPosition:'54% 0',maskPosition:'54% 0'},{webkitMaskPosition:'4% 0',maskPosition:'4% 0'}],{duration:760,easing:'linear',fill:'forwards'});
+  row.animate([{webkitMaskPosition:'54% 0',maskPosition:'54% 0',clipPath:'inset(0 0 0 0%)'},{webkitMaskPosition:'4% 0',maskPosition:'4% 0',clipPath:'inset(0 0 0 100%)'}],{duration:760,easing:'linear',fill:'forwards'});
   const T0=performance.now(),END=Math.max(...P.map(p=>p.d+p.l),800);
-  await new Promise(res=>{const fr=t=>{const e=t-T0;g.clearRect(0,0,cv.width,cv.height);
+  // particles keep floating on their own canvas after the card is gone
+  const fr=t=>{const e=t-T0;g.clearRect(0,0,cv.width,cv.height);
     for(const p of P){const k=e-p.d;if(k<0)continue;const u=k/p.l;if(u>=1)continue;
       const x=p.x+PAD+p.vx*(k/1000)*(1+u)+Math.sin(p.ph+k/180)*p.wb*u,y=p.y+PAD+p.vy*(k/1000)*(1+u*1.5);
       g.globalAlpha=(1-u)*(1-u*.4);g.fillStyle=p.c;const z=p.sz*(1-u*.5);g.fillRect(x,y,z,z)}
-    if(e<END)requestAnimationFrame(fr);else res()};requestAnimationFrame(fr);
-    setTimeout(()=>{ // close the gap while the dust is still floating
-      const h=row.offsetHeight;row.animate([{height:h+'px',paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,marginBottom:'0px'},{height:'0px',paddingTop:'0px',paddingBottom:'0px',marginBottom:'-12px'}],{duration:420,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});row.style.overflow='hidden'},650)});
-  cv.remove()}
+    if(e<END)requestAnimationFrame(fr);else cv.remove()};
+  requestAnimationFrame(fr);
+  await sleep(780);row.style.visibility='hidden';          // card is fully wiped: make sure it can never linger
+  const h=row.offsetHeight;row.style.overflow='hidden';
+  const a=row.animate([{height:h+'px',paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,marginBottom:'0px'},{height:'0px',paddingTop:'0px',paddingBottom:'0px',marginBottom:'-12px'}],{duration:380,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  await a.finished.catch(()=>{});
+}
 
 /* boot */
 async function boot(){
