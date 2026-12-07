@@ -32,4 +32,4 @@ Name: "{autoprograms}\Z-Vault (GR)"; Filename: "{app}\ZVault.exe"
 Name: "{autodesktop}\Z-Vault (GR)"; Filename: "{app}\ZVault.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\ZVault.exe"; Description: "Launch Z-Vault (GR)"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\ZVault.exe"; Description: "Launch Z-Vault (GR)"; Flags: nowait postinstall

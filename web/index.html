@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Z-Vault (GR)</title>
 <script>try{var _t=localStorage.getItem('zvTheme');if(_t)document.documentElement.dataset.theme=_t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):_t}catch(e){}
-try{if(localStorage.getItem('zvAnim')==='0')document.documentElement.classList.add('noanim')}catch(e){}</script>
+try{if(localStorage.getItem('zvAnim')==='0')document.documentElement.classList.add('noanim');if(localStorage.getItem('zvPro')==='1')document.documentElement.classList.add('pro')}catch(e){}</script>
 <style>
 :root{
   --bg:#F4F6FB; --surface:#FFFFFF; --surface2:#F7F8FC; --text:#14172B; --muted:#6B7191; --line:#E6E9F3;
@@ -94,7 +94,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 #toast.on{transform:none;opacity:1;pointer-events:auto}#toast svg{color:var(--ok)}#toast span{overflow:hidden;text-overflow:ellipsis;word-break:break-all}
 .btn{white-space:nowrap}
 .urow .cn{white-space:nowrap;width:120px}
-#toast .btn{flex:none}
+#toast .btn{flex:none}#toast.bad svg{color:var(--bad)}
 th:last-child,td:last-child{padding-right:20px}
 .ver{font-family:'Archivo Black',Inter,sans-serif;color:var(--muted);font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;text-align:center;margin-top:16px;padding-bottom:2px;white-space:nowrap}
 .ver b.tgl{cursor:pointer;transition:filter .2s,letter-spacing .25s;text-decoration:underline transparent;text-underline-offset:3px}
@@ -504,6 +504,115 @@ html.noanim #splash{display:none}
 #zm h3{gap:12px}
 #splash:not(.go) *{animation-play-state:paused!important}
 html.noanim *,html.noanim *::before,html.noanim *::after{animation:none!important;transition:none!important}
+
+/* ===== v3: dashboard, errors, empty states, updates, pro colours, shortcuts ===== */
+@property --accent{syntax:'<color>';inherits:true;initial-value:#6366F1}
+@property --accent2{syntax:'<color>';inherits:true;initial-value:#8B5CF6}
+html{transition:--accent .6s ease,--accent2 .6s ease}
+:root{--b-accent:#6366F1;--b-accent2:#8B5CF6}
+[data-theme="dark"]{--b-accent:#8B8BFF;--b-accent2:#A78BFA}
+html.pro .bhd,html.pro .last{--accent:var(--b-accent);--accent2:var(--b-accent2)}
+html.pro{--accent-soft:color-mix(in srgb,var(--accent) 16%,var(--surface))}
+html.pro[data-page="dash"]{--accent:#3B82F6;--accent2:#06B6D4;--ring:rgba(59,130,246,.3)}
+html.pro[data-page="new"]{--accent:#10B981;--accent2:#14B8A6;--ring:rgba(16,185,129,.3)}
+html.pro[data-page="history"]{--accent:#F59E0B;--accent2:#F97316;--ring:rgba(245,158,11,.3)}
+html.pro[data-page="users"]{--accent:#EC4899;--accent2:#F43F5E;--ring:rgba(236,72,153,.3)}
+html.pro[data-theme="light"][data-page="dash"]{--accent:#2563EB;--accent2:#0891B2}
+html.pro[data-theme="light"][data-page="new"]{--accent:#059669;--accent2:#0D9488}
+html.pro[data-theme="light"][data-page="history"]{--accent:#D97706;--accent2:#EA580C}
+html.pro[data-theme="light"][data-page="users"]{--accent:#DB2777;--accent2:#E11D48}
+html.pro .step.fin{--ok:var(--accent)}
+.kpi{position:relative}
+.kpi::before{content:"";position:absolute;left:18px;top:0;width:30px;height:3px;border-radius:0 0 4px 4px;background:var(--kc,transparent);transition:background .4s}
+html.pro .kpis .kpi:nth-child(1),html.pro .dk .kpi:nth-child(1){--kc:#3B82F6}
+html.pro .kpis .kpi:nth-child(2),html.pro .dk .kpi:nth-child(2){--kc:#06B6D4}
+html.pro .kpis .kpi:nth-child(3),html.pro .dk .kpi:nth-child(3){--kc:#10B981}
+html.pro .kpis .kpi:nth-child(4),html.pro .dk .kpi:nth-child(4){--kc:#EF4444}
+html.pro .kpis .kpi:nth-child(5){--kc:#F59E0B}
+html.pro .kpi:not(.net) small{color:color-mix(in srgb,var(--kc,var(--muted)) 62%,var(--muted))}
+/* dashboard */
+.dk{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.dc{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.dc>*{min-width:0}.dc .card{padding:18px 20px}
+.dc h3{font-size:14px;margin-bottom:2px}.dc .sub{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+.dl{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--ok-soft);color:var(--ok);margin-left:8px;vertical-align:3px}
+.dl.dn{background:var(--bad-soft);color:var(--bad)}.dl svg.i{width:12px;height:12px;stroke-width:2.6}
+.dk .kpi em{font-style:normal;color:var(--muted);font-size:12px;display:block;margin-top:3px}
+.chart{width:100%;height:210px;display:block;overflow:visible}
+.chart .gl{stroke:var(--line);stroke-width:1;stroke-dasharray:3 5}
+.chart text{fill:var(--muted);font-size:11px;font-family:inherit}
+.chart .ar{fill:url(#dg);opacity:.9}
+.chart .ln{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:dDraw 1.2s .15s cubic-bezier(.4,0,.2,1) forwards}
+.chart .pt{fill:var(--surface);stroke:var(--accent);stroke-width:2.5}
+.chart .pt.last{fill:var(--accent);stroke:var(--surface);stroke-width:3}
+.chart .vl{fill:var(--text);font-weight:800;font-size:12px}
+@keyframes dDraw{to{stroke-dashoffset:0}}
+.tu{display:flex;align-items:center;gap:12px;padding:9px 0}
+.tu+.tu{border-top:1px solid var(--line)}
+.tu .av{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;flex:none}
+.tu .nm,.rr .nm{display:block}.tu .nm{flex:1;min-width:0}.tu .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tu .nm .bar2{height:5px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}
+.tu .nm .bar2 i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:var(--w);transform-origin:left;animation:barIn .9s cubic-bezier(.3,.9,.3,1) both}
+@keyframes barIn{from{transform:scaleX(0)}}
+.tu .am{font-weight:800;white-space:nowrap}
+.rr{display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer}.rr+.rr{border-top:1px solid var(--line)}
+.rr .ico{width:36px;height:36px;border-radius:11px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.rr .nm{flex:1;min-width:0}.rr .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rr .nm small{color:var(--muted)}
+.rr:hover .ico{filter:brightness(1.15)}
+.skl{height:34px;border-radius:10px;background:linear-gradient(90deg,var(--surface2) 25%,var(--line) 50%,var(--surface2) 75%);background-size:200% 100%;animation:skl 1.4s infinite;margin:9px 0}
+@keyframes skl{to{background-position:-200% 0}}
+/* illustrations / empty + error states */
+.ill{display:block;margin:0 auto 6px;width:170px;height:128px;overflow:visible}
+.ill .bl{fill:var(--accent-soft)}.ill .st{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ill .fi{fill:var(--accent)}.ill .sf{fill:var(--surface);stroke:var(--accent);stroke-width:3;stroke-linejoin:round}
+.ill .rd{stroke:var(--bad)}.ill .rf{fill:var(--bad)}.ill .rb{fill:var(--bad-soft)}
+.ill .mu{fill:var(--line)}.ill .dot{fill:var(--accent);opacity:.35}
+.ill .fl{animation:illFloat 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.ill .fl2{animation:illFloat 5.5s -1.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes illFloat{50%{transform:translateY(-6px)}}
+.big-empty b{display:block;font-size:16px;color:var(--text);margin-bottom:4px}.big-empty p{max-width:380px;margin:0 auto;line-height:1.55}
+.big-empty .btn{margin-top:16px}
+.empty .ill{width:120px;height:90px}
+.errc{margin-top:8px;padding:34px 30px;text-align:center;border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}
+.errc h2{font-size:21px;margin:6px 0 6px}.errc .ds{color:var(--muted);max-width:480px;margin:0 auto;line-height:1.6}
+.errc ul{list-style:none;display:inline-block;text-align:left;margin:14px auto 4px;color:var(--text);font-size:13.5px}
+.errc li{padding:3px 0 3px 22px;position:relative}.errc li::before{content:"";position:absolute;left:4px;top:11px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.errc .ac{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.errc .raw{margin:16px auto 0;max-width:560px;font:12px/1.5 Consolas,monospace;color:var(--muted);background:var(--surface2);border-radius:10px;padding:8px 12px;text-align:left;word-break:break-word}
+/* kbd overlay + updates popup */
+#kb,#updp{position:fixed;inset:0;z-index:140;display:grid;place-items:center;visibility:hidden;transition:visibility 0s .45s}
+#kb.open,#updp.open{visibility:visible;transition:visibility 0s}
+#kb .bk,#updp .bk{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);opacity:0;transition:opacity .45s}
+#kb.open .bk,#updp.open .bk{opacity:1}
+#kb .cd,#updp .cd{position:relative;width:min(420px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.4);opacity:0;transform:translateY(18px) scale(.92);transition:opacity .3s,transform .4s}
+#kb.open .cd,#updp.open .cd{opacity:1;transform:none;transition:opacity .35s,transform .55s cubic-bezier(.3,1.4,.5,1)}
+#kb h3{font-size:17px;margin-bottom:12px;display:flex;align-items:center;gap:10px}#kb h3 svg.i{color:var(--accent)}
+.kr{display:flex;align-items:center;justify-content:space-between;padding:8px 2px;color:var(--text)}.kr+.kr{border-top:1px solid var(--line)}
+.ks{display:flex;gap:5px}kbd{font:700 11.5px Inter,system-ui,sans-serif;min-width:26px;text-align:center;padding:4px 8px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);border-bottom-width:3px;color:var(--text)}
+#kb .xx,#updp .xx{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+#kb .xx:hover,#updp .xx:hover{background:var(--surface2);color:var(--text)}#kb .xx svg.i,#updp .xx svg.i{width:16px;height:16px}
+#updp .cd{text-align:center;padding:30px 26px 22px}
+#updp .ui{width:76px;height:76px;margin:0 auto 14px;border-radius:24px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:grid;place-items:center;box-shadow:0 14px 34px color-mix(in srgb,var(--accent) 45%,transparent)}
+#updp .ui svg.i{width:36px;height:36px;stroke-width:1.9}
+#updp h3{font-size:20px;margin-bottom:4px}#updp .vs{color:var(--muted);font-weight:600;margin-bottom:12px}
+#updp .nt{max-height:120px;overflow:auto;text-align:left;background:var(--surface2);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.55;color:var(--text);margin-bottom:16px;white-space:pre-wrap;user-select:text}
+#updp .ab{display:flex;gap:10px;justify-content:center}#updp .ab .btn{min-width:110px}
+#updp .pg{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:18px 0 8px}
+#updp .pg i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+#updp .pgt{color:var(--muted);font-size:13px;margin-bottom:6px}
+#updp.busy .ui svg.i{animation:upBob 1.1s ease-in-out infinite}
+@keyframes upBob{50%{transform:translateY(5px)}}
+.ua{animation:upArrow 1.6s ease-in-out infinite}
+#i-upd.idle .ua{animation:none}
+@keyframes upArrow{0%,100%{transform:translateY(0)}50%{transform:translateY(2.2px)}}
+#i-upd.spin{animation:updSpin .9s linear infinite}@keyframes updSpin{to{transform:rotate(360deg)}}
+.udot{position:absolute;right:10px;top:10px;width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent);animation:udot 1.8s infinite;display:none}
+.theme.hasupd .udot{display:block}@keyframes udot{70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.theme{position:relative}
+.srow em.new{background:var(--ok-soft);color:var(--ok)}
+.tgi .pd{fill:transparent;stroke:currentColor;transition:fill .4s,stroke .4s,transform .5s cubic-bezier(.3,1.5,.5,1);transform-box:fill-box;transform-origin:center}
+.tgi:not(.off) .d1{fill:#EC4899;stroke:#EC4899}.tgi:not(.off) .d2{fill:#F59E0B;stroke:#F59E0B}.tgi:not(.off) .d3{fill:#3B82F6;stroke:#3B82F6}.tgi:not(.off) .d4{fill:#10B981;stroke:#10B981}
+.tgi:not(.off) .pd{transform:scale(1.25)}
 </style>
 <script>
 /* Android app: same window.pywebview.api calls, served by the Python engine inside the app */
@@ -525,7 +634,8 @@ if(window.ZVAndroid&&!window.pywebview){(function(){
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
   <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter>
-  <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+  <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent2)"/></linearGradient>
+  <linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient>
 </defs></svg>
 <div id="splash"><div class="d dl"></div><div class="d dr"></div><div class="wheel"></div>
   <div class="sp"><div class="glow"></div><img class="lg" src="logo.png" alt=""><div class="nm">Z-Vault<em>(GR)</em></div><div class="tg">Name-wise report</div></div>
@@ -541,9 +651,12 @@ if(window.ZVAndroid&&!window.pywebview){(function(){
     <div class="sec" data-i="s_fx"></div>
     <button class="srow" style="--n:3" onclick="togPref('anim')"><div class="si"><svg class="i tgi" id="i-anim" viewBox="0 0 24 24"></svg></div><span data-i="s_anim"></span><div class="sw" id="sw-anim"><b></b></div></button>
     <button class="srow" style="--n:4" onclick="togPref('sound')"><div class="si"><svg class="i tgi" id="i-vol" viewBox="0 0 24 24"></svg></div><span data-i="s_sound"></span><div class="sw" id="sw-sound"><b></b></div></button>
-    <button class="srow" style="--n:5" onclick="togPref('notify')"><div class="si"><svg class="i tgi" id="i-bell" viewBox="0 0 24 24"></svg></div><span data-i="s_notify"></span><div class="sw" id="sw-notify"><b></b></div></button>
+    <button class="srow" style="--n:5" onclick="togPref('pro')"><div class="si"><svg class="i tgi" id="i-pal" viewBox="0 0 24 24"></svg></div><span data-i="s_pro"></span><div class="sw" id="sw-pro"><b></b></div></button>
+    <button class="srow" style="--n:6" onclick="togPref('notify')"><div class="si"><svg class="i tgi" id="i-bell" viewBox="0 0 24 24"></svg></div><span data-i="s_notify"></span><div class="sw" id="sw-notify"><b></b></div></button>
     <div class="sec" data-i="s_help"></div>
-    <button class="srow" style="--n:6" onclick="pulse('i-help');openGuide(0)"><div class="si"><svg class="i" id="i-help" viewBox="0 0 24 24"></svg></div><span data-i="s_guide"></span><em data-i="s_show"></em></button>
+    <button class="srow" style="--n:7" onclick="openUpd()"><div class="si"><svg class="i idle" id="i-upd" viewBox="0 0 24 24"></svg></div><span data-i="s_upd"></span><em id="upd-chip"></em></button>
+    <button class="srow" style="--n:8" onclick="pulse('i-kbd');openKb()"><div class="si"><svg class="i" id="i-kbd" viewBox="0 0 24 24"></svg></div><span data-i="s_kb"></span><em data-i="s_show"></em></button>
+    <button class="srow" style="--n:9" onclick="pulse('i-help');openGuide(0)"><div class="si"><svg class="i" id="i-help" viewBox="0 0 24 24"></svg></div><span data-i="s_guide"></span><em data-i="s_show"></em></button>
   </div>
 </div>
 <div id="zm"><div class="bk" onclick="closeZoom()"></div><div class="cd">
@@ -554,6 +667,8 @@ if(window.ZVAndroid&&!window.pywebview){(function(){
   <div class="ch" id="zch"></div><div class="hint" id="zhint"></div>
 </div></div>
 <div id="guide"><div class="bk"></div><div class="cd" id="gcd"></div></div>
+<div id="kb"><div class="bk" onclick="closeKb()"></div><div class="cd"><button class="xx" onclick="closeKb()"><svg class="i" viewBox="0 0 24 24" id="i-kx"></svg></button><h3><svg class="i" viewBox="0 0 24 24" id="i-kbd2"></svg><span data-i="s_kb"></span></h3><div id="kbl"></div></div></div>
+<div id="updp"><div class="bk" onclick="closeUpd()"></div><div class="cd" id="updc"></div></div>
 <div class="app boot" id="app">
   <div class="tstrip"></div>
   <button class="sbtn" id="sbtn" onclick="toggleSide()" title="Ctrl+B"><svg class="i" id="i-side"></svg></button>
@@ -561,12 +676,13 @@ if(window.ZVAndroid&&!window.pywebview){(function(){
     <div class="bhd"><img src="logo.png" alt=""><span>Z-Vault<em>(GR)</em></span></div>
     <div id="lastw" class="lastw"></div>
     <nav class="nav">
+      <button id="nav-dash" onclick="nav('dash')" title="Ctrl+D"><svg class="i" id="i-dash"></svg><span data-i="nav_dash"></span></button>
       <button id="nav-new" onclick="nav('new')"><svg class="i" id="i-plus"></svg><span data-i="nav_new"></span></button>
       <button id="nav-history" onclick="nav('history')"><svg class="i" id="i-hist"></svg><span data-i="nav_hist"></span><em class="badge" id="hbadge" style="font-style:normal">0</em></button>
       <button id="nav-users" onclick="nav('users')"><svg class="i" id="i-users"></svg><span data-i="nav_users"></span></button>
     </nav>
     <div class="grow"></div>
-    <button class="theme" id="setbtn" onclick="toggleSettings()"><svg class="i" id="i-set"></svg><span data-i="settings"></span></button>
+    <button class="theme" id="setbtn" onclick="toggleSettings()"><svg class="i" id="i-set"></svg><span data-i="settings"></span><i class="udot"></i></button>
     <div class="ver" id="ver"></div>
   </div>
   </aside>
@@ -600,6 +716,12 @@ const IC={
  term:'<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>',
  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
  play:'<polygon points="6 3 20 12 6 21 6 3"/>',
+ dash:'<rect x="3" y="3" width="7" height="9" rx="1.6"/><rect x="14" y="3" width="7" height="5" rx="1.6"/><rect x="14" y="12" width="7" height="9" rx="1.6"/><rect x="3" y="16" width="7" height="5" rx="1.6"/>',
+ kbd:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 15.5h6"/>',
+ upd:'<g class="ua"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/></g><path d="M4 20h16"/>',
+ pal:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><circle class="pd d1" cx="13.5" cy="6.5" r="1.3"/><circle class="pd d2" cx="17.5" cy="10.5" r="1.3"/><circle class="pd d3" cx="8.5" cy="7.5" r="1.3"/><circle class="pd d4" cx="6.5" cy="12.5" r="1.3"/>',
+ up:'<path d="m6 15 6-6 6 6"/>',
+ down:'<path d="m6 9 6 6 6-6"/>',
  gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
  spark:'<g class="sp"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></g><circle class="cc" cx="12" cy="12" r="10"/><path class="xx2" d="M15 9l-6 6M9 9l6 6"/>',
  vol:'<path d="M11 5 6 9H2v6h4l5 4V5z"/><g class="wv"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></g><path class="xm" d="M16 9.5l5 5M21 9.5l-5 5"/>',
@@ -613,11 +735,19 @@ const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24">${IC[n]}</svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
 
-const S={page:'new',stage:'input',file:null,url:'',email:'',pass:'',showPass:false,result:null,sort:{k:'net',d:-1},q:'',open:new Set(),
+const S={page:'dash',pro:false,upd:null,updState:'idle',updPct:0,updLater:false,dashTop:null,dashTopId:null,stage:'input',file:null,url:'',email:'',pass:'',showPass:false,result:null,sort:{k:'net',d:-1},q:'',open:new Set(),
   anim:true,sound:true,notify:true,zoom:100,guideSeen:true,setOpen:false,running:false,prog:[0,0],t0:0,logs:[],err:null,history:[],theme:'dark',lang:'en',sb:false,rfile:null,dz:'main',pct:'',toast:null,uq:'',showLog:false,ready:false,version:''};
 const api=()=>window.pywebview&&window.pywebview.api;
 const L={
-en:{settings:'Settings',s_gen:'General',s_fx:'Experience',s_help:'Help',s_size:'Text size',s_anim:'Animations',s_sound:'Sounds',s_notify:'Notifications',s_guide:'Quick guide',s_show:'Show',zm_t:'Text size',zm_d:'100% is normal. You can make everything smaller, down to 50%.',zm_min:'Smallest allowed is 50%',g_next:'Next',g_back:'Back',g_skip:'Skip',g_done:'Get started',g1_t:'1 · Choose your file',g1_d:'Drop the monthly offerwall file (Excel or CSV) on the first step, or click to pick it.',g2_t:'2 · Admin login',g2_d:'Enter your admin panel URL, email and password. Each User ID is looked up there to find the name.',g3_t:'3 · View results',g3_d:'Press the button — totals are grouped by name. Download the Excel report, or open it later from History.',n_title:'Z-Vault (GR) · Report ready',n_msg:(n,f)=>`${f} · ${n} names`,url_l:'Admin Panel URL',last_none:'No reports yet',last_hint:'Your latest report will show here',last_rep:'Latest report',last_names:'names',brand_sub:'Name-wise report',nav_new:'New Report',nav_hist:'History',theme_title:'Switch theme',dark:'Dark mode',light:'Light mode',lang:'Language',lang_cur:'English',
+en:{nav_dash:'Dashboard',s_pro:'Professional colours',s_upd:'Updates',s_kb:'Keyboard shortcuts',d_sub:'A quick look at your reports.',d_reps:'reports',d_latest:'Latest net',d_reports:'Reports saved',d_names:'Names (latest)',d_total:'Total net (all)',d_vs:'vs previous',d_trend:'Net per report',d_trend_s:'Your last reports, oldest to newest',d_top:'Top earners',d_top_s:'From your latest report',d_recent:'Recent reports',d_empty:'Your dashboard is empty',d_empty_s:'Create your first report and its numbers, trend and top earners will appear here.',d_make:'Create first report',d_unit:'Reports with a different unit are not mixed into the chart.',
+k_new:'New report',k_dash:'Dashboard',k_hist:'History',k_users:'User reports',k_set:'Settings',k_find:'Search in page',k_side:'Hide / show sidebar',k_start:'Start report',k_dl:'Download Excel',k_help:'This list',k_close:'Close window',
+e_login_t:'Admin login failed',e_login_d:'The admin panel did not accept your email or password.',e_login_1:'Check the email and password',e_login_2:'Make sure the account is an admin of this site',e_login_3:'Sites with reCAPTCHA or 2-step login are not supported',
+e_net_t:'Cannot reach the internet or the site',e_net_d:'The app could not connect to your admin panel.',e_net_1:'Check your internet connection',e_net_2:'Check that the Admin Panel URL is correct and the site is online',e_net_3:'Press Retry — it will continue with the same file',
+e_url_t:'Admin Panel URL problem',e_url_d:'The address could not be used.',e_url_1:'Use the full login address, e.g. https://www.site.com/administrator/login',e_url_2:'Make sure it opens in your browser',
+e_file_t:'There is a problem with the file',e_file_d:'The app could not read the file you selected.',e_file_1:'Use the original CSV or Excel file from the offerwall',e_file_2:'Close the file if it is open in Excel, then try again',e_file_3:'Check the file is not empty',
+e_gen_t:'Something went wrong',e_gen_d:'The report could not be finished.',e_gen_1:'Press Retry once',e_gen_2:'Open the log to see what happened',e_edit:'Edit details',e_raw:'Details',
+em_hist_t:'No reports yet',em_hist_s:'Finished reports are saved here so you can open them again any time.',em_users_t:'No user reports yet',em_users_s:'Run a report first — each person\'s own report will be listed here.',em_res_t:'Nothing found',em_res_s:'Try a different name or clear the search.',
+u_new:'New version available',u_uptodate:'You are up to date',u_uptodate_s:'You have the newest version.',u_checking:'Checking for updates…',u_now:'Update now',u_later:'Later',u_check:'Check again',u_down:'Downloading update…',u_inst:'Installing — the app will restart…',u_fail:'Update failed',u_fail_s:'Please check your internet and try again.',u_chip_new:'New',u_chip_ok:'Up to date',u_cur:'Current version',u_offline:'Could not check for updates',u_notes:'What\'s new',settings:'Settings',s_gen:'General',s_fx:'Experience',s_help:'Help',s_size:'Text size',s_anim:'Animations',s_sound:'Sounds',s_notify:'Notifications',s_guide:'Quick guide',s_show:'Show',zm_t:'Text size',zm_d:'100% is normal. You can make everything smaller, down to 50%.',zm_min:'Smallest allowed is 50%',g_next:'Next',g_back:'Back',g_skip:'Skip',g_done:'Get started',g1_t:'1 · Choose your file',g1_d:'Drop the monthly offerwall file (Excel or CSV) on the first step, or click to pick it.',g2_t:'2 · Admin login',g2_d:'Enter your admin panel URL, email and password. Each User ID is looked up there to find the name.',g3_t:'3 · View results',g3_d:'Press the button — totals are grouped by name. Download the Excel report, or open it later from History.',n_title:'Z-Vault (GR) · Report ready',n_msg:(n,f)=>`${f} · ${n} names`,url_l:'Admin Panel URL',last_none:'No reports yet',last_hint:'Your latest report will show here',last_rep:'Latest report',last_names:'names',brand_sub:'Name-wise report',nav_new:'New Report',nav_hist:'History',theme_title:'Switch theme',dark:'Dark mode',light:'Light mode',lang:'Language',lang_cur:'English',
  in_sub:'Add the monthly file. Each User ID is looked up in the admin panel and totals are grouped by name.',s1:'Choose file',s2:'Admin login',s3:'View results',
  remove:'Remove',other_file:'Click or drop here to use a different file',drop_t:'Drop your file here',drop_s:'or click to browse your computer',showhide:'Show / hide',
  pw_note:'Your password is never saved. It is only used to log in for this job. Results stay on your computer.',start:'Start report',ready:'Ready. Click start',need:'Add a file, admin URL, email and password to start',
@@ -627,7 +757,15 @@ en:{settings:'Settings',s_gen:'General',s_fx:'Experience',s_help:'Help',s_size:'
  missing:n=>`<b>${n} ID(s)</b> were not found in admin. They appear as "⚠ NOT FOUND" in the table.`,res_by:'Results by name',search:'Search name...',no_res:'No results',c_name:'Name',c_conv:'Conversions',
  c_offer:'Offer',c_count:'Count',top:'Top offers',hist_sub:'Previous reports. Click View to open one again.',people:'people',view:'View',del:'Delete',no_rep:'No reports yet',
  no_rep_s:'Your finished reports will be saved here.',version:'Version',nav_users:'User Reports',pct_t:'Admin share (%)',pct_s:'Enter 0-100. This percent is taken from every offer\'s payout. Example: 40 means you keep 40% and the user gets 60%.',pct_ph:'0-100',pct_bad:'Admin share must be a number between 0 and 100',k_admin:'Admin share',c_admin:'Admin',dl:'Download',dl_x:'Download Excel',required:'Required',optional:'Optional',rj_t:'Reject file',rj_s:'Add a separate reject / reversal file. Skip it if rejects are already inside the main file.',rj_drop:'Click or drop a reject file',rj_with:'Reject file',main_t:'Main file',dl_admin:'Admin Excel',dl_all:'Download all',saved:'Saved:',show_f:'Show folder',saved_n:n=>`${n} files saved`,u_sub:'A separate Excel file for each person in the selected report. Each file contains only that person\'s own data.',u_none:'No report selected',u_none_s:'Open a report from History (or run a new one) and its people will appear here.',u_src:'Report',net_u:'Net (user)',ids:'IDs',share_note:'Admin share'},
-bn:{settings:'সেটিং',s_gen:'সাধারণ',s_fx:'অভিজ্ঞতা',s_help:'সাহায্য',s_size:'লেখার সাইজ',s_anim:'অ্যানিমেশন',s_sound:'সাউন্ড',s_notify:'নোটিফিকেশন',s_guide:'ছোট গাইড',s_show:'দেখুন',zm_t:'লেখার সাইজ',zm_d:'১০০% মানে স্বাভাবিক। সব লেখা ৫০% পর্যন্ত ছোট করা যাবে।',zm_min:'সর্বনিম্ন ৫০% দেওয়া যাবে',g_next:'পরের ধাপ',g_back:'আগে',g_skip:'বাদ দিন',g_done:'শুরু করুন',g1_t:'১ · ফাইল বাছাই করুন',g1_d:'মাসের অফারওয়াল ফাইলটি (Excel বা CSV) প্রথম ধাপে ফেলুন, অথবা ক্লিক করে বাছাই করুন।',g2_t:'২ · অ্যাডমিন লগইন',g2_d:'অ্যাডমিন প্যানেলের URL, ইমেইল ও পাসওয়ার্ড দিন। প্রতিটি User ID সেখানে সার্চ করে নাম বের করা হয়।',g3_t:'৩ · ফলাফল দেখুন',g3_d:'বাটন চাপুন — নাম অনুযায়ী মোট হিসাব হবে। Excel রিপোর্ট ডাউনলোড করুন, বা পরে History থেকে খুলুন।',n_title:'Z-Vault (GR) · রিপোর্ট তৈরি',n_msg:(n,f)=>`${f} · ${n} জন`,url_l:'Admin Panel URL',last_none:'এখনও কোনো রিপোর্ট নেই',last_hint:'সর্বশেষ রিপোর্ট এখানে দেখা যাবে',last_rep:'সর্বশেষ রিপোর্ট',last_names:'জন',brand_sub:'নাম অনুযায়ী হিসাব',nav_new:'নতুন হিসাব',nav_hist:'ইতিহাস',theme_title:'থিম বদলান',dark:'ডার্ক মোড',light:'লাইট মোড',lang:'ভাষা',lang_cur:'বাংলা',
+bn:{nav_dash:'ড্যাশবোর্ড',s_pro:'প্রফেশনাল রঙ',s_upd:'আপডেট',s_kb:'কীবোর্ড শর্টকাট',d_sub:'আপনার হিসাবগুলোর এক নজর।',d_reps:'টি হিসাব',d_latest:'সর্বশেষ নেট',d_reports:'সংরক্ষিত হিসাব',d_names:'নাম (সর্বশেষ)',d_total:'মোট নেট (সব)',d_vs:'আগের তুলনায়',d_trend:'প্রতি হিসাবের নেট',d_trend_s:'আপনার শেষ কয়েকটি হিসাব — পুরোনো থেকে নতুন',d_top:'সেরা আয়কারী',d_top_s:'সর্বশেষ হিসাব থেকে',d_recent:'সাম্প্রতিক হিসাব',d_empty:'ড্যাশবোর্ড এখনও খালি',d_empty_s:'প্রথম হিসাব করলে এখানে সংখ্যা, ট্রেন্ড ও সেরা আয়কারীরা দেখা যাবে।',d_make:'প্রথম হিসাব করুন',d_unit:'আলাদা ইউনিটের হিসাব চার্টে মেশানো হয় না।',
+k_new:'নতুন হিসাব',k_dash:'ড্যাশবোর্ড',k_hist:'হিস্টরি',k_users:'ইউজার রিপোর্ট',k_set:'সেটিং',k_find:'পেজে খুঁজুন',k_side:'সাইডবার লুকান/দেখান',k_start:'হিসাব শুরু',k_dl:'Excel ডাউনলোড',k_help:'এই তালিকা',k_close:'উইন্ডো বন্ধ',
+e_login_t:'অ্যাডমিন লগইন হয়নি',e_login_d:'অ্যাডমিন প্যানেল আপনার ইমেইল বা পাসওয়ার্ড নেয়নি।',e_login_1:'ইমেইল ও পাসওয়ার্ড ঠিক আছে কি দেখুন',e_login_2:'অ্যাকাউন্টটি এই সাইটের অ্যাডমিন কি না দেখুন',e_login_3:'reCAPTCHA বা ২-ধাপ লগইন থাকা সাইটে কাজ করে না',
+e_net_t:'ইন্টারনেট বা সাইটে পৌঁছানো যাচ্ছে না',e_net_d:'অ্যাপ আপনার অ্যাডমিন প্যানেলে সংযোগ করতে পারেনি।',e_net_1:'ইন্টারনেট সংযোগ দেখুন',e_net_2:'Admin Panel URL ঠিক আছে ও সাইট চালু আছে কি দেখুন',e_net_3:'Retry চাপুন — একই ফাইল দিয়ে আবার চলবে',
+e_url_t:'Admin Panel URL এ সমস্যা',e_url_d:'এই ঠিকানাটি ব্যবহার করা যায়নি।',e_url_1:'পুরো লগইন ঠিকানা দিন, যেমন https://www.site.com/administrator/login',e_url_2:'ঠিকানাটি ব্রাউজারে খোলে কি না দেখুন',
+e_file_t:'ফাইলে সমস্যা আছে',e_file_d:'আপনার বাছাই করা ফাইলটি অ্যাপ পড়তে পারেনি।',e_file_1:'অফারওয়ালের আসল CSV বা Excel ফাইল দিন',e_file_2:'ফাইলটি Excel এ খোলা থাকলে বন্ধ করে আবার চেষ্টা করুন',e_file_3:'ফাইলটি খালি নয় তো? দেখুন',
+e_gen_t:'কিছু একটা ভুল হয়েছে',e_gen_d:'হিসাবটি শেষ করা যায়নি।',e_gen_1:'একবার Retry চাপুন',e_gen_2:'কী হয়েছে দেখতে লগ খুলুন',e_edit:'তথ্য বদলান',e_raw:'বিস্তারিত',
+em_hist_t:'এখনও কোনো হিসাব নেই',em_hist_s:'শেষ হওয়া হিসাবগুলো এখানে জমা থাকে, যেন যেকোনো সময় আবার খুলতে পারেন।',em_users_t:'এখনও কোনো ইউজার রিপোর্ট নেই',em_users_s:'আগে একটি হিসাব করুন — প্রত্যেকের আলাদা রিপোর্ট এখানে দেখা যাবে।',em_res_t:'কিছু পাওয়া যায়নি',em_res_s:'অন্য নাম লিখুন বা সার্চ মুছে দিন।',
+u_new:'নতুন ভার্সন এসেছে',u_uptodate:'আপনার অ্যাপ আপ টু ডেট',u_uptodate_s:'আপনার কাছে সবচেয়ে নতুন ভার্সন আছে।',u_checking:'আপডেট খোঁজা হচ্ছে…',u_now:'এখনই আপডেট',u_later:'পরে',u_check:'আবার দেখুন',u_down:'আপডেট নামছে…',u_inst:'ইনস্টল হচ্ছে — অ্যাপ আবার চালু হবে…',u_fail:'আপডেট হয়নি',u_fail_s:'ইন্টারনেট দেখে আবার চেষ্টা করুন।',u_chip_new:'নতুন',u_chip_ok:'আপ টু ডেট',u_cur:'বর্তমান ভার্সন',u_offline:'আপডেট খোঁজা যায়নি',u_notes:'নতুন কী আছে',settings:'সেটিং',s_gen:'সাধারণ',s_fx:'অভিজ্ঞতা',s_help:'সাহায্য',s_size:'লেখার সাইজ',s_anim:'অ্যানিমেশন',s_sound:'সাউন্ড',s_notify:'নোটিফিকেশন',s_guide:'ছোট গাইড',s_show:'দেখুন',zm_t:'লেখার সাইজ',zm_d:'১০০% মানে স্বাভাবিক। সব লেখা ৫০% পর্যন্ত ছোট করা যাবে।',zm_min:'সর্বনিম্ন ৫০% দেওয়া যাবে',g_next:'পরের ধাপ',g_back:'আগে',g_skip:'বাদ দিন',g_done:'শুরু করুন',g1_t:'১ · ফাইল বাছাই করুন',g1_d:'মাসের অফারওয়াল ফাইলটি (Excel বা CSV) প্রথম ধাপে ফেলুন, অথবা ক্লিক করে বাছাই করুন।',g2_t:'২ · অ্যাডমিন লগইন',g2_d:'অ্যাডমিন প্যানেলের URL, ইমেইল ও পাসওয়ার্ড দিন। প্রতিটি User ID সেখানে সার্চ করে নাম বের করা হয়।',g3_t:'৩ · ফলাফল দেখুন',g3_d:'বাটন চাপুন — নাম অনুযায়ী মোট হিসাব হবে। Excel রিপোর্ট ডাউনলোড করুন, বা পরে History থেকে খুলুন।',n_title:'Z-Vault (GR) · রিপোর্ট তৈরি',n_msg:(n,f)=>`${f} · ${n} জন`,url_l:'Admin Panel URL',last_none:'এখনও কোনো রিপোর্ট নেই',last_hint:'সর্বশেষ রিপোর্ট এখানে দেখা যাবে',last_rep:'সর্বশেষ রিপোর্ট',last_names:'জন',brand_sub:'নাম অনুযায়ী হিসাব',nav_new:'নতুন হিসাব',nav_hist:'ইতিহাস',theme_title:'থিম বদলান',dark:'ডার্ক মোড',light:'লাইট মোড',lang:'ভাষা',lang_cur:'বাংলা',
  in_sub:'মাসের ফাইল দিন — প্রতিটি User ID এর নাম admin থেকে এনে নাম অনুযায়ী মোট বের করব।',s1:'ফাইল বাছুন',s2:'Admin লগইন',s3:'হিসাব দেখুন',
  remove:'সরান',other_file:'অন্য ফাইল দিতে এখানে ক্লিক করুন বা ছেড়ে দিন',drop_t:'ফাইলটি এখানে ছেড়ে দিন',drop_s:'অথবা ক্লিক করে কম্পিউটার থেকে বাছুন',showhide:'দেখান/লুকান',
  pw_note:'Password কোথাও সেভ হয় না, শুধু এই কাজে লগইনের জন্য ব্যবহার হয়। ফলাফল আপনার কম্পিউটারেই থাকে।',start:'হিসাব শুরু করুন',ready:'প্রস্তুত — শুরু করুন',need:'ফাইল, admin URL, email ও password দিলে চালু হবে',
@@ -640,6 +778,139 @@ bn:{settings:'সেটিং',s_gen:'সাধারণ',s_fx:'অভিজ্�
 const T=(k,...a)=>{const v=(L[S.lang]||L.en)[k];return typeof v==='function'?v(...a):v};
 
 
+
+
+/* ===== illustrations ===== */
+const ILL={
+ dash:`<ellipse class="bl" cx="85" cy="108" rx="62" ry="10"/><rect class="sf" x="34" y="26" width="102" height="72" rx="12"/><path class="mu" d="M46 40h30v6H46z" style="fill:var(--line)"/><rect class="fi" x="48" y="66" width="10" height="20" rx="3"/><rect class="fi" x="66" y="56" width="10" height="30" rx="3" style="opacity:.7"/><rect class="fi" x="84" y="72" width="10" height="14" rx="3" style="opacity:.5"/><path class="st" d="M104 78l10-14 10 6" /><circle class="fi fl" cx="140" cy="30" r="6"/><circle class="dot fl2" cx="28" cy="40" r="5"/>`,
+ hist:`<ellipse class="bl" cx="85" cy="108" rx="62" ry="10"/><rect class="sf" x="40" y="34" width="90" height="54" rx="12" style="opacity:.5"/><rect class="sf" x="34" y="24" width="102" height="54" rx="12"/><circle class="st" cx="62" cy="51" r="13"/><path class="st" d="M62 44v7l5 3"/><path class="mu" d="M85 44h38v6H85zM85 56h26v6H85z" style="fill:var(--line)"/><circle class="fi fl" cx="142" cy="26" r="5"/><circle class="dot fl2" cx="26" cy="86" r="5"/>`,
+ users:`<ellipse class="bl" cx="85" cy="108" rx="62" ry="10"/><circle class="sf" cx="64" cy="46" r="15"/><path class="sf" d="M36 94c0-17 12-28 28-28s28 11 28 28z"/><circle class="sf fl" cx="108" cy="52" r="12" style="opacity:.75"/><path class="sf" d="M88 94c0-13 9-22 20-22s20 9 20 22z" style="opacity:.75"/><circle class="dot fl2" cx="140" cy="30" r="5"/>`,
+ search:`<ellipse class="bl" cx="85" cy="108" rx="58" ry="10"/><circle class="sf" cx="76" cy="54" r="28"/><path class="st" d="M97 75l24 24" style="stroke-width:7"/><path class="st" d="M66 54h20" style="stroke-width:3.5;opacity:.5"/><circle class="fi fl" cx="132" cy="28" r="5"/><circle class="dot fl2" cx="30" cy="40" r="5"/>`,
+ lock:`<ellipse class="bl" cx="85" cy="108" rx="58" ry="10" style="fill:var(--bad-soft)"/><path class="st rd" d="M64 54V44a21 21 0 0 1 42 0v10"/><rect class="sf" x="52" y="52" width="66" height="50" rx="12" style="stroke:var(--bad)"/><circle class="rf" cx="85" cy="74" r="6"/><path class="rd st" d="M85 78v10"/><g class="fl"><circle class="rf" cx="128" cy="34" r="12"/><path d="M123 29l10 10M133 29l-10 10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><circle class="dot fl2" cx="32" cy="44" r="5" style="fill:var(--bad)"/>`,
+ net:`<ellipse class="bl" cx="85" cy="108" rx="58" ry="10" style="fill:var(--bad-soft)"/><path class="st" d="M38 56a62 62 0 0 1 94 0"/><path class="st" d="M52 70a42 42 0 0 1 66 0"/><path class="st" d="M66 84a22 22 0 0 1 38 0"/><circle class="fi" cx="85" cy="97" r="6"/><path class="rd st" d="M42 28l86 76" style="stroke-width:5"/><g class="fl"><circle class="rf" cx="134" cy="30" r="11"/><path d="M129 25l10 10M139 25l-10 10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`,
+ file:`<ellipse class="bl" cx="85" cy="108" rx="58" ry="10" style="fill:var(--bad-soft)"/><path class="sf" d="M54 18h40l24 24v58a8 8 0 0 1-8 8H54a8 8 0 0 1-8-8V26a8 8 0 0 1 8-8z" style="stroke:var(--bad)"/><path class="st rd" d="M94 18v24h24"/><path class="mu" d="M58 60h44v5H58zM58 74h30v5H58z" style="fill:var(--line)"/><g class="fl"><circle class="rf" cx="124" cy="82" r="13"/><path d="M118 76l12 12M130 76l-12 12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`,
+ warn:`<ellipse class="bl" cx="85" cy="108" rx="58" ry="10" style="fill:var(--bad-soft)"/><path class="sf" d="M85 20l46 78H39z" style="stroke:var(--bad);stroke-width:4"/><path class="st rd" d="M85 48v26" style="stroke-width:5"/><circle class="rf" cx="85" cy="86" r="3.6"/><circle class="dot fl2" cx="30" cy="44" r="5" style="fill:var(--bad)"/>`
+};
+const ill=k=>`<svg class="ill" viewBox="0 0 170 128" aria-hidden="true">${ILL[k]}</svg>`;
+const emptyBox=(k,t,d,btn)=>`<div class="card big-empty">${ill(k)}<b>${T(t)}</b><p>${T(d)}</p>${btn||''}</div>`;
+
+/* ===== dashboard ===== */
+const shortD=d=>String(d).slice(5,10);
+function chartSVG(items,unit){
+  const W=560,H=210,pl=14,pr=14,pt=26,pb=28,n=items.length;
+  const vs=items.map(x=>x.net),mx=Math.max(...vs,1),mn=Math.min(...vs,0),rg=(mx-mn)||1;
+  const X=i=>n===1?W/2:pl+i*(W-pl-pr)/(n-1),Y=v=>pt+(1-(v-mn)/rg)*(H-pt-pb);
+  const pts=items.map((x,i)=>[X(i),Y(x.net)]);
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){const[x0,y0]=pts[i-1],[x1,y1]=pts[i],cx=(x0+x1)/2;d+=` C${cx},${y0} ${cx},${y1} ${x1},${y1}`}
+  const area=n>1?`${d} L${pts[n-1][0]},${H-pb} L${pts[0][0]},${H-pb} Z`:'';
+  const grid=[0,.5,1].map(k=>{const y=pt+k*(H-pt-pb);return `<line class="gl" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/>`}).join('');
+  const lab=items.map((x,i)=>`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${shortD(x.date)}</text>`).join('');
+  const dots=pts.map(([x,y],i)=>`<circle class="pt ${i===n-1?'last':''}" cx="${x}" cy="${y}" r="${i===n-1?6:4.5}"/>`).join('');
+  const lv=pts[n-1],tl=fmtU(items[n-1].net,unit);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${grid}${area?`<path class="ar" d="${area}"/>`:''}${n>1?`<path class="ln" pathLength="1" d="${d}"/>`:''}${dots}<text class="vl" x="${Math.min(W-40,Math.max(40,lv[0]))}" y="${lv[1]-13}" text-anchor="middle">${tl}</text>${lab}</svg>`}
+async function loadDashTop(){const h=S.history[0];if(!h||S.dashTopId===h.id)return;S.dashTopId=h.id;
+  let p=null;try{p=await api().history_get(h.id)}catch(e){}
+  S.dashTop=p?p.rows.filter(x=>!x.name.startsWith('⚠')).sort((a,b)=>b.net-a.net).slice(0,5):[];
+  if(S.page==='dash'){const e=$('#dtop');if(e)e.innerHTML=topHTML()}}
+function topHTML(){
+  if(S.dashTop===null)return '<div class="skl"></div><div class="skl"></div><div class="skl"></div>';
+  const u=S.history[0].unit,rows=S.dashTop;if(!rows.length)return `<div class="empty" style="padding:20px">${T('no_res')}</div>`;
+  const tot=rows.reduce((a,x)=>a+Math.max(0,x.net),0)||1,mx=Math.max(...rows.map(x=>x.net),1);
+  return rows.map(x=>`<div class="tu"><div class="av" style="background:${colorOf(x.name)}">${esc(ini(x.name))}</div>
+    <div class="nm"><b>${esc(x.name)}</b><div class="bar2"><i style="--w:${Math.max(4,x.net/mx*100)}%;width:var(--w)"></i></div></div><div class="am">${fmtU(x.net,u)}</div></div>`).join('')}
+function viewDash(){
+  const h=S.history,head=`<div class="head"><div><h1>${T('nav_dash')}</h1><p>${T('d_sub')}</p></div><div><button class="btn primary" onclick="nav('new');newRun()">${ic('plus')} ${T('nav_new')}</button></div></div>`;
+  if(!h.length)return head+emptyBox('dash','d_empty','d_empty_s',`<button class="btn primary" onclick="nav('new')">${ic('plus')} ${T('d_make')}</button>`);
+  const u=h[0].unit,same=h.filter(x=>x.unit===u),cur=same[0],prev=same[1];
+  const dl=prev&&prev.net?(cur.net-prev.net)/Math.abs(prev.net)*100:null;
+  const chip=dl===null?'':`<span class="dl ${dl<0?'dn':''}">${ic(dl<0?'down':'up')}${Math.abs(dl).toFixed(1)}%</span>`;
+  const tot=same.reduce((a,x)=>a+x.net,0);
+  const trend=same.slice(0,8).reverse();
+  return head+`<div class="dk">
+    <div class="card kpi"><small>${T('d_latest')}</small><b>${fmtU(cur.net,u)}${chip}</b><em>${prev?T('d_vs')+' · '+shortD(prev.date):esc(String(cur.date).slice(0,10))}</em></div>
+    <div class="card kpi"><small>${T('d_reports')}</small><b>${h.length}</b><em>${esc(String(h[0].date).slice(0,10))}</em></div>
+    <div class="card kpi"><small>${T('d_names')}</small><b>${cur.names}</b><em>${esc(cur.file)}</em></div>
+    <div class="card kpi net"><small>${T('d_total')}</small><b>${fmtU(tot,u)}</b><em style="color:rgba(255,255,255,.75)">${same.length} ${T('d_reps')}</em></div>
+  </div>
+  <div class="dc"><div class="card"><h3>${T('d_trend')}</h3><div class="sub">${T('d_trend_s')}</div>${chartSVG(trend,u)}</div>
+    <div class="card"><h3>${T('d_top')}</h3><div class="sub">${T('d_top_s')}</div><div id="dtop">${topHTML()}</div></div></div>
+  <div class="card" style="padding:18px 20px"><h3 style="font-size:14px;margin-bottom:6px">${T('d_recent')}</h3>
+    ${h.slice(0,4).map(x=>`<div class="rr" onclick="viewHist('${x.id}')"><div class="ico">${ic('sheet')}</div><div class="nm"><b>${esc(x.file)}</b><small>${esc(x.date)} · ${x.names} ${T('people')}</small></div><b>${fmtU(x.net,x.unit)}</b><button class="btn sm primary">${T('view')}</button></div>`).join('')}</div>`}
+
+/* ===== friendly error page ===== */
+function errKind(m){m=String(m||'');
+  if(/login failed|email and password|password field|email field/i.test(m))return 'login';
+  if(/admin panel url|users page not found|url is not valid|invalid url|nodename|name or service|no address/i.test(m)&&!/timed out/i.test(m))return 'url';
+  if(/connection|timed out|timeout|max retries|network|unreachable|ssl|getaddrinfo|resolve|refused|reset by peer|10060|10061|11001/i.test(m))return 'net';
+  if(/column not found|reject file|same unit|could not read|excel|csv|xlsx|permission|no such file|openpyxl|empty|file/i.test(m))return 'file';
+  return 'gen'}
+const ERRV={login:['lock','e_login',3],net:['net','e_net',3],url:['net','e_url',2],file:['file','e_file',3],gen:['warn','e_gen',2]};
+function errCard(){const k=errKind(S.err),[il,pre,n]=ERRV[k];
+  const li=[...Array(n)].map((_,i)=>`<li>${T(pre+'_'+(i+1))}</li>`).join('');
+  const edit=`<button class="btn ${k==='login'||k==='url'||k==='file'?'primary':''}" onclick="backToInput()">${ic('key')} ${T('e_edit')}</button>`;
+  const retry=`<button class="btn ${k==='net'||k==='gen'?'primary':''}" onclick="retryRun()">${ic('hist')} ${T('retry')}</button>`;
+  return `<div class="card errc">${ill(il)}<h2>${T(pre+'_t')}</h2><div class="ds">${T(pre+'_d')}</div><ul>${li}</ul>
+    <div class="ac">${k==='net'||k==='gen'?retry+edit:edit+retry}<button class="btn" onclick="toggleLog();this.blur()">${ic('term')} ${T('show_log')}</button></div>
+    <div class="raw"><b>${T('e_raw')}:</b> ${esc(S.err)}</div></div>`}
+function retryRun(){S.err=null;S.stage='input';render();start()}
+
+
+/* ===== keyboard shortcuts ===== */
+const KB=[['k_new',['Ctrl','N']],['k_dash',['Ctrl','D']],['k_hist',['Ctrl','H']],['k_users',['Ctrl','U']],['k_set',['Ctrl',',']],['k_find',['Ctrl','F']],['k_side',['Ctrl','B']],['k_start',['Ctrl','Enter']],['k_dl',['Ctrl','E']],['k_help',['?']],['k_close',['Esc']]];
+function openKb(){$('#kbl').innerHTML=KB.map(([t,k])=>`<div class="kr"><span>${T(t)}</span><span class="ks">${k.map(x=>`<kbd>${x}</kbd>`).join('')}</span></div>`).join('');$('#kb').classList.add('open');snd('open')}
+function closeKb(){$('#kb').classList.remove('open');snd('close')}
+document.addEventListener('keydown',e=>{
+  const c=e.ctrlKey||e.metaKey,k=e.key.length===1?e.key.toLowerCase():e.key,typing=/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName);
+  if($('#guide').classList.contains('open')||$('#updp').classList.contains('open'))return;
+  if(c&&!e.shiftKey&&!e.altKey){
+    const go=f=>{e.preventDefault();toggleSettings(false);f()};
+    if(k==='n')return go(()=>{nav('new');if(S.stage!=='run')newRun()});
+    if(k==='d')return go(()=>nav('dash'));
+    if(k==='h')return go(()=>nav('history'));
+    if(k==='u')return go(()=>nav('users'));
+    if(k===','){e.preventDefault();return toggleSettings()}
+    if(k==='f'){e.preventDefault();const q=$('#q')||$('#uq');if(q){q.focus();q.select()}return}
+    if(k==='enter'){e.preventDefault();const g=$('#go');if(g&&!g.disabled)start();return}
+    if(k==='e'){e.preventDefault();if(S.page==='new'&&S.stage==='result')dlMain();return}
+  }
+  if((k==='?'||k==='F1')&&!typing){e.preventDefault();if($('#kb').classList.contains('open'))closeKb();else openKb()}
+});
+/* ===== updates ===== */
+const fmtSize=b=>b?(b/1048576).toFixed(1)+' MB':'';
+function updChip(){const c=$('#upd-chip'),b=$('#setbtn'),ic2=$('#i-upd');if(!c)return;
+  const has=!!(S.upd&&S.upd.available);c.textContent=has?T('u_chip_new'):T('u_chip_ok');c.classList.toggle('new',has);
+  b&&b.classList.toggle('hasupd',has);ic2&&ic2.classList.toggle('idle',!has)}
+async function checkUpd(silent){
+  if(!api()||!api().check_update)return;S.updState='checking';if(!silent)drawUpd();
+  let r=null;try{r=await api().check_update()}catch(e){}
+  S.upd=r;S.updState=r&&r.ok?(r.available?'avail':'ok'):'offline';updChip();
+  if(silent&&r&&r.available&&!S.updLater)openUpd();else if(!silent||$('#updp').classList.contains('open'))drawUpd()}
+function openUpd(){if(S.updState==='idle')checkUpd(false);drawUpd();$('#updp').classList.add('open');snd('open')}
+function closeUpd(){if(S.updState==='down')return;$('#updp').classList.remove('open','busy');S.updLater=true;snd('close')}
+function drawUpd(){const c=$('#updc'),u=S.upd||{},st=S.updState;if(!c)return;
+  $('#updp').classList.toggle('busy',st==='down');
+  const X=`<button class="xx" onclick="closeUpd()"><svg class="i" viewBox="0 0 24 24">${IC.x}</svg></button>`;
+  let h='';
+  if(st==='checking'||st==='idle')h=`<div class="ui"><svg class="i spin" viewBox="0 0 24 24" style="animation:updSpin 1s linear infinite"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div><h3>${T('u_checking')}</h3><div class="vs">${T('u_cur')} ${esc(VER())}</div>`;
+  else if(st==='avail')h=`<div class="ui"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></div><h3>${T('u_new')}</h3>
+    <div class="vs">v${esc(u.version)} ${u.size?'· '+fmtSize(u.size):''} &nbsp;·&nbsp; ${T('u_cur')} ${esc(u.current||VER())}</div>
+    ${u.notes?`<div class="nt"><b>${T('u_notes')}</b>\n${esc(u.notes)}</div>`:''}
+    <div class="ab"><button class="btn" onclick="closeUpd()">${T('u_later')}</button><button class="btn primary" onclick="doUpd()">${ic('download')} ${T('u_now')}</button></div>`;
+  else if(st==='down'){const p=Math.round(S.updPct);h=`<div class="ui"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></div><h3>${p>=100?T('u_inst'):T('u_down')}</h3><div class="pg"><i style="width:${p}%"></i></div><div class="pgt">${p}%</div>`}
+  else if(st==='fail')h=`<div class="ui" style="background:var(--bad)"><svg class="i" viewBox="0 0 24 24">${IC.alert}</svg></div><h3>${T('u_fail')}</h3><div class="vs">${T('u_fail_s')}</div><div class="ab"><button class="btn" onclick="closeUpd()">${T('u_later')}</button><button class="btn primary" onclick="doUpd()">${T('retry')}</button></div>`;
+  else if(st==='offline')h=`<div class="ui" style="background:var(--surface2);color:var(--muted);box-shadow:none"><svg class="i" viewBox="0 0 24 24">${IC.alert}</svg></div><h3>${T('u_offline')}</h3><div class="vs">${T('u_cur')} ${esc(VER())}</div><div class="ab"><button class="btn primary" onclick="checkUpd(false)">${T('u_check')}</button></div>`;
+  else h=`<div class="ui" style="background:linear-gradient(135deg,var(--ok),var(--accent2))"><svg class="i" viewBox="0 0 24 24">${IC.ok}</svg></div><h3>${T('u_uptodate')}</h3><div class="vs">${T('u_uptodate_s')} · ${T('u_cur')} ${esc(VER())}</div><div class="ab"><button class="btn" onclick="checkUpd(false)">${T('u_check')}</button></div>`;
+  c.innerHTML=X+h}
+const VER=()=>S.version||'';
+async function doUpd(){S.updState='down';S.updPct=0;drawUpd();let r=null;try{r=await api().install_update(S.upd&&S.upd.url)}catch(e){}
+  if(!r||!r.ok){S.updState='fail';drawUpd();return}
+  while(S.updState==='down'){let ev=[];try{ev=await api().poll()}catch(e){}ev.forEach(updEv);await sleep(250)}}
+function updEv(e){if(e.k!=='upd')return;const v=e.v;
+  if(v.err){S.updState='fail';drawUpd();return}
+  S.updPct=v.total?Math.min(100,v.got/v.total*100):0;if(v.done)S.updPct=100;
+  const i=document.querySelector('#updp .pg i'),t=document.querySelector('#updp .pgt');if(i)i.style.width=S.updPct+'%';if(t)t.textContent=Math.round(S.updPct)+'%';
+  if(S.updPct>=100)drawUpd()}
 
 /* ===== preferences, sound, settings, zoom, guide ===== */
 const calm=()=>!S.anim||matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -689,18 +960,20 @@ function zIcon(){const e=$('#i-aa2');if(e)e.style.transform=`scale(${(.5+(S.zoom
 function applyPrefs(){
   document.documentElement.classList.toggle('noanim',!S.anim);
   try{localStorage.setItem('zvAnim',S.anim?'1':'0')}catch(e){}
-  ['anim','sound','notify'].forEach(k=>{const e=document.getElementById('sw-'+k);e&&e.classList.toggle('on',!!S[k]);const g=document.getElementById({anim:'i-anim',sound:'i-vol',notify:'i-bell'}[k]);g&&g.classList.toggle('off',!S[k])});
+  document.documentElement.classList.toggle('pro',!!S.pro);
+  ['anim','sound','notify','pro'].forEach(k=>{const e=document.getElementById('sw-'+k);e&&e.classList.toggle('on',!!S[k]);const g=document.getElementById({anim:'i-anim',sound:'i-vol',notify:'i-bell',pro:'i-pal'}[k]);g&&g.classList.toggle('off',!S[k])});
   const z=$('#zoom-cur');if(z)z.textContent=S.zoom+'%';zIcon()}
 function togPref(k){S[k]=!S[k];
-  pulse({anim:'i-anim',sound:'i-vol',notify:'i-bell'}[k]);
+  pulse({anim:'i-anim',sound:'i-vol',notify:'i-bell',pro:'i-pal'}[k]);
   applyPrefs();
   if(k==='sound'){if(S.sound)snd('on')}else snd(S[k]?'on':'off');
+  if(k==='pro')localStorage.setItem('zvPro',S.pro?'1':'0');
   api()&&api().set_pref&&api().set_pref(k,S[k])}
 function toggleSettings(force){
   const open=typeof force==='boolean'?force:!S.setOpen;if(open===S.setOpen)return;
   S.setOpen=open;if(!open&&$('#zm').classList.contains('open'))closeZoom();
   $('#set').classList.toggle('open',open);$('#setbtn').classList.toggle('open',open);snd(open?'open':'close')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#guide').classList.contains('open'))closeGuide();else if($('#zm').classList.contains('open'))closeZoom();else if(S.setOpen)toggleSettings(false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#guide').classList.contains('open'))closeGuide();else if($('#kb').classList.contains('open'))closeKb();else if($('#updp').classList.contains('open'))closeUpd();else if($('#zm').classList.contains('open'))closeZoom();else if(S.setOpen)toggleSettings(false)}});
 /* text size */
 function layoutZoom(){const a=$('#app'),z=(S.zcur||100)/100;
   if(z>=.999){a.style.zoom='';a.style.width='';a.style.height='';return}
@@ -748,7 +1021,7 @@ function applyTheme(){const t=effTheme();try{localStorage.setItem('zvTheme',S.th
   $('#i-theme').innerHTML=IC[t==='dark'?'sun':'moon'];$('#theme-l').textContent=t==='dark'?L[S.lang].light:L[S.lang].dark}
 function applyLang(){document.documentElement.lang=S.lang;
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T(e.dataset.i));
-  $('#lang-cur').textContent=T('lang_cur');$('#theme-l').parentElement.title=T('theme_title');applyPrefs();
+  $('#lang-cur').textContent=T('lang_cur');$('#theme-l').parentElement.title=T('theme_title');applyPrefs();updChip();
   $('#ver').innerHTML='Powered by <b class="tgl" title="Telegram: @urjarif7" onclick="openTg()">UR JARIF</b>';applyTheme()}
 function toggleSide(force){S.sb=typeof force==='boolean'?force:!S.sb;$('#app').classList.toggle('collapsed',S.sb);api()&&api().set_sidebar&&api().set_sidebar(S.sb)}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'){e.preventDefault();toggleSide()}});
@@ -772,17 +1045,18 @@ function icoPlay(id,cls){const e=document.getElementById(id);if(!e||calm())retur
   e.classList.remove('play','rev','pop');void e.getBoundingClientRect();e.classList.add('play');if(cls)e.classList.add(cls);
   clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('play','rev','pop'),1300)}
 function openTg(){try{if(api()&&api().open_telegram)api().open_telegram();else window.open('https://t.me/urjarif7','_blank')}catch(e){}}
-function nav(p){icoPlay({new:'i-plus',history:'i-hist',users:'i-users'}[p]);S.page=p;render()}
+function nav(p){icoPlay({dash:'i-dash',new:'i-plus',history:'i-hist',users:'i-users'}[p]);S.page=p;render()}
 function setBadge(){$('#hbadge').textContent=S.history.length;const h=S.history[0],w=$('#lastw');if(!w)return;
   if(!h){w.innerHTML=`<div class="last" style="cursor:default"><small>${T('last_rep')}</small><b>${T('last_none')}</b><div class="sub">${T('last_hint')}</div></div>`;return}
   w.innerHTML=`<button class="last" onclick="viewHist('${h.id}')"><small>${T('last_rep')}</small><b title="${esc(h.file)}">${esc(h.file)}</b><div class="amt">${fmtU(h.net,h.unit)}</div><div class="sub">${h.names} ${T('last_names')} · ${esc(String(h.date).slice(0,10))}</div></button>`}
 function render(){
-  $('#nav-new').classList.toggle('on',S.page==='new');$('#nav-history').classList.toggle('on',S.page==='history');$('#nav-users').classList.toggle('on',S.page==='users');
+  document.documentElement.dataset.page=S.page;$('#nav-dash').classList.toggle('on',S.page==='dash');$('#nav-new').classList.toggle('on',S.page==='new');$('#nav-history').classList.toggle('on',S.page==='history');$('#nav-users').classList.toggle('on',S.page==='users');
   setBadge();
   const v=$('#view');
-  v.innerHTML=S.page==='history'?viewHistory():S.page==='users'?viewUsers():(S.stage==='input'?viewInput():S.stage==='run'?viewRun():viewResult());
+  v.innerHTML=S.page==='dash'?viewDash():S.page==='history'?viewHistory():S.page==='users'?viewUsers():(S.stage==='input'?viewInput():S.stage==='run'?viewRun():viewResult());
   const key=S.page+'|'+S.stage;
   if(key!==render.k){render.k=key;v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(render.t);render.t=setTimeout(()=>v.classList.remove('enter'),1200);if(S.page==='new'&&S.stage==='result')countUp()}
+  if(S.page==='dash')loadDashTop();
   if(S.page==='new'&&S.stage==='input')bindInput();
   if(S.page==='new'&&S.stage==='run')updateRun();
 }
@@ -891,7 +1165,7 @@ async function start(){
   if(start.busy)return;start.busy=true;
   try{
   const r=await api().start(S.file,S.email,S.pass,S.pct||'0',S.rfile||'',S.url);
-  if(!r.ok){alert(r.msg);return}
+  if(!r.ok){toastErr(r.msg);return}
   const calmx=calm();
   const mn=$('.main').getBoundingClientRect(),stp=document.querySelector('.step.fin')||$('#go'),bt=stp.getBoundingClientRect();
   let cu=null;
@@ -911,8 +1185,10 @@ async function start(){
 }
 async function cancel(){await api().cancel();$('#runst')&&($('#runst').textContent=T('cancelling'))}
 function viewRun(){
-  return `<div class="head"><div><h1>${S.err?T('stopped_h'):T('running_h')}</h1><p>${esc(S.file.split(/[\\/]/).pop())}</p></div>
-    <div><button class="btn danger" id="cbtn" onclick="cancel()">${ic('x')} ${T('cancel')}</button></div></div>
+  const hd=`<div class="head"><div><h1>${S.err?T('stopped_h'):T('running_h')}</h1><p>${esc(S.file.split(/[\\/]/).pop())}</p></div>
+    <div>${S.err?'':`<button class="btn danger" id="cbtn" onclick="cancel()">${ic('x')} ${T('cancel')}</button>`}</div></div>`;
+  if(S.err)return hd+errCard()+`<div class="clp logw ${S.showLog?'open':''}" id="lbw"><div class="in"><div class="card logbox" id="lb">${esc(S.logs.join('\n'))}</div></div></div>`;
+  return hd+`
   <div class="card run">
     <div class="ring"><svg viewBox="0 0 180 180"><circle class="bg" cx="90" cy="90" r="78"/><circle class="fg" id="rf" cx="90" cy="90" r="78" stroke-dasharray="490.1" stroke-dashoffset="490.1"/></svg>
       <div class="pct"><div><span id="pc">0</span><small>%</small></div></div></div>
@@ -923,8 +1199,6 @@ function viewRun(){
       <button class="btn sm" id="logbtn" onclick="toggleLog()">${ic('term')} ${S.showLog?T('hide_log'):T('show_log')}</button>
     </div>
   </div>
-  ${S.err?`<div class="err">${ic('alert')}<div><b>${T('err_h')}</b><div style="margin-top:2px">${esc(S.err)}</div>
-     <div style="margin-top:12px;display:flex;gap:8px"><button class="btn sm" onclick="backToInput()">${T('retry')}</button></div></div></div>`:''}
   <div class="clp logw ${S.showLog?'open':''}" id="lbw"><div class="in"><div class="card logbox" id="lb">${esc(S.logs.join('\n'))}</div></div></div>`;
 }
 /* finish animation: ring hits 100% -> comes to the front over a blurred window -> turns into a green tick
@@ -998,6 +1272,7 @@ async function loop(){
       else if(e.k==='done'){S.running=false;S.result=e.v;S.open=new Set();S.q='';S.sort={k:'net',d:-1};
         S.history=await api().history();try{if(S.notify&&api().notify)api().notify(T('n_title'),T('n_msg',e.v.totals.names,e.v.file))}catch(_){}
         await finishAnim();return}
+      else if(e.k==='upd')updEv(e);
       else if(e.k==='err'){S.running=false;S.err=e.v;render();return}
     }
     if(S.stage==='run')updateRun();
@@ -1033,7 +1308,7 @@ function tableHTML(){
   const r=S.result,q=S.q.trim().toLowerCase();
   let rows=r.rows.filter(x=>x.name.toLowerCase().includes(q));
   const {k,d}=S.sort;rows=[...rows].sort((a,b)=>k==='name'?d*a.name.localeCompare(b.name):d*(a[k]-b[k]));
-  if(!rows.length)return `<div class="empty">${T('no_res')}</div>`;
+  if(!rows.length)return `<div class="empty">${ill('search')}<b>${T('em_res_t')}</b><br>${T('em_res_s')}</div>`;
   const max=Math.max(...r.rows.map(x=>Math.abs(x.net)),1);
   const th=(key,l)=>`<th onclick="sortBy('${key}')">${l}${k===key?`<span class="ar">${d<0?'↓':'↑'}</span>`:''}</th>`;
   let h=`<table><thead><tr>${th('name',T('c_name'))}${th('conv',T('c_conv'))}${th('earned','Earned')}${th('rej','Rejected')}${r.pct>0?th('admin',T('c_admin')+' '+(+r.pct)+'%'):''}${th('net','Net')}</tr></thead><tbody>`;
@@ -1063,6 +1338,7 @@ function countUp(){const els=[...document.querySelectorAll('.kpi b[data-v]')];co
   const f=x=>x.dataset.k==='i'?Math.round(+x.dataset.cur).toLocaleString('en-US'):fmt(+x.dataset.cur);
   (function step(t){const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);els.forEach(x=>{x.dataset.cur=(+x.dataset.v)*e;x.textContent=f(x)});if(p<1)requestAnimationFrame(step)})(t0)}
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('#tb').innerHTML=tableHTML()}});
+function toastErr(msg){const e=$('#toast');e.innerHTML=ic('alert')+`<span>${esc(msg)}</span>`;e.classList.add('on','bad');clearTimeout(toastErr.t);toastErr.t=setTimeout(()=>e.classList.remove('on','bad'),4600);snd('off')}
 function toast(msg,path){snd('on');const e=$('#toast');e.innerHTML=ic('ok')+`<span>${esc(msg)}</span>`+(path?`<button class="btn sm" onclick="api().show_in_folder(${JSON.stringify(path).replace(/"/g,'&quot;')})">${ic('folder')} ${T('show_f')}</button>`:'');
   e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),9000)}
 function dlDone(r,many){if(!r)return;if(r.ok)toast(many?T('saved_n',r.n)+' → '+r.path:T('saved')+' '+r.path,r.path);else if(!r.cancel)alert(r.msg||'Error')}
@@ -1085,12 +1361,12 @@ function viewHistory(){
        <button class="btn sm" onclick="dlHist('${x.id}')" title="${T('dl_x')}">${ic('download')}</button>
        <button class="btn sm" onclick="dlAdminH('${x.id}')" title="${T('dl_admin')}">${ic('percent')}</button>
        <button class="btn sm danger" onclick="delHist('${x.id}',this)" title="${T('del')}">${ic('trash')}</button></div></div>`).join('')+`</div>`
-   :`<div class="card big-empty"><div class="ico">${ic('hist')}</div><b>${T('no_rep')}</b><p>${T('no_rep_s')}</p></div>`);
+   :emptyBox('hist','em_hist_t','em_hist_s',`<button class="btn primary" onclick="nav('new')">${ic('plus')} ${T('nav_new')}</button>`));
 }
 async function viewHist(id){const p=await api().history_get(id);if(!p)return;S.result=p;S.open=new Set();S.q='';S.sort={k:'net',d:-1};S.stage='result';S.page='new';render()}
 function viewUsers(){
   const r=S.result;
-  if(!r)return `<div class="head"><div><h1>${T('nav_users')}</h1><p>${T('u_sub')}</p></div></div><div class="card big-empty"><div class="ico">${ic('users')}</div><b>${T('u_none')}</b><p>${T('u_none_s')}</p></div>`;
+  if(!r)return `<div class="head"><div><h1>${T('nav_users')}</h1><p>${T('u_sub')}</p></div></div>${emptyBox('users','em_users_t','em_users_s',`<button class="btn primary" onclick="nav('new')">${ic('plus')} ${T('nav_new')}</button>`)}`;
   const q=S.uq.trim().toLowerCase();
   const list=r.rows.filter(x=>!x.name.startsWith('⚠')&&x.name.toLowerCase().includes(q));
   S.ulist=list.map(x=>x.name);
@@ -1101,7 +1377,7 @@ function viewUsers(){
   <div class="ulist" id="ul">${usersHTML(list)}</div>`;
 }
 function usersHTML(list){
-  if(!list.length)return `<div class="card empty">${T('no_res')}</div>`;
+  if(!list.length)return `<div class="card empty">${ill('search')}<b>${T('em_res_t')}</b><br>${T('em_res_s')}</div>`;
   return list.map((x,i)=>`<div class="card urow"><div class="av" style="background:${colorOf(x.name)}">${esc(ini(x.name))}</div>
     <div class="info"><b>${esc(x.name)}</b><small title="${esc(x.ids)}">${T('ids')}: ${esc(x.ids)}</small></div>
     <div class="cn">${x.conv} ${T('k_conv').toLowerCase()}</div>
@@ -1154,11 +1430,12 @@ async function dust(row){
 /* boot */
 async function boot(){
   const st=await api().get_state();S.email=st.email||'';S.url=st.url||'';S.theme=st.theme||'dark';S.history=st.history||[];S.version=st.version;
-  window.__booted=1;S.anim=st.anim!==false;S.sound=st.sound!==false;S.notify=st.notify!==false;S.zoom=Math.max(50,Math.min(100,+st.zoom||100));S.zcur=S.zoom;S.guideSeen=!!st.guide;layoutZoom();S.lang=st.lang||'en';S.sb=!!st.sb;$('#app').classList.toggle('collapsed',S.sb);S.pct=st.pct===''||st.pct==null?'':String(st.pct);applyLang();S.ready=true;render();
+  window.__booted=1;S.pro=!!st.pro;S.anim=st.anim!==false;S.sound=st.sound!==false;S.notify=st.notify!==false;S.zoom=Math.max(50,Math.min(100,+st.zoom||100));S.zcur=S.zoom;S.guideSeen=!!st.guide;layoutZoom();S.lang=st.lang||'en';S.sb=!!st.sb;$('#app').classList.toggle('collapsed',S.sb);S.pct=st.pct===''||st.pct==null?'':String(st.pct);applyLang();S.ready=true;render();
   if(!S.anim)endSplash();else{startSplash();setTimeout(()=>snd('vault'),500)}
   if(!S.guideSeen)setTimeout(()=>openGuide(0),S.anim?3500:600);
+  setTimeout(()=>checkUpd(true),S.guideSeen?(S.anim?4500:1500):9000);
 }
-$('#i-set').innerHTML=IC.gear;$('#i-set').setAttribute('viewBox','0 0 24 24');$('#i-sx').innerHTML=IC.x;$('#i-zx').innerHTML=IC.x;$('#i-aa').innerHTML=IC.aa;$('#i-aa2').innerHTML=IC.aa;$('#i-anim').innerHTML=IC.spark;$('#i-vol').innerHTML=IC.vol;$('#i-bell').innerHTML=IC.bell;$('#i-help').innerHTML=IC.help;$('#i-plus').innerHTML=IC.plus;$('#i-hist').innerHTML=IC.hist;$('#i-lang').innerHTML=IC.globe;$('#i-side').innerHTML=IC.side;$('#i-users').innerHTML=IC.users;applyLang();render();
+$('#i-dash').innerHTML=IC.dash;$('#i-pal').innerHTML=IC.pal;$('#i-upd').innerHTML=IC.upd;$('#i-kbd').innerHTML=IC.kbd;$('#i-kbd2').innerHTML=IC.kbd;$('#i-kx').innerHTML=IC.x;$('#i-set').innerHTML=IC.gear;$('#i-set').setAttribute('viewBox','0 0 24 24');$('#i-sx').innerHTML=IC.x;$('#i-zx').innerHTML=IC.x;$('#i-aa').innerHTML=IC.aa;$('#i-aa2').innerHTML=IC.aa;$('#i-anim').innerHTML=IC.spark;$('#i-vol').innerHTML=IC.vol;$('#i-bell').innerHTML=IC.bell;$('#i-help').innerHTML=IC.help;$('#i-plus').innerHTML=IC.plus;$('#i-hist').innerHTML=IC.hist;$('#i-lang').innerHTML=IC.globe;$('#i-side').innerHTML=IC.side;$('#i-users').innerHTML=IC.users;applyLang();render();
 document.querySelectorAll('.side svg.i,#sbtn svg').forEach(e=>e.setAttribute('viewBox','0 0 24 24'));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.theme==='auto')applyTheme()});
 const _t0=performance.now();

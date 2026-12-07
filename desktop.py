@@ -1,14 +1,36 @@
 """Z-Vault (GR) — Windows ডেস্কটপ অ্যাপ (pywebview + HTML UI)।"""
-import os, queue, sys, threading, traceback
+import os, queue, sys, threading, time, traceback
 
 import engine
 
-VERSION = "2.0"
+def _read_asset(name, default=""):
+    for base in (res_path("assets"), os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")):
+        try:
+            return open(os.path.join(base, name), encoding="utf-8").read().strip() or default
+        except OSError:
+            pass
+    return default
+
+
 
 
 def res_path(*p):
     base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
     return os.path.join(base, *p)
+
+
+VERSION = _read_asset("version.txt", "2.0.0")
+UPDATE_REPO = _read_asset("repo.txt", "")   # "owner/repo", written by the GitHub build
+
+
+def _vt(v):
+    out = []
+    for x in str(v).lstrip("vV").split("."):
+        try:
+            out.append(int(x))
+        except ValueError:
+            out.append(0)
+    return tuple(out + [0] * (4 - len(out)))
 
 
 class Api:
@@ -28,7 +50,7 @@ class Api:
     # ---- অবস্থা ----
     def get_state(self):
         return {"email": self._cfg.get("email", ""), "url": self._cfg.get("url", ""), "theme": self._cfg.get("theme", "dark"), "lang": self._cfg.get("lang", "en"), "sb": bool(self._cfg.get("sb", False)), "pct": self._cfg.get("pct", ""),
-                "anim": bool(self._cfg.get("anim", True)), "sound": bool(self._cfg.get("sound", True)), "notify": bool(self._cfg.get("notify", True)),
+                "pro": bool(self._cfg.get("pro", False)), "anim": bool(self._cfg.get("anim", True)), "sound": bool(self._cfg.get("sound", True)), "notify": bool(self._cfg.get("notify", True)),
                 "zoom": self._cfg.get("zoom", 100), "guide": bool(self._cfg.get("guide", False)),
                 "history": engine.list_history(), "version": VERSION}
 
@@ -42,7 +64,7 @@ class Api:
 
     def set_pref(self, key, val):
         """Saves one app setting (animation, sound, notification, text size, guide seen)."""
-        if key in ("anim", "sound", "notify", "guide"):
+        if key in ("anim", "sound", "notify", "guide", "pro"):
             self._cfg[key] = bool(val)
         elif key == "zoom":
             try:
@@ -53,6 +75,63 @@ class Api:
             return False
         engine.save_cfg(self._cfg)
         return True
+
+    # ---- updates (GitHub Releases) ----
+    def check_update(self):
+        """Asks GitHub for the newest release. Never raises; returns {ok, available, version, notes, url, size}."""
+        if not UPDATE_REPO:
+            return {"ok": False, "available": False, "version": VERSION, "why": "no-repo"}
+        try:
+            import json as _j
+            import urllib.request
+            req = urllib.request.Request(
+                "https://api.github.com/repos/%s/releases/latest" % UPDATE_REPO,
+                headers={"Accept": "application/vnd.github+json", "User-Agent": "ZVault-GR"})
+            with urllib.request.urlopen(req, timeout=12) as r:
+                rel = _j.loads(r.read().decode("utf-8"))
+            ver = str(rel.get("tag_name", "")).lstrip("vV")
+            asset = next((a for a in rel.get("assets", []) if a.get("name", "").lower().endswith(".exe")), None)
+            new = bool(asset) and _vt(ver) > _vt(VERSION)
+            self._upd = asset["browser_download_url"] if asset else None
+            return {"ok": True, "available": new, "version": ver or VERSION, "current": VERSION,
+                    "notes": (rel.get("body") or "").strip()[:1200], "size": (asset or {}).get("size", 0),
+                    "url": self._upd if new else None}
+        except Exception as e:
+            return {"ok": False, "available": False, "version": VERSION, "why": str(e)[:160]}
+
+    def install_update(self, url=None):
+        """Downloads the new installer (progress -> poll() as {k:'upd'}), runs it silently, then closes the app."""
+        url = url or getattr(self, "_upd", None)
+        if not url or not url.startswith("https://"):
+            return {"ok": False, "msg": "No update link"}
+        threading.Thread(target=self._do_update, args=(url,), daemon=True).start()
+        return {"ok": True}
+
+    def _do_update(self, url):
+        try:
+            import tempfile
+            import urllib.request
+            dest = os.path.join(tempfile.gettempdir(), "ZVault-GR-Setup.exe")
+            req = urllib.request.Request(url, headers={"User-Agent": "ZVault-GR"})
+            with urllib.request.urlopen(req, timeout=30) as r, open(dest, "wb") as f:
+                total = int(r.headers.get("Content-Length") or 0)
+                got = 0
+                while True:
+                    b = r.read(65536)
+                    if not b:
+                        break
+                    f.write(b)
+                    got += len(b)
+                    self._q.put({"k": "upd", "v": {"got": got, "total": total}})
+            self._q.put({"k": "upd", "v": {"got": 1, "total": 1, "done": True}})
+            import subprocess
+            time.sleep(0.8)
+            subprocess.Popen([dest, "/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS"],
+                             creationflags=0x00000008 if sys.platform.startswith("win") else 0)
+            time.sleep(0.4)
+            os._exit(0)
+        except Exception as e:
+            self._q.put({"k": "upd", "v": {"err": str(e)[:160]}})
 
     def notify(self, title, msg):
         """Windows toast notification (best effort; silently ignored elsewhere)."""
