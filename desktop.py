@@ -83,18 +83,35 @@ class Api:
             return {"ok": False, "available": False, "version": VERSION, "why": "no-repo"}
         try:
             import json as _j
-            import urllib.request
+            import urllib.request, urllib.error
             req = urllib.request.Request(
-                "https://api.github.com/repos/%s/releases/latest" % UPDATE_REPO,
+                "https://api.github.com/repos/%s/releases?per_page=30" % UPDATE_REPO,
                 headers={"Accept": "application/vnd.github+json", "User-Agent": "ZVault-GR"})
-            with urllib.request.urlopen(req, timeout=12) as r:
-                rel = _j.loads(r.read().decode("utf-8"))
+            try:
+                with urllib.request.urlopen(req, timeout=12) as r:
+                    rels = _j.loads(r.read().decode("utf-8"))
+            except urllib.error.HTTPError as he:
+                if he.code == 404:  # no releases yet -> simply up to date
+                    return {"ok": True, "available": False, "version": VERSION, "current": VERSION}
+                raise
+            best = None  # newest by VERSION NUMBER (not by date / name) among releases that have an installer
+            for rel in rels:
+                if rel.get("draft") or rel.get("prerelease"):
+                    continue
+                asset = next((a for a in rel.get("assets", []) if a.get("name", "").lower().endswith(".exe")), None)
+                if not asset:
+                    continue
+                v = _vt(rel.get("tag_name", ""))
+                if best is None or v > best[0]:
+                    best = (v, rel, asset)
+            if best is None:
+                return {"ok": True, "available": False, "version": VERSION, "current": VERSION}
+            _, rel, asset = best
             ver = str(rel.get("tag_name", "")).lstrip("vV")
-            asset = next((a for a in rel.get("assets", []) if a.get("name", "").lower().endswith(".exe")), None)
-            new = bool(asset) and _vt(ver) > _vt(VERSION)
-            self._upd = asset["browser_download_url"] if asset else None
+            new = _vt(ver) > _vt(VERSION)
+            self._upd = asset["browser_download_url"]
             return {"ok": True, "available": new, "version": ver or VERSION, "current": VERSION,
-                    "notes": (rel.get("body") or "").strip()[:1200], "size": (asset or {}).get("size", 0),
+                    "notes": (rel.get("body") or "").strip()[:1200], "size": asset.get("size", 0),
                     "url": self._upd if new else None}
         except Exception as e:
             return {"ok": False, "available": False, "version": VERSION, "why": str(e)[:160]}
