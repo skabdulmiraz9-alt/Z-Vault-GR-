@@ -16,6 +16,8 @@ COLS = {  # কলাম নাম (ছোট হাতের, স্পেস/�
     "ip": ["ip", "ipaddress"],
     "country": ["country", "countrycode"],
 }
+# fallback: any column whose name merely CONTAINS one of these words
+FUZZY = {"time": ("time", "date", "created", "convert"), "ip": ("ipaddr",), "country": ("country", "geo", "region")}
 
 
 def _norm(c):
@@ -59,6 +61,8 @@ def load_file(path):
     out = pd.DataFrame()
     for key, names in COLS.items():
         idx = next((heads.index(n) for n in names if n in heads), None)
+        if idx is None and key in FUZZY:   # column named differently in this offerwall's file
+            idx = next((i for i, h in enumerate(heads) if h and any(w in h for w in FUZZY[key])), None)
         if idx is None:
             if key == "offer":
                 raise ValueError("Offer Name column not found.")

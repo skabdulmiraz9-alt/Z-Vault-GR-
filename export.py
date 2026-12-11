@@ -197,15 +197,16 @@ def _write_export(wb, p, names, group, admin):
     rej = tot.get("rejected", [0.0] * len(vc))
     appr = tot.get("approved", [0.0] * len(vc))
     taka = "\u09f3"
-    blocks = [("Grand Total (with chargebacks)", grand, 1.0, ""),
-              ("Chargebacks", [abs(x) for x in rej], rate / per, taka),
-              ("Total amount in dollar", appr, 1.0 / per, "$"),
-              ("Total amount in taka", appr, rate / per, taka)]
+    r2 = lambda x: round(x + 0.0, 2)
+    blocks = [("Grand Total (with chargebacks)", [r2(x) for x in grand], ""),
+              ("Chargebacks", [r2(abs(x) / per) * rate for x in rej], taka),
+              ("Total amount in dollar", [r2(x / per) for x in appr], "$"),
+              ("Total amount in taka", [r2(x / per) * rate for x in appr], taka)]
     r += 1
-    for t, vals, mul, sym in blocks:
+    for t, vals, sym in blocks:
         ws.cell(r, 2, t).font = Font(bold=True)
         for j, v in enumerate(vals):
-            c = ws.cell(r, 3 + j, round(v * mul, 3 if mul != 1.0 else 2))
+            c = ws.cell(r, 3 + j, round(v, 2))
             c.number_format = "#,##0.00"
             c.font = Font(bold=True) if t.startswith("Grand") else Font()
         if sym:
