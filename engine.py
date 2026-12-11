@@ -49,22 +49,55 @@ def pick_cols(t):
     return earned, rej, net
 
 
+def _label(df, wall):
+    """Puts the offerwall name in front of every offer: 'GemiAd - Novig (...)'."""
+    w = (wall or "").strip()
+    if w:
+        df["offer"] = df["offer"].map(lambda o: o if o.lower().startswith(w.lower() + " -") else (w + " - " + o if o else w))
+    return df
+
+
+def _as_list(x):
+    """Accepts a path, or a list of paths / (path, wall) / {path, wall}; returns [(path, wall)]."""
+    if not x:
+        return []
+    if isinstance(x, str):
+        return [(x, "")]
+    out = []
+    for i in x:
+        if isinstance(i, str):
+            out.append((i, ""))
+        elif isinstance(i, dict):
+            out.append((i.get("path", ""), i.get("wall", "")))
+        else:
+            out.append((i[0], i[1] if len(i) > 1 else ""))
+    return out
+
+
 def run_job(path, email, password, log, progress, cancelled, delay=0.3, client_factory=AdminClient, pct=0.0, reject_path=None, admin_url=None):
-    """মূল কাজ। dict ফেরত দেয়: out, summary, detail, offers, df, unit।"""
-    log("Reading file...")
-    df = load_file(path)
-    if reject_path:  # optional second file: every row in it is a rejection (value forced negative)
-        log("Reading reject file...")
-        rd = load_file(reject_path)
-        if bool(rd.attrs.get("has_points")) != bool(df.attrs.get("has_points")):
+    """মূল কাজ। path / reject_path: একটি ফাইল অথবা [(ফাইল, offerwall)] তালিকা। dict ফেরত দেয়।"""
+    mains, rejs = _as_list(path), _as_list(reject_path)
+    frames, keep = [], None
+    for k, (pth, wall) in enumerate(mains, 1):
+        log(f"Reading file {k}/{len(mains)}{' (' + wall + ')' if wall else ''}...")
+        d = _label(load_file(pth), wall)
+        if keep is None:
+            keep = dict(d.attrs)
+        elif bool(d.attrs.get("has_points")) != bool(keep.get("has_points")):
+            raise ValueError("All files must use the same unit (Points or USD): " + os.path.basename(pth))
+        frames.append(d)
+    for k, (pth, wall) in enumerate(rejs, 1):
+        log(f"Reading reject file {k}/{len(rejs)}{' (' + wall + ')' if wall else ''}...")
+        rd = _label(load_file(pth), wall)
+        if bool(rd.attrs.get("has_points")) != bool(keep.get("has_points")):
             raise ValueError("The reject file must use the same unit (Points or USD) as the main file.")
-        keep = dict(df.attrs)
         rd["points"] = -rd["points"].abs()
         rd["usd"] = -rd["usd"].abs()
         rd["status"] = rd["status"].where(rd["status"] != "", "rejected")
         log(f"{len(rd)} rows from the reject file added.")
-        df = pd.concat([df, rd], ignore_index=True)
-        df.attrs.update(keep)
+        frames.append(rd)
+    df = pd.concat(frames, ignore_index=True)
+    df.attrs.update(keep)
     ids = sorted(df["user"].unique(), key=int)
     log(f"{len(df)} rows, {len(ids)} users found.")
     log("Logging in to admin...")
@@ -87,7 +120,12 @@ def run_job(path, email, password, log, progress, cancelled, delay=0.3, client_f
     return {"summary": summary, "detail": detail, "offers": offers, "rows_df": rows, "df": df, "unit": unit(df), "pct": pct}
 
 
-def to_payload(r, src, rsrc=None):
+def _flabel(x):
+    L = [os.path.basename(p) for p, _ in _as_list(x)]
+    return "" if not L else (L[0] if len(L) == 1 else "%s +%d" % (L[0], len(L) - 1))
+
+
+def to_payload(r, src, rsrc=None, rate=0.0):
     """run_job result -> JSON-friendly dict (UI, history and Excel export all use it).
     pct = admin share in percent. admin = gross * pct/100; net = what the user receives."""
     pct = max(0.0, min(100.0, float(r.get("pct") or 0)))
@@ -110,11 +148,14 @@ def to_payload(r, src, rsrc=None):
     vcol = r["unit"]
     lines = {}
     rdf = r["rows_df"]
-    for nm, uid, of, v, st in zip(rdf["Name"], rdf["User ID"], rdf["Offer"], rdf[vcol], rdf["Credit Status"]):
-        lines.setdefault(str(nm), []).append([str(uid), str(of), float(v), "" if st is None else str(st)])
+    ex = r["df"].loc[rdf.index]
+    for nm, uid, of, v, st, tm, ip, cc in zip(rdf["Name"], rdf["User ID"], rdf["Offer"], rdf[vcol], rdf["Credit Status"],
+                                              ex["time"], ex["ip"], ex["country"]):
+        lines.setdefault(str(nm), []).append([str(uid), str(of), float(v), "" if st is None else str(st), tm, ip, cc])
     missing = sum(len(x["ids"].split(",")) for x in rows if x["name"].startswith("⚠"))
     return {
-        "unit": r["unit"], "file": os.path.basename(src), "rfile": os.path.basename(rsrc) if rsrc else "", "pct": pct,
+        "unit": r["unit"], "file": _flabel(src), "rfile": _flabel(rsrc), "pct": pct, "rate": float(rate or 0),
+        "walls": sorted({w for _, w in _as_list(src) + _as_list(rsrc) if w}),
         "date": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "totals": dict(names=len([x for x in rows if not x["name"].startswith("⚠")]),
                        conv=sum(x["conv"] for x in rows), earned=sum(x["earned"] for x in rows),

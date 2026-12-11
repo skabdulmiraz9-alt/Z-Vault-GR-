@@ -74,7 +74,8 @@ def _table(ws, headers, rows, money_cols, total_cols=(), fmt="#,##0.00", int_col
 def _lines(p, names):
     out = []
     for n in names:
-        for uid, offer, v, st in p.get("lines", {}).get(n, []):
+        for row in p.get("lines", {}).get(n, []):
+            uid, offer, v, st = row[:4]
             out.append((n, uid, offer, v, st))
     return out
 
@@ -195,63 +196,100 @@ def build_main(p, path):
     wb.save(path)
 
 
+def _month(p, name=None):
+    """'10-2026' - the month most conversions happened in (falls back to the report date)."""
+    import collections, re
+    c = collections.Counter()
+    names = [name] if name else list(p.get("lines", {}))
+    for n in names:
+        for row in p.get("lines", {}).get(n, []):
+            m = re.match(r"(\d{4})-(\d{2})", str(row[4]) if len(row) > 4 else "")
+            if m:
+                c[(m.group(1), m.group(2))] += 1
+    if c:
+        y, mo = c.most_common(1)[0][0]
+    else:
+        y, mo = str(p.get("date", ""))[:4] or "0000", str(p.get("date", ""))[5:7] or "00"
+    return "%s-%s" % (mo, y)
+
+
+def user_filename(p, name):
+    return "Earning_%s_%s.xlsx" % (safe_name(name), _month(p, name))
+
+
 def build_user(p, name, path):
-    u = p["unit"]
-    fm = _fmt(u)
-    f = _fac(p)
-    x = next(r for r in p["rows"] if r["name"] == name)
+    """One person's own file: their rows + a pivot (approved / rejected by offer), chargebacks, total $ and total taka.
+    Points already have the admin share taken out and nothing in the file shows the share."""
+    import collections
+    k = _fac(p)
+    rate = float(p.get("rate") or 0) or 125.0
+    per = 1000.0 if p.get("unit", "Points") != "USD" else 1.0
+    usd_mode = per == 1.0
+    rows = []
+    for row in p.get("lines", {}).get(name, []):
+        uid, offer, v, st = row[:4]
+        tm, ip, cc = (list(row[4:7]) + ["", "", ""])[:3]
+        s_ = str(st or "").lower()
+        if v < 0 or any(w in s_ for w in ("reject", "revers", "charge")):
+            stat = "rejected"
+        elif s_ in ("", "approved", "credited", "completed", "paid", "success", "ok"):
+            stat = "approved"
+        else:
+            stat = s_
+        rows.append((name, offer, "offer", stat, round(v * k, 2), ip, cc, tm))
+    rows.sort(key=lambda r: str(r[7]), reverse=True)
     wb = Workbook()
     ws = wb.active
-    ws.title = "Summary"
-    ws.append(["Z-Vault (GR)"])
-    ws["A1"].font = Font(bold=True, size=15, color="6366F1")
-    ws.append(["Name", x["name"]])
-    ws.append(["User IDs", x["ids"]])
-    ws.append([])
-    for r in (2, 3):
-        ws.cell(r, 1).font = Font(bold=True)
-        ws.cell(r, 1).alignment = Alignment(vertical="top")
-        ws.cell(r, 2).alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
-
-    def line(lab, val, money=True, bold=False):
-        ws.append([lab, val])
-        r = ws.max_row
-        ws.cell(r, 1).font = Font(bold=True)
-        ws.cell(r, 2).alignment = Alignment(horizontal="right")
-        if money:
-            ws.cell(r, 2).number_format = fm
-        if bold:
-            for c in ws[r]:
-                c.fill = HEAD
-                c.font = Font(bold=True, color="FFFFFF")
-    line("Conversions", x["conv"], money=False)
-    line("Rejected count", x["rejc"], money=False)
-    line(f"Earned ({u})", x["earned"] * f)
-    line(f"Rejected ({u})", x["rej"] * f)
-    line(f"Net total ({u})", x["net"], bold=True)
-    ws.column_dimensions["A"].width = 24
-    ws.column_dimensions["B"].width = 46
-
-    ws2 = wb.create_sheet("Offers")
-    ws2.append(["Z-Vault (GR)"])
-    ws2["A1"].font = Font(bold=True, size=15, color="6366F1")
-    ws2.append([])
-    rows = [(o["offer"], o["count"], o["earned"] * f, o["rej"] * f, o["net"])
-            for o in sorted(p["offers"].get(name, []), key=lambda z: -z["net"])]
-    _table(ws2, ["Offer", "Count", f"Earned ({u})", f"Rejected ({u})", f"Net Total ({u})"], rows,
-           money_cols={3, 4, 5}, total_cols=(2, 3, 4, 5), fmt=fm, int_cols={2})
-    lines = _lines(p, [name])
-    rej = [(a, o, v * f) for n, a, o, v, s in lines if v < 0]
-    if rej:
-        ws3 = wb.create_sheet("Rejected")
-        ws3.append(["Z-Vault (GR)"])
-        ws3["A1"].font = Font(bold=True, size=15, color="6366F1")
-        ws3.append([])
-        _table(ws3, ["User ID", "Offer", f"Rejected ({u})"], rej, money_cols={3}, total_cols=(3,), fmt=fm)
-    ws4 = wb.create_sheet("All Rows")
-    ws4.append(["Z-Vault (GR)"])
-    ws4["A1"].font = Font(bold=True, size=15, color="6366F1")
-    ws4.append([])
-    _table(ws4, ["User ID", "Offer", f"Value ({u})", "Credit Status"], [(a, o, v * f, s) for n, a, o, v, s in lines],
-           money_cols={3}, fmt=fm)
+    ws.title = "Export"
+    ws.append(["User", "Name", "Type", "Status", "Amount ($)" if usd_mode else "Points", "Ip", "Country", "Conversion Time"])
+    for c in ws[1]:
+        c.font = Font(bold=True, color="FFFFFF")
+        c.fill = HEAD
+        c.alignment = Alignment(vertical="center")
+    for r in rows:
+        ws.append(r)
+    for i in range(2, ws.max_row + 1):
+        ws.cell(i, 5).number_format = "#,##0.00"
+    r0 = ws.max_row + 3
+    ws.cell(r0, 4, "Row Labels")
+    ws.cell(r0, 5, "Sum of " + ("Amount" if usd_mode else "Points"))
+    for c in (4, 5):
+        ws.cell(r0, c).font = Font(bold=True, color="FFFFFF")
+        ws.cell(r0, c).fill = HEAD
+    by = collections.defaultdict(lambda: collections.defaultdict(float))
+    for r in rows:
+        by[r[3]][r[1]] += r[4]
+    order = [x for x in ("approved", "rejected") if x in by] + sorted(x for x in by if x not in ("approved", "rejected"))
+    r = r0 + 1
+    gt = 0.0
+    tot = {}
+    for stt in order:
+        sm = sum(by[stt].values())
+        tot[stt] = sm
+        gt += sm
+        ws.cell(r, 4, stt).font = Font(bold=True)
+        ws.cell(r, 5, round(sm, 2)).font = Font(bold=True)
+        for c in (4, 5):
+            ws.cell(r, c).fill = SOFT
+        r += 1
+        for o in sorted(by[stt], key=str.lower):
+            ws.cell(r, 4, o).alignment = Alignment(indent=1)
+            ws.cell(r, 5, round(by[stt][o], 2))
+            r += 1
+    ws.cell(r, 4, "Grand Total").font = Font(bold=True)
+    ws.cell(r, 5, round(gt, 2)).font = Font(bold=True)
+    r += 2
+    appr, rej = tot.get("approved", 0.0), tot.get("rejected", 0.0)
+    for lab, val, sym in (("Chargebacks", abs(rej) / per * rate, "\u09f3"),
+                          ("Total amount in dollar", appr / per, "$"),
+                          ("Total amount in taka", appr / per * rate, "\u09f3")):
+        ws.cell(r, 4, lab).font = Font(bold=True)
+        ws.cell(r, 5, round(val, 3))
+        ws.cell(r, 6, sym)
+        r += 2
+    for rr in range(r0 + 1, r):
+        ws.cell(rr, 5).number_format = "#,##0.00"
+    for col, w in dict(A=26, B=62, C=8, D=58, E=16, F=34, G=9, H=26).items():
+        ws.column_dimensions[col].width = w
+    ws.freeze_panes = "A2"
     wb.save(path)

@@ -49,7 +49,7 @@ class Api:
 
     # ---- অবস্থা ----
     def get_state(self):
-        return {"email": self._cfg.get("email", ""), "url": self._cfg.get("url", ""), "theme": self._cfg.get("theme", "dark"), "lang": self._cfg.get("lang", "en"), "sb": bool(self._cfg.get("sb", False)), "pct": self._cfg.get("pct", ""),
+        return {"email": self._cfg.get("email", ""), "url": self._cfg.get("url", ""), "theme": self._cfg.get("theme", "dark"), "lang": self._cfg.get("lang", "en"), "sb": bool(self._cfg.get("sb", False)), "pct": self._cfg.get("pct", ""), "rate": self._cfg.get("rate", ""),
                 "pro": bool(self._cfg.get("pro", False)), "anim": bool(self._cfg.get("anim", True)), "sound": bool(self._cfg.get("sound", True)), "notify": bool(self._cfg.get("notify", True)),
                 "zoom": self._cfg.get("zoom", 100), "guide": bool(self._cfg.get("guide", False)),
                 "history": engine.list_history(), "version": VERSION}
@@ -194,6 +194,21 @@ class Api:
         engine.save_cfg(self._cfg)
         return p
 
+    def pick_files(self):
+        """Choose one or many files at once; returns a list of paths."""
+        import webview
+        opener = webview.FileDialog.OPEN if hasattr(webview, "FileDialog") else webview.OPEN_DIALOG
+        d = self._cfg.get("dir", "")
+        r = self._window.create_file_dialog(
+            opener, directory=d if d and os.path.isdir(d) else "", allow_multiple=True,
+            file_types=("CSV or Excel (*.csv;*.xlsx;*.xls)", "All files (*.*)"))
+        if not r:
+            return []
+        r = list(r) if isinstance(r, (list, tuple)) else [r]
+        self._cfg["dir"] = os.path.dirname(r[0])
+        engine.save_cfg(self._cfg)
+        return r
+
     # ---- export (nothing is saved to disk until the user clicks Download) ----
     def _dlg(self, kind):
         import webview
@@ -249,8 +264,7 @@ class Api:
         try:
             import export
             p = engine.get_history(hid)
-            stem = os.path.splitext(p["file"])[0]
-            path = self._ask_save("Z-Vault_%s_%s.xlsx" % (export.safe_name(name), export.safe_name(stem)))
+            path = self._ask_save(export.user_filename(p, name))
             if not path:
                 return {"ok": False, "cancel": True}
             export.build_user(p, name, path)
@@ -269,12 +283,11 @@ class Api:
             d = r[0] if isinstance(r, (list, tuple)) else r
             self._cfg["save_dir"] = d
             engine.save_cfg(self._cfg)
-            stem = export.safe_name(os.path.splitext(p["file"])[0])
             n = 0
             for x in p["rows"]:
                 if x["name"].startswith("\u26a0"):
                     continue
-                export.build_user(p, x["name"], os.path.join(d, "Z-Vault_%s_%s.xlsx" % (export.safe_name(x["name"]), stem)))
+                export.build_user(p, x["name"], os.path.join(d, export.user_filename(p, x["name"])))
                 n += 1
             return {"ok": True, "path": d, "n": n}
         except Exception as e:
@@ -293,13 +306,19 @@ class Api:
             engine.open_path(d)
 
     # ---- কাজ ----
-    def start(self, path, email, password, pct=0, rpath="", url=""):
+    def start(self, files, email, password, pct=0, rfiles=None, url="", rate=0):
+        """files / rfiles: [{path, wall}]. rate = taka per 1 USD (used in the user files)."""
         if self._running:
             return {"ok": False, "msg": "A report is already running"}
-        if not path or not os.path.isfile(path):
-            return {"ok": False, "msg": "File not found"}
-        if rpath and not os.path.isfile(rpath):
-            return {"ok": False, "msg": "Reject file not found"}
+        files = [(f.get("path"), (f.get("wall") or "").strip()) for f in (files or [])]
+        rfiles = [(f.get("path"), (f.get("wall") or "").strip()) for f in (rfiles or [])]
+        if not files:
+            return {"ok": False, "msg": "Add at least one file"}
+        for p_, w_ in files + rfiles:
+            if not p_ or not os.path.isfile(p_):
+                return {"ok": False, "msg": "File not found: %s" % os.path.basename(str(p_ or ""))}
+            if not w_:
+                return {"ok": False, "msg": "Write the offerwall name next to every file"}
         if not email or not password:
             return {"ok": False, "msg": "Enter email and password"}
         try:
@@ -313,24 +332,31 @@ class Api:
             return {"ok": False, "msg": "Admin share must be a number between 0 and 100"}
         if not 0 <= pct <= 100:
             return {"ok": False, "msg": "Admin share must be a number between 0 and 100"}
+        try:
+            rate = float(str(rate).replace(",", ".") or 0)
+        except ValueError:
+            rate = -1
+        if rate <= 0:
+            return {"ok": False, "msg": "Enter the dollar rate (taka per $1)"}
         self._cfg["email"] = email
         self._cfg["url"] = url
         self._cfg["pct"] = pct
+        self._cfg["rate"] = rate
         engine.save_cfg(self._cfg)
-        self._cancel, self._running, self._src = False, True, path
-        threading.Thread(target=self._work, args=(path, email, password, pct, rpath or None, url), daemon=True).start()
+        self._cancel, self._running, self._src = False, True, files[0][0]
+        threading.Thread(target=self._work, args=(files, email, password, pct, rfiles, url, rate), daemon=True).start()
         return {"ok": True}
 
     def cancel(self):
         self._cancel = True
 
-    def _work(self, path, email, password, pct=0.0, rpath=None, url=""):
+    def _work(self, path, email, password, pct=0.0, rpath=None, url="", rate=0.0):
         try:
             r = engine.run_job(path, email, password,
                                lambda m: self._q.put({"k": "log", "v": m}),
                                lambda i, n: self._q.put({"k": "prog", "v": [i, n]}),
                                lambda: self._cancel, pct=pct, reject_path=rpath, admin_url=url)
-            payload = engine.to_payload(r, path, rpath)
+            payload = engine.to_payload(r, path, rpath, rate)
             payload["hid"] = engine.save_history(payload)
             self._q.put({"k": "done", "v": payload})
         except Exception as e:
@@ -437,9 +463,10 @@ def main():
 
             def on_drop(e):
                 files = (e.get("dataTransfer") or {}).get("files") or []
-                p = files[0].get("pywebviewFullPath") if files else None
-                if p:
-                    w.evaluate_js("window.onFileDropped(%s)" % json.dumps(p))
+                for f in files:
+                    p = f.get("pywebviewFullPath")
+                    if p:
+                        w.evaluate_js("window.onFileDropped(%s)" % json.dumps(p))
             w.dom.document.events.drop += DOMEventHandler(on_drop, True, True)
         except Exception:
             traceback.print_exc()
