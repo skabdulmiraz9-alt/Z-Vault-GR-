@@ -128,7 +128,7 @@ def _stat(st, v):
 
 def _write_export(wb, p, names, group, admin):
     """The one layout used by every export: rows on top, pivot (Row Labels / Sum) under it,
-    then Grand Total (chargebacks included), Chargebacks, Total $ and Total taka (both without chargebacks).
+    then Grand Total (approved only, chargebacks NOT taken out), Chargebacks, and Total $ / Total taka (chargebacks taken out).
     group = 'offer' or 'user' (what the pivot is grouped by). admin=True adds Gross / Admin / Net columns."""
     import collections
     k = _fac(p)
@@ -198,10 +198,10 @@ def _write_export(wb, p, names, group, admin):
     appr = tot.get("approved", [0.0] * len(vc))
     taka = "\u09f3"
     r2 = lambda x: round(x + 0.0, 2)
-    blocks = [("Grand Total (with chargebacks)", [r2(x) for x in grand], ""),
+    blocks = [("Grand Total", [r2(x) for x in appr], ""),
               ("Chargebacks", [r2(abs(x) / per) * rate for x in rej], taka),
-              ("Total amount in dollar", [r2(x / per) for x in appr], "$"),
-              ("Total amount in taka", [r2(x / per) * rate for x in appr], taka)]
+              ("Total amount in dollar", [r2(x / per) for x in grand], "$"),
+              ("Total amount in taka", [r2(x / per) * rate for x in grand], taka)]
     r += 1
     for t, vals, sym in blocks:
         ws.cell(r, 2, t).font = Font(bold=True)
