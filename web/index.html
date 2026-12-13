@@ -785,7 +785,7 @@ const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24">${IC[n]}</svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
 
-const S={page:'dash',pro:false,upd:null,updState:'idle',updPct:0,updLater:false,dashTop:null,dashTopId:null,stage:'input',files:[],rfiles:[],rate:'',url:'',email:'',pass:'',showPass:false,result:null,sort:{k:'net',d:-1},q:'',open:new Set(),
+const S={page:'dash',pro:false,upd:null,updState:'idle',updPct:0,updLater:false,updLaterV:'',dashTop:null,dashTopId:null,stage:'input',files:[],rfiles:[],rate:'',url:'',email:'',pass:'',showPass:false,result:null,sort:{k:'net',d:-1},q:'',open:new Set(),
   anim:true,sound:true,notify:true,zoom:100,guideSeen:true,setOpen:false,running:false,prog:[0,0],t0:0,logs:[],err:null,history:[],theme:'dark',lang:'en',sb:false,rfile:null,dz:'main',pct:'',toast:null,uq:'',showLog:false,ready:false,version:''};
 const api=()=>window.pywebview&&window.pywebview.api;
 const L={
@@ -961,11 +961,12 @@ function updChip(){const c=$('#upd-chip'),b=$('#setbtn'),ic2=$('#i-upd');if(!c)r
 async function checkUpd(silent){
   if(!api()||!api().check_update)return;S.updState='checking';if(!silent)drawUpd();
   let r=null;try{r=await api().check_update()}catch(e){}
-  S.upd=r;S.updState=r&&r.ok?(r.available?'avail':'ok'):'offline';updChip();
-  if(silent&&r&&r.available&&!S.updLater)openUpd();else if(!silent||$('#updp').classList.contains('open'))drawUpd()}
+  if(silent&&!(r&&r.ok)&&S.upd&&S.upd.ok){S.updState=S.upd.available?'avail':'ok';return}   /* a quiet re-check that failed must not wipe a good result */
+  S.upd=r;S.updState=r&&r.ok?(r.available?'avail':'ok'):'offline';updChip();checkUpd.t=Date.now();
+  if(silent&&r&&r.available&&(!S.updLater||(S.updLaterV&&S.updLaterV!==r.version)))openUpd();else if(!silent||$('#updp').classList.contains('open'))drawUpd()}
 function dropUpd(){const e=$('#i-upd');if(!e)return;e.classList.remove('dwn');void e.getBoundingClientRect();e.classList.add('dwn');clearTimeout(e._d);e._d=setTimeout(()=>e.classList.remove('dwn'),900)}
 function openUpd(){if(S.updState==='idle')checkUpd(false);drawUpd();$('#updp').classList.add('open');snd('open')}
-function closeUpd(){if(S.updState==='down')return;$('#updp').classList.remove('open','busy');S.updLater=true;snd('close')}
+function closeUpd(){if(S.updState==='down')return;$('#updp').classList.remove('open','busy');S.updLater=true;S.updLaterV=S.upd&&S.upd.version||'';snd('close')}
 function drawUpd(){const c=$('#updc'),u=S.upd||{},st=S.updState;if(!c)return;
   $('#updp').classList.toggle('busy',st==='down');
   const X=`<button class="xx" onclick="closeUpd()"><svg class="i" viewBox="0 0 24 24">${IC.x}</svg></button>`;
@@ -1530,6 +1531,8 @@ async function boot(){
   if(!S.anim)endSplash();else{startSplash();setTimeout(()=>snd('vault'),500)}
   if(!S.guideSeen)setTimeout(()=>openGuide(0),S.anim?3500:600);
   setTimeout(()=>checkUpd(true),S.guideSeen?(S.anim?4500:1500):9000);
+  setInterval(()=>{if(S.updState!=='down')checkUpd(true)},5*60*1000);   /* new releases show up while the app stays open */
+  addEventListener('focus',()=>{if(S.updState!=='down'&&S.updState!=='checking'&&Date.now()-(checkUpd.t||0)>60000)checkUpd(true)});
 }
 $('#i-dash').innerHTML=IC.dash;$('#i-pal').innerHTML=IC.pal;$('#i-upd').innerHTML=IC.upd;$('#i-kbd').innerHTML=IC.kbd;$('#i-kbd2').innerHTML=IC.kbd;$('#i-kx').innerHTML=IC.x;$('#i-set').innerHTML=IC.gear;$('#i-set').setAttribute('viewBox','0 0 24 24');$('#i-sx').innerHTML=IC.x;$('#i-zx').innerHTML=IC.x;$('#i-aa').innerHTML=IC.aa;$('#i-aa2').innerHTML=IC.aa;$('#i-anim').innerHTML=IC.spark;$('#i-vol').innerHTML=IC.vol;$('#i-bell').innerHTML=IC.bell;$('#i-help').innerHTML=IC.help;$('#i-plus').innerHTML=IC.plus;$('#i-hist').innerHTML=IC.hist;$('#i-lang').innerHTML=IC.globe;$('#i-side').innerHTML=IC.side;$('#i-users').innerHTML=IC.users;applyLang();render();
 document.querySelectorAll('.side svg.i,#sbtn svg').forEach(e=>e.setAttribute('viewBox','0 0 24 24'));

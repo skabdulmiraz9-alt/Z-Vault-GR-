@@ -78,43 +78,68 @@ class Api:
 
     # ---- updates (GitHub Releases) ----
     def check_update(self):
-        """Asks GitHub for the newest release. Never raises; returns {ok, available, version, notes, url, size}."""
+        """Asks GitHub for the newest release. Never raises; returns {ok, available, version, notes, url, size}.
+        1) the API (cache-busted, 2 tries)  2) fallback: the public 'releases/latest' redirect (no rate limit)."""
         if not UPDATE_REPO:
             return {"ok": False, "available": False, "version": VERSION, "why": "no-repo"}
-        try:
-            import json as _j
-            import urllib.request, urllib.error
-            req = urllib.request.Request(
-                "https://api.github.com/repos/%s/releases?per_page=30" % UPDATE_REPO,
-                headers={"Accept": "application/vnd.github+json", "User-Agent": "ZVault-GR"})
+        import json as _j, re as _re
+        import urllib.request, urllib.error
+        hdr = {"Accept": "application/vnd.github+json", "User-Agent": "ZVault-GR", "Cache-Control": "no-cache", "Pragma": "no-cache"}
+        up_to_date = {"ok": True, "available": False, "version": VERSION, "current": VERSION}
+        why = ""
+        for attempt in range(2):
             try:
+                req = urllib.request.Request(
+                    "https://api.github.com/repos/%s/releases?per_page=30&_=%d" % (UPDATE_REPO, int(time.time())), headers=hdr)
                 with urllib.request.urlopen(req, timeout=12) as r:
                     rels = _j.loads(r.read().decode("utf-8"))
+                best = None  # newest by VERSION NUMBER among releases that have an installer
+                for rel in rels:
+                    if rel.get("draft") or rel.get("prerelease"):
+                        continue
+                    asset = next((a for a in rel.get("assets", []) if a.get("name", "").lower().endswith(".exe")), None)
+                    if not asset:
+                        continue
+                    v = _vt(rel.get("tag_name", ""))
+                    if best is None or v > best[0]:
+                        best = (v, rel, asset)
+                if best is None:
+                    return up_to_date
+                _, rel, asset = best
+                ver = str(rel.get("tag_name", "")).lstrip("vV")
+                new = _vt(ver) > _vt(VERSION)
+                self._upd = asset["browser_download_url"]
+                return {"ok": True, "available": new, "version": ver or VERSION, "current": VERSION,
+                        "notes": (rel.get("body") or "").strip()[:1200], "size": asset.get("size", 0),
+                        "url": self._upd if new else None}
             except urllib.error.HTTPError as he:
-                if he.code == 404:  # no releases yet -> simply up to date
-                    return {"ok": True, "available": False, "version": VERSION, "current": VERSION}
-                raise
-            best = None  # newest by VERSION NUMBER (not by date / name) among releases that have an installer
-            for rel in rels:
-                if rel.get("draft") or rel.get("prerelease"):
-                    continue
-                asset = next((a for a in rel.get("assets", []) if a.get("name", "").lower().endswith(".exe")), None)
-                if not asset:
-                    continue
-                v = _vt(rel.get("tag_name", ""))
-                if best is None or v > best[0]:
-                    best = (v, rel, asset)
-            if best is None:
-                return {"ok": True, "available": False, "version": VERSION, "current": VERSION}
-            _, rel, asset = best
-            ver = str(rel.get("tag_name", "")).lstrip("vV")
+                if he.code == 404:  # no releases at all yet
+                    return up_to_date
+                why = "HTTP %s" % he.code
+            except Exception as e:
+                why = str(e)[:120]
+            time.sleep(1.2)
+        try:  # fallback: github.com redirect, not limited like the API
+            class _NoRedir(urllib.request.HTTPRedirectHandler):
+                def redirect_request(self, *a, **k):
+                    return None
+            op = urllib.request.build_opener(_NoRedir)
+            loc = ""
+            try:
+                op.open(urllib.request.Request("https://github.com/%s/releases/latest?_=%d" % (UPDATE_REPO, int(time.time())),
+                                               headers={"User-Agent": "ZVault-GR"}), timeout=12)
+            except urllib.error.HTTPError as he:
+                loc = he.headers.get("Location", "") if he.code in (301, 302, 303, 307, 308) else ""
+            m = _re.search(r"/releases/tag/v?([0-9][0-9.]*)", loc)
+            if not m:
+                return {"ok": False, "available": False, "version": VERSION, "why": why or "no-release-info"}
+            ver = m.group(1)
             new = _vt(ver) > _vt(VERSION)
-            self._upd = asset["browser_download_url"]
-            return {"ok": True, "available": new, "version": ver or VERSION, "current": VERSION,
-                    "notes": (rel.get("body") or "").strip()[:1200], "size": asset.get("size", 0),
+            self._upd = "https://github.com/%s/releases/download/v%s/ZVault-GR-Setup.exe" % (UPDATE_REPO, ver)
+            return {"ok": True, "available": new, "version": ver, "current": VERSION, "notes": "", "size": 0,
                     "url": self._upd if new else None}
         except Exception as e:
-            return {"ok": False, "available": False, "version": VERSION, "why": str(e)[:160]}
+            return {"ok": False, "available": False, "version": VERSION, "why": (why or str(e))[:160]}
 
     def install_update(self, url=None):
         """Downloads the new installer (progress -> poll() as {k:'upd'}), runs it silently, then closes the app."""
