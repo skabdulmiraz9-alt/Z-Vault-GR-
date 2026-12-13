@@ -17,7 +17,7 @@ COLS = {  # কলাম নাম (ছোট হাতের, স্পেস/�
     "country": ["country", "countrycode"],
 }
 # fallback: any column whose name merely CONTAINS one of these words
-FUZZY = {"time": ("time", "date", "created", "convert"), "ip": ("ipaddr",), "country": ("country", "geo", "region")}
+FUZZY = {"time": ("conversionat", "convertedat", "time", "date", "created", "convers", "convert"), "ip": ("ipaddr",), "country": ("country", "geo", "region")}
 
 
 def _norm(c):
@@ -71,6 +71,7 @@ def load_file(path):
             out[key] = body[idx]
     for k in ("time", "ip", "country"):
         out[k] = out[k].map(lambda v: "" if v is None or (isinstance(v, float) and pd.isna(v)) else str(v).strip())
+    out["time"] = out["time"].map(lambda t: re.sub(r"^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?$", r"\1 \2", t))
     out["user"] = out["user"].astype(str).str.extract(r"(\d+)")[0]
     out["offer"] = out["offer"].fillna("").astype(str).str.strip()
     out["usd"] = out["usd"].map(_money)

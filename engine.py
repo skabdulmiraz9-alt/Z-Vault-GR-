@@ -83,21 +83,25 @@ def run_job(path, email, password, log, progress, cancelled, delay=0.3, client_f
         d = _label(load_file(pth), wall)
         if keep is None:
             keep = dict(d.attrs)
-        elif bool(d.attrs.get("has_points")) != bool(keep.get("has_points")):
-            raise ValueError("All files must use the same unit (Points or USD): " + os.path.basename(pth))
         frames.append(d)
     for k, (pth, wall) in enumerate(rejs, 1):
         log(f"Reading reject file {k}/{len(rejs)}{' (' + wall + ')' if wall else ''}...")
         rd = _label(load_file(pth), wall)
-        if bool(rd.attrs.get("has_points")) != bool(keep.get("has_points")):
-            raise ValueError("The reject file must use the same unit (Points or USD) as the main file.")
         rd["points"] = -rd["points"].abs()
         rd["usd"] = -rd["usd"].abs()
         rd["status"] = rd["status"].where(rd["status"] != "", "rejected")
         log(f"{len(rd)} rows from the reject file added.")
         frames.append(rd)
+    if len({bool(f.attrs.get("has_points")) for f in frames}) > 1:
+        # some offerwalls give Points, some give dollars: bring everything to dollars (1000 points = $1)
+        log("Files use different units - converting Points to dollars (1000 points = $1).")
+        for f in frames:
+            if f.attrs.get("has_points"):
+                f["usd"] = f["points"] / 1000.0
+                f["points"] = f["usd"]
+                f.attrs["has_points"] = False
     df = pd.concat(frames, ignore_index=True)
-    df.attrs.update(keep)
+    df.attrs["has_points"] = bool(frames[0].attrs.get("has_points"))
     ids = sorted(df["user"].unique(), key=int)
     log(f"{len(df)} rows, {len(ids)} users found.")
     log("Logging in to admin...")
