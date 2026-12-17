@@ -121,7 +121,7 @@ def _stat(st, v):
     s_ = str(st or "").lower()
     if v < 0 or any(w in s_ for w in ("reject", "revers", "charge")):
         return "rejected"
-    if s_ in ("", "approved", "credited", "completed", "paid", "success", "ok"):
+    if s_ in ("", "approved", "credited", "completed", "paid", "success", "ok") or "payable" in s_:
         return "approved"
     return s_
 
@@ -141,6 +141,7 @@ def _write_export(wb, p, names, group, admin):
         for row in p.get("lines", {}).get(n, []):
             uid, offer, v, st = row[:4]
             tm, cc = (row[4] if len(row) > 4 else ""), (row[6] if len(row) > 6 else "")
+            cc = cc.upper() if isinstance(cc, str) and len(cc) == 2 else cc
             rows.append(dict(user=n, offer=offer, stat=_stat(st, v), gross=v, net=v * k, admin=v - v * k, cc=cc, tm=tm))
     rows.sort(key=lambda r: str(r["tm"]), reverse=True)
     vc = ["gross", "admin", "net"] if admin else ["net"]

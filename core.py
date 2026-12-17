@@ -10,14 +10,14 @@ COLS = {  # কলাম নাম (ছোট হাতের, স্পেস/�
     "user": ["userid", "identityid", "uid", "user", "memberid", "subid"],
     "offer": ["offername", "offer", "offertitle", "campaignname", "campaign", "taskname", "task"],
     "points": ["reward", "points", "point", "coins"],
-    "usd": ["payout", "usd", "amount", "revenue", "earnings"],
+    "usd": ["payout", "usd", "amount", "amountusd", "payoutusd", "revenue", "earnings"],
     "status": ["creditstatus", "status"],
     "time": ["conversiontime", "conversiondate", "convertedat", "createdat", "timestamp", "datetime", "date", "time"],
     "ip": ["ip", "ipaddress"],
     "country": ["country", "countrycode"],
 }
 # fallback: any column whose name merely CONTAINS one of these words
-FUZZY = {"time": ("conversionat", "convertedat", "time", "date", "created", "convers", "convert"), "ip": ("ipaddr",), "country": ("country", "geo", "region")}
+FUZZY = {"usd": ("usd", "payout", "amount"), "time": ("conversionat", "convertedat", "time", "date", "created", "convers", "convert"), "ip": ("ipaddr",), "country": ("country", "geo", "region")}
 
 
 def _norm(c):
