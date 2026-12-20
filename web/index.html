@@ -578,17 +578,17 @@ html.pro .kpi:not(.net) small{color:color-mix(in srgb,var(--kc,var(--muted)) 62%
 .errc .ac{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
 .errc .raw{margin:16px auto 0;max-width:560px;font:12px/1.5 Consolas,monospace;color:var(--muted);background:var(--surface2);border-radius:10px;padding:8px 12px;text-align:left;word-break:break-word}
 /* kbd overlay + updates popup */
-#kb,#updp{position:fixed;inset:0;z-index:140;display:grid;place-items:center;visibility:hidden;transition:visibility 0s .45s}
-#kb.open,#updp.open{visibility:visible;transition:visibility 0s}
-#kb .bk,#updp .bk{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;transition:opacity .45s}
-#kb.open .bk,#updp.open .bk{opacity:1}
-#kb .cd,#updp .cd{position:relative;width:min(420px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.4);opacity:0;transform:translateY(18px) scale(.92);transition:opacity .3s,transform .4s}
-#kb.open .cd,#updp.open .cd{opacity:1;transform:none;transition:opacity .35s,transform .55s cubic-bezier(.3,1.4,.5,1)}
+#kb,#updp,#mgp{position:fixed;inset:0;z-index:140;display:grid;place-items:center;visibility:hidden;transition:visibility 0s .45s}
+#kb.open,#updp.open,#mgp.open{visibility:visible;transition:visibility 0s}
+#kb .bk,#updp .bk,#mgp .bk{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;transition:opacity .45s}
+#kb.open .bk,#updp.open .bk,#mgp.open .bk{opacity:1}
+#kb .cd,#updp .cd,#mgp .cd{position:relative;width:min(420px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.4);opacity:0;transform:translateY(18px) scale(.92);transition:opacity .3s,transform .4s}
+#kb.open .cd,#updp.open .cd,#mgp.open .cd{opacity:1;transform:none;transition:opacity .35s,transform .55s cubic-bezier(.3,1.4,.5,1)}
 #kb h3{font-size:17px;margin-bottom:12px;display:flex;align-items:center;gap:10px}#kb h3 svg.i{color:var(--accent)}
 .kr{display:flex;align-items:center;justify-content:space-between;padding:8px 2px;color:var(--text)}.kr+.kr{border-top:1px solid var(--line)}
 .ks{display:flex;gap:5px}kbd{font:700 11.5px Inter,system-ui,sans-serif;min-width:26px;text-align:center;padding:4px 8px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);border-bottom-width:3px;color:var(--text)}
-#kb .xx,#updp .xx{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
-#kb .xx:hover,#updp .xx:hover{background:var(--surface2);color:var(--text)}#kb .xx svg.i,#updp .xx svg.i{width:16px;height:16px}
+#kb .xx,#updp .xx,#mgp .xx{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+#kb .xx:hover,#updp .xx:hover,#mgp .xx:hover{background:var(--surface2);color:var(--text)}#kb .xx svg.i,#updp .xx svg.i,#mgp .xx svg.i{width:16px;height:16px}
 #updp .cd{text-align:center;padding:30px 26px 22px}
 #updp .ui{width:76px;height:76px;margin:0 auto 14px;border-radius:24px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:grid;place-items:center;box-shadow:0 14px 34px color-mix(in srgb,var(--accent) 45%,transparent)}
 #updp .ui svg.i{width:36px;height:36px;stroke-width:1.9}
@@ -662,6 +662,28 @@ html.pro .kpi:not(.net) small{color:color-mix(in srgb,var(--kc,var(--muted)) 62%
 .pk:hover{transform:translateY(-2px);box-shadow:0 10px 24px -12px var(--accent)}.pk b{flex:1;font-size:13.5px}.pk .pkg{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px}.pk .pkg svg{width:16px;height:16px}
 .pk .pkd{width:10px;height:10px;border-radius:50%;background:currentColor;animation:pkp 1.2s infinite}@keyframes pkp{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 55%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
 .pk.ok{background:var(--ok-soft);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}.pk.ok .pkd{animation:none}.pk.bad{background:var(--bad-soft);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}.pk.bad .pkd{animation:none}
+
+/* merge names */
+.sg{margin-bottom:16px;padding:16px 18px;border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 8%,var(--surface)),var(--surface))}
+.sg>h3{display:flex;align-items:center;gap:10px;font-size:14.5px;margin-bottom:12px}.sg>h3 svg.i{width:18px;height:18px;color:var(--accent)}.sg>h3 em{font-style:normal;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.sgi{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;background:var(--surface2);margin-top:8px;animation:sgIn .5s cubic-bezier(.3,1.3,.5,1) both;animation-delay:calc(var(--i)*70ms)}
+@keyframes sgIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.sgi .ch{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.sgi .nc{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;font-weight:700}
+.sgi .nc i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;color:#fff;font-weight:800}.sgi .nc small{color:var(--muted);font-weight:600}
+.sgi .nc.top{border-color:var(--accent);color:var(--accent)}
+.sgi .why{display:flex;gap:6px}.sgi .why span{font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--warn,#f5a524) 18%,transparent);color:var(--warn,#d98a00);white-space:nowrap}
+.sgi .ac{display:flex;gap:6px}.btn.sm{padding:7px 12px;font-size:12.5px}
+.tools .tl{display:flex;align-items:center;gap:10px}
+.btn.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+td.ck,th.ck{width:42px;padding-right:0!important}.ckb{width:20px;height:20px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;transition:all .2s cubic-bezier(.3,1.5,.5,1);color:transparent}.ckb svg{width:13px;height:13px}
+tr.row.sel .ckb{background:var(--accent);border-color:var(--accent);color:#fff;transform:scale(1.12)}tr.row.sel{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.mgmode th:nth-child(2),.mgmode td:nth-child(2){text-align:left}.mgmode th.ck,.mgmode td.ck{padding-left:18px}
+#mgb{position:fixed;left:50%;bottom:24px;z-index:120;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--accent);box-shadow:0 20px 60px -10px rgba(0,0,0,.5);transform:translate(-50%,140%);opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .3s;max-width:calc(100vw - 32px)}
+#mgb.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}#mgb b{font-size:13.5px}#mgb small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.mgl{max-height:55vh;overflow:auto}.mgl .g{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface2);margin-top:8px}.mgl .g .ch{flex:1;display:flex;flex-wrap:wrap;gap:6px}
+.mgl .g .nc{padding:3px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;font-weight:700}
+#mgp h3{font-size:17px;margin-bottom:6px;display:flex;align-items:center;gap:10px}#mgp h3 svg.i{color:var(--accent)}#mgp p{color:var(--muted);font-size:12.5px;margin-bottom:8px}
 </style>
 <script>
 /* Android app: same window.pywebview.api calls, served by the Python engine inside the app */
@@ -706,8 +728,11 @@ if(window.ZVAndroid&&!window.pywebview){(function(){
     <button class="srow" style="--n:7" onclick="dropUpd();openUpd()"><div class="si"><svg class="i idle" id="i-upd" viewBox="0 0 24 24"></svg></div><span data-i="s_upd"></span><em id="upd-chip"></em></button>
     <button class="srow" style="--n:8" onclick="pulse('i-kbd');openKb()"><div class="si"><svg class="i" id="i-kbd" viewBox="0 0 24 24"></svg></div><span data-i="s_kb"></span><em data-i="s_show"></em></button>
     <button class="srow" style="--n:9" onclick="pulse('i-help');openGuide(0)"><div class="si"><svg class="i" id="i-help" viewBox="0 0 24 24"></svg></div><span data-i="s_guide"></span><em data-i="s_show"></em></button>
+    <button class="srow" style="--n:10" onclick="pulse('i-mg');openMg()"><div class="si"><svg class="i" id="i-mg" viewBox="0 0 24 24"></svg></div><span data-i="mg_set"></span><em id="mg-cur"></em></button>
   </div>
 </div>
+<div id="mgp"><div class="bk" onclick="closeMg()"></div><div class="cd"><button class="xx" onclick="closeMg()"><svg class="i" viewBox="0 0 24 24" id="i-mgx"></svg></button><h3><svg class="i" viewBox="0 0 24 24" id="i-mg2"></svg><span data-i="mg_set"></span></h3><p data-i="mg_set_s"></p><div class="mgl" id="mgl"></div></div></div>
+<div id="mgb"></div>
 <div id="zm"><div class="bk" onclick="closeZoom()"></div><div class="cd">
   <button class="xx" onclick="closeZoom()"><svg class="i" viewBox="0 0 24 24" id="i-zx"></svg></button>
   <h3><svg class="i" id="i-aa2" viewBox="0 0 24 24" style="color:var(--accent)"></svg><span data-i="zm_t"></span></h3><p data-i="zm_d"></p>
@@ -785,7 +810,7 @@ const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24">${IC[n]}</svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
 
-const S={page:'dash',pro:false,upd:null,updState:'idle',updPct:0,updLater:false,updLaterV:'',dashTop:null,dashTopId:null,stage:'input',files:[],rfiles:[],rate:'',url:'',email:'',pass:'',showPass:false,result:null,sort:{k:'net',d:-1},q:'',open:new Set(),
+const S={mg:false,msel:new Set(),sug:[],sugFor:'',page:'dash',pro:false,upd:null,updState:'idle',updPct:0,updLater:false,updLaterV:'',dashTop:null,dashTopId:null,stage:'input',files:[],rfiles:[],rate:'',url:'',email:'',pass:'',showPass:false,result:null,sort:{k:'net',d:-1},q:'',open:new Set(),
   anim:true,sound:true,notify:true,zoom:100,guideSeen:true,setOpen:false,running:false,prog:[0,0],t0:0,logs:[],err:null,history:[],theme:'dark',lang:'en',sb:false,rfile:null,dz:'main',pct:'',toast:null,uq:'',showLog:false,ready:false,version:''};
 const api=()=>window.pywebview&&window.pywebview.api;
 const L={
@@ -799,7 +824,7 @@ e_gen_t:'Something went wrong',e_gen_d:'The report could not be finished.',e_gen
 em_hist_t:'No reports yet',em_hist_s:'Finished reports are saved here so you can open them again any time.',em_users_t:'No user reports yet',em_users_s:'Run a report first — each person\'s own report will be listed here.',em_res_t:'Nothing found',em_res_s:'Try a different name or clear the search.',
 u_new:'New version available',u_uptodate:'You are up to date',u_uptodate_s:'You have the newest version.',u_checking:'Checking for updates…',u_now:'Update now',u_later:'Later',u_check:'Check again',u_down:'Downloading update…',u_inst:'Installing — the app will restart…',u_fail:'Update failed',u_fail_s:'Please check your internet and try again.',u_chip_new:'New',u_chip_ok:'Up to date',u_cur:'Current version',u_offline:'Could not check for updates',u_notes:'What\'s new',settings:'Settings',s_gen:'General',s_fx:'Experience',s_help:'Help',s_size:'Text size',s_anim:'Animations',s_sound:'Sounds',s_notify:'Notifications',s_guide:'Quick guide',s_show:'Show',zm_t:'Text size',zm_d:'100% is normal. You can make everything smaller, down to 50%.',zm_min:'Smallest allowed is 50%',g_next:'Next',g_back:'Back',g_skip:'Skip',g_done:'Get started',g1_t:'1 · Choose your file',g1_d:'Drop the monthly offerwall file (Excel or CSV) on the first step, or click to pick it.',g2_t:'2 · Admin login',g2_d:'Enter your admin panel URL, email and password. Each User ID is looked up there to find the name.',g3_t:'3 · View results',g3_d:'Press the button — totals are grouped by name. Download the Excel report, or open it later from History.',n_title:'Z-Vault (GR) · Report ready',n_msg:(n,f)=>`${f} · ${n} names`,url_l:'Admin Panel URL',last_none:'No reports yet',last_hint:'Your latest report will show here',last_rep:'Latest report',last_names:'names',brand_sub:'Name-wise report',nav_new:'New Report',nav_hist:'History',theme_title:'Switch theme',dark:'Dark mode',light:'Light mode',lang:'Language',lang_cur:'English',
  in_sub:'Add the monthly files, one per offerwall. Each User ID is looked up in the admin panel and totals are grouped by name.',s1:'Choose file',s2:'Admin login',s3:'View results',
- remove:'Remove',pk_run:d=>'A new report is still running · '+d+'%',pk_done:'Your new report is ready',pk_err:'The running report stopped with a problem',pk_back:'Go to it',ow_l:'Offerwall',ow_ph:'e.g. GemiAd',n_files:n=>n+(n===1?' file':' files'),add_more:'Add another file',add_more_s:'One file per offerwall. Write its name in the box.',add_more_rj:'Add another reject file',rate_t:'Dollar rate',rate_s:'Taka per $1 (used in the user files). 1000 points = $1.',other_file:'Click or drop here to use a different file',drop_t:'Drop your file here',drop_s:'or click to browse your computer',showhide:'Show / hide',
+ remove:'Remove',mg_btn:'Merge names',mg_done:'Done',mg_cancel:'Cancel',mg_pick:'Tick the names that belong to one person',mg_sel:n=>n+' selected',mg_into:'Merged under',mg_go:'Merge',mg_set:'Merged names',mg_set_s:'Names you merged are combined automatically in every new report. Removing one only affects new reports.',mg_none:'No merged names yet',mg_sug:'Maybe the same person',mg_ign:'Not the same',mg_w_name:'similar name',mg_w_ip:'same IP',mg_ok:n=>'Merged into '+n,mg_un:'Unmerge',mg_cnt:n=>n+(n===1?' group':' groups'),pk_run:d=>'A new report is still running · '+d+'%',pk_done:'Your new report is ready',pk_err:'The running report stopped with a problem',pk_back:'Go to it',ow_l:'Offerwall',ow_ph:'e.g. GemiAd',n_files:n=>n+(n===1?' file':' files'),add_more:'Add another file',add_more_s:'One file per offerwall. Write its name in the box.',add_more_rj:'Add another reject file',rate_t:'Dollar rate',rate_s:'Taka per $1 (used in the user files). 1000 points = $1.',other_file:'Click or drop here to use a different file',drop_t:'Drop your file here',drop_s:'or click to browse your computer',showhide:'Show / hide',
  pw_note:'Your password is never saved. It is only used to log in for this job. Results stay on your computer.',start:'Start report',ready:'Ready. Click start',need:'Add files with offerwall names, admin URL, email, password and dollar rate to start',
  bad_file:'Please choose a CSV or Excel file',cancelling:'Cancelling...',stopped_h:'Report stopped',running_h:'Report running',cancel:'Cancel',logging:'Logging in...',connecting:'Connecting to the admin panel',
  searched:'Searched',elapsed:'Elapsed',remaining:'Remaining (est.)',hide_log:'Hide log',show_log:'Show log',err_h:'An error occurred',retry:'Try again',looking:'Looking up names...',
@@ -817,7 +842,7 @@ e_gen_t:'কিছু একটা ভুল হয়েছে',e_gen_d:'হি
 em_hist_t:'এখনও কোনো হিসাব নেই',em_hist_s:'শেষ হওয়া হিসাবগুলো এখানে জমা থাকে, যেন যেকোনো সময় আবার খুলতে পারেন।',em_users_t:'এখনও কোনো ইউজার রিপোর্ট নেই',em_users_s:'আগে একটি হিসাব করুন — প্রত্যেকের আলাদা রিপোর্ট এখানে দেখা যাবে।',em_res_t:'কিছু পাওয়া যায়নি',em_res_s:'অন্য নাম লিখুন বা সার্চ মুছে দিন।',
 u_new:'নতুন ভার্সন এসেছে',u_uptodate:'আপনার অ্যাপ আপ টু ডেট',u_uptodate_s:'আপনার কাছে সবচেয়ে নতুন ভার্সন আছে।',u_checking:'আপডেট খোঁজা হচ্ছে…',u_now:'এখনই আপডেট',u_later:'পরে',u_check:'আবার দেখুন',u_down:'আপডেট নামছে…',u_inst:'ইনস্টল হচ্ছে — অ্যাপ আবার চালু হবে…',u_fail:'আপডেট হয়নি',u_fail_s:'ইন্টারনেট দেখে আবার চেষ্টা করুন।',u_chip_new:'নতুন',u_chip_ok:'আপ টু ডেট',u_cur:'বর্তমান ভার্সন',u_offline:'আপডেট খোঁজা যায়নি',u_notes:'নতুন কী আছে',settings:'সেটিং',s_gen:'সাধারণ',s_fx:'অভিজ্ঞতা',s_help:'সাহায্য',s_size:'লেখার সাইজ',s_anim:'অ্যানিমেশন',s_sound:'সাউন্ড',s_notify:'নোটিফিকেশন',s_guide:'ছোট গাইড',s_show:'দেখুন',zm_t:'লেখার সাইজ',zm_d:'১০০% মানে স্বাভাবিক। সব লেখা ৫০% পর্যন্ত ছোট করা যাবে।',zm_min:'সর্বনিম্ন ৫০% দেওয়া যাবে',g_next:'পরের ধাপ',g_back:'আগে',g_skip:'বাদ দিন',g_done:'শুরু করুন',g1_t:'১ · ফাইল বাছাই করুন',g1_d:'মাসের অফারওয়াল ফাইলটি (Excel বা CSV) প্রথম ধাপে ফেলুন, অথবা ক্লিক করে বাছাই করুন।',g2_t:'২ · অ্যাডমিন লগইন',g2_d:'অ্যাডমিন প্যানেলের URL, ইমেইল ও পাসওয়ার্ড দিন। প্রতিটি User ID সেখানে সার্চ করে নাম বের করা হয়।',g3_t:'৩ · ফলাফল দেখুন',g3_d:'বাটন চাপুন — নাম অনুযায়ী মোট হিসাব হবে। Excel রিপোর্ট ডাউনলোড করুন, বা পরে History থেকে খুলুন।',n_title:'Z-Vault (GR) · রিপোর্ট তৈরি',n_msg:(n,f)=>`${f} · ${n} জন`,url_l:'Admin Panel URL',last_none:'এখনও কোনো রিপোর্ট নেই',last_hint:'সর্বশেষ রিপোর্ট এখানে দেখা যাবে',last_rep:'সর্বশেষ রিপোর্ট',last_names:'জন',brand_sub:'নাম অনুযায়ী হিসাব',nav_new:'নতুন হিসাব',nav_hist:'ইতিহাস',theme_title:'থিম বদলান',dark:'ডার্ক মোড',light:'লাইট মোড',lang:'ভাষা',lang_cur:'বাংলা',
  in_sub:'মাসের ফাইল দিন (প্রতি অফারওয়ালের একটি) — প্রতিটি User ID এর নাম admin থেকে এনে নাম অনুযায়ী মোট বের করব।',s1:'ফাইল বাছুন',s2:'Admin লগইন',s3:'হিসাব দেখুন',
- remove:'সরান',pk_run:d=>'নতুন হিসাব এখনো চলছে · '+d+'%',pk_done:'আপনার নতুন হিসাব তৈরি হয়ে গেছে',pk_err:'চলমান হিসাবটি সমস্যায় থেমে গেছে',pk_back:'সেখানে যান',ow_l:'অফারওয়াল',ow_ph:'যেমন GemiAd',n_files:n=>n+'টি ফাইল',add_more:'আরেকটি ফাইল যোগ করুন',add_more_s:'প্রতি অফারওয়ালের জন্য একটি ফাইল। বক্সে তার নাম লিখুন।',add_more_rj:'আরেকটি reject ফাইল যোগ করুন',rate_t:'ডলার রেট',rate_s:'প্রতি $১ এ কত টাকা (ইউজার ফাইলে লাগবে)। ১০০০ পয়েন্ট = $১।',other_file:'অন্য ফাইল দিতে এখানে ক্লিক করুন বা ছেড়ে দিন',drop_t:'ফাইলটি এখানে ছেড়ে দিন',drop_s:'অথবা ক্লিক করে কম্পিউটার থেকে বাছুন',showhide:'দেখান/লুকান',
+ remove:'সরান',mg_btn:'নাম মিলান',mg_done:'শেষ',mg_cancel:'বাতিল',mg_pick:'যে নামগুলো একজনের, সেগুলোতে টিক দিন',mg_sel:n=>n+'টি বাছা হয়েছে',mg_into:'এই নামে মিলবে',mg_go:'মিলান',mg_set:'মিলানো নাম',mg_set_s:'যে নামগুলো মিলিয়েছেন, নতুন প্রতিটি হিসাবে সেগুলো নিজে থেকেই একসাথে হবে। সরালে শুধু নতুন হিসাবে প্রভাব পড়ে।',mg_none:'এখনো কোনো নাম মেলানো হয়নি',mg_sug:'হয়তো একই ব্যক্তি',mg_ign:'একজন না',mg_w_name:'নাম প্রায় এক',mg_w_ip:'একই IP',mg_ok:n=>n+' নামে মেলানো হয়েছে',mg_un:'আলাদা করুন',mg_cnt:n=>n+'টি গ্রুপ',pk_run:d=>'নতুন হিসাব এখনো চলছে · '+d+'%',pk_done:'আপনার নতুন হিসাব তৈরি হয়ে গেছে',pk_err:'চলমান হিসাবটি সমস্যায় থেমে গেছে',pk_back:'সেখানে যান',ow_l:'অফারওয়াল',ow_ph:'যেমন GemiAd',n_files:n=>n+'টি ফাইল',add_more:'আরেকটি ফাইল যোগ করুন',add_more_s:'প্রতি অফারওয়ালের জন্য একটি ফাইল। বক্সে তার নাম লিখুন।',add_more_rj:'আরেকটি reject ফাইল যোগ করুন',rate_t:'ডলার রেট',rate_s:'প্রতি $১ এ কত টাকা (ইউজার ফাইলে লাগবে)। ১০০০ পয়েন্ট = $১।',other_file:'অন্য ফাইল দিতে এখানে ক্লিক করুন বা ছেড়ে দিন',drop_t:'ফাইলটি এখানে ছেড়ে দিন',drop_s:'অথবা ক্লিক করে কম্পিউটার থেকে বাছুন',showhide:'দেখান/লুকান',
  pw_note:'Password কোথাও সেভ হয় না, শুধু এই কাজে লগইনের জন্য ব্যবহার হয়। ফলাফল আপনার কম্পিউটারেই থাকে।',start:'হিসাব শুরু করুন',ready:'প্রস্তুত — শুরু করুন',need:'ফাইল (অফারওয়াল নামসহ), admin URL, email, password ও ডলার রেট দিলে চালু হবে',
  bad_file:'শুধু CSV বা Excel ফাইল দিন',cancelling:'বাতিল হচ্ছে...',stopped_h:'হিসাব থামল',running_h:'হিসাব চলছে',cancel:'বাতিল',logging:'লগইন করছি...',connecting:'Admin panel এ সংযোগ হচ্ছে',
  searched:'খোঁজা হয়েছে',elapsed:'সময় গেছে',remaining:'বাকি (আনুমানিক)',hide_log:'লগ লুকান',show_log:'লগ দেখান',err_h:'ত্রুটি হয়েছে',retry:'আবার চেষ্টা করুন',looking:'নামগুলো খুঁজছি...',
@@ -1375,6 +1400,8 @@ function pkTxt(){const d=S.prog&&S.prog[1]?Math.min(99,Math.floor(S.prog[0]/S.pr
 function pkUpd(){const e=$('#pkt');if(e)e.textContent=pkTxt();const b=$('#pkb');if(b)b.className='pk '+(S.err&&!S.running?'bad':S.finished?'ok':'')}
 function viewResult(){
   const r=S.result,t=r.totals;
+  if(r.hid&&S.sugFor!==r.hid){S.sugFor=r.hid;S.sug=[];S.mg=false;S.msel=new Set();}
+  setTimeout(mgBar,0);
   return (S.peek?`<div class="pk ${S.err&&!S.running?'bad':S.finished?'ok':''}" id="pkb" onclick="peekBack()"><span class="pkd"></span><b id="pkt">${pkTxt()}</b><span class="pkg">${T('pk_back')} ${ic('chev')}</span></div>`:'')+`
   <div class="bar"><div class="t"><div class="ico">${ic('ok')}</div><div><b>${esc(r.file)}</b><small>${esc(r.date)} · ${t.rows} ${T('rows')} · ${r.unit==='USD'?'USD (Payout)':'Points'} · ${T('share_note')} ${+(r.pct||0)}%${r.rfile?` · ${T('rj_with')}: ${esc(r.rfile)}`:''}</small></div></div>
     <button class="btn primary" onclick="dlMain()">${ic('download')} ${T('dl_x')}</button>
@@ -1391,8 +1418,8 @@ function viewResult(){
   ${t.missing?`<div class="warn">${ic('alert')}<span>${L[S.lang].missing(t.missing)}</span></div>`:''}
   <div class="cols">
     <div class="card tcard"><div class="tools"><h3>${T('res_by')}</h3>
-      <div class="inp">${ic('search')}<input id="q" placeholder="${T('search')}" value="${esc(S.q)}"></div></div>
-      <div class="tscroll" id="tb">${tableHTML()}</div></div>
+      <div class="tl"><button class="btn sm ${S.mg?'on':''}" id="mgbt" onclick="toggleMg()">${ic('users')} <span>${S.mg?T('mg_done'):T('mg_btn')}</span></button><div class="inp">${ic('search')}<input id="q" placeholder="${T('search')}" value="${esc(S.q)}"></div></div></div>
+      <div class="tscroll ${S.mg?'mgmode':''}" id="tb">${tableHTML()}</div></div>
     <div class="card side2"><h3>${T('top')}</h3>${offersHTML()}</div>
   </div>`;
 }
@@ -1403,17 +1430,18 @@ function tableHTML(){
   if(!rows.length)return `<div class="empty">${ill('search')}<b>${T('em_res_t')}</b><br>${T('em_res_s')}</div>`;
   const max=Math.max(...r.rows.map(x=>Math.abs(x.net)),1);
   const th=(key,l)=>`<th onclick="sortBy('${key}')">${l}${k===key?`<span class="ar">${d<0?'↓':'↑'}</span>`:''}</th>`;
-  let h=`<table><thead><tr>${th('name',T('c_name'))}${th('conv',T('c_conv'))}${th('earned','Earned')}${th('rej','Rejected')}${r.pct>0?th('admin',T('c_admin')+' '+(+r.pct)+'%'):''}${th('net','Net')}</tr></thead><tbody>`;
+  let h=`<table><thead><tr>${S.mg?'<th class="ck"></th>':''}${th('name',T('c_name'))}${th('conv',T('c_conv'))}${th('earned','Earned')}${th('rej','Rejected')}${r.pct>0?th('admin',T('c_admin')+' '+(+r.pct)+'%'):''}${th('net','Net')}</tr></thead><tbody>`;
   for(const x of rows){
     const o=S.open.has(x.name),nf=x.name.startsWith('⚠');
-    h+=`<tr class="row ${o?'open':''} ${nf?'nf':''}" onclick="toggleRow(this,${JSON.stringify(x.name).replace(/"/g,'&quot;')})">
-      <td><div class="nm">${ic('chev','ch')}<div class="av" style="background:${colorOf(x.name)}">${esc(ini(x.name))}</div>
+    const jn=JSON.stringify(x.name).replace(/"/g,'&quot;');
+    h+=`<tr class="row ${o&&!S.mg?'open':''} ${nf?'nf':''} ${S.mg&&S.msel.has(x.name)?'sel':''}" onclick="${S.mg?`pickRow(this,${jn})`:`toggleRow(this,${jn})`}">
+      ${S.mg?`<td class="ck"><div class="ckb">${ic('ok')}</div></td>`:''}<td><div class="nm">${ic('chev','ch')}<div class="av" style="background:${colorOf(x.name)}">${esc(ini(x.name))}</div>
         <div><b>${esc(x.name)}</b><small title="${esc(x.ids)}">ID: ${esc(x.ids)}</small></div></div></td>
       <td>${x.conv}${x.rejc?` <span class="neg" title="reject">(-${x.rejc})</span>`:''}</td><td>${fmt(x.earned)}</td>
       <td class="${x.rej<0?'neg':'muted'}">${x.rej?fmt(x.rej):'—'}</td>${r.pct>0?`<td>${fmt(x.admin||0)}</td>`:''}
       <td class="netc"><div class="v">${fmt(x.net)}</div><div class="b"><i style="width:${Math.max(2,Math.abs(x.net)/max*100)}%"></i></div></td></tr>`;
     {const offs=(r.offers[x.name]||[]).slice().sort((a,b)=>b.net-a.net);
-      h+=`<tr class="sub ${o?'open':''}"><td colspan="${r.pct>0?6:5}"><div class="clp"><div class="in"><div class="pd"><table><thead><tr><th style="text-align:left">${T('c_offer')}</th><th>${T('c_count')}</th><th>Earned</th><th>Rejected</th>${r.pct>0?`<th>${T('c_admin')}</th>`:''}<th>Net</th></tr></thead><tbody>`+
+      h+=`<tr class="sub ${o&&!S.mg?'open':''}"><td colspan="${(r.pct>0?6:5)+(S.mg?1:0)}"><div class="clp"><div class="in"><div class="pd"><table><thead><tr><th style="text-align:left">${T('c_offer')}</th><th>${T('c_count')}</th><th>Earned</th><th>Rejected</th>${r.pct>0?`<th>${T('c_admin')}</th>`:''}<th>Net</th></tr></thead><tbody>`+
         offs.map(f=>`<tr><td style="text-align:left">${esc(f.offer)}</td><td>${f.count}</td><td>${fmt(f.earned)}</td><td class="${f.rej<0?'neg':'muted'}">${f.rej?fmt(f.rej):'—'}</td>${r.pct>0?`<td>${fmt(f.admin||0)}</td>`:''}<td><b>${fmt(f.net)}</b></td></tr>`).join('')+`</tbody></table></div></div></div></td></tr>`}
   }
   return h+'</tbody></table>';
@@ -1430,6 +1458,42 @@ function countUp(){const els=[...document.querySelectorAll('.kpi b[data-v]')];co
   const f=x=>x.dataset.k==='i'?Math.round(+x.dataset.cur).toLocaleString('en-US'):fmt(+x.dataset.cur);
   (function step(t){const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);els.forEach(x=>{x.dataset.cur=(+x.dataset.v)*e;x.textContent=f(x)});if(p<1)requestAnimationFrame(step)})(t0)}
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;$('#tb').innerHTML=tableHTML()}});
+
+/* merge names */
+const nmOf=n=>{const x=S.result.rows.find(r=>r.name===n);return x?x.earned:0};
+function topOf(names){return [...names].sort((a,b)=>Math.abs(nmOf(b))-Math.abs(nmOf(a)))[0]}
+function sugHTML(){
+  if(!S.sug||!S.sug.length)return '';
+  return `<div class="card sg"><h3>${ic('users')}${T('mg_sug')} <em>${S.sug.length}</em></h3>`+S.sug.map((g,i)=>`<div class="sgi" style="--i:${i}"><div class="ch">${g.names.map((n,j)=>`<span class="nc ${j===0?'top':''}"><i style="background:${colorOf(n)}">${esc(ini(n))}</i>${esc(n)} <small>${fmt(nmOf(n))}</small></span>`).join('')}</div>
+    <div class="why">${g.why.map(w=>`<span>${T(w==='ip'?'mg_w_ip':'mg_w_name')}</span>`).join('')}</div>
+    <div class="ac"><button class="btn sm primary" onclick="sugMerge(${i})">${ic('ok')} ${T('mg_go')}</button><button class="btn sm" onclick="sugIgn(${i})">${T('mg_ign')}</button></div></div>`).join('')+`</div>`;
+}
+async function loadSug(hid){try{const a=await api().merge_suggestions(hid);if(S.result&&S.result.hid===hid){S.sug=a||[];const e=$('#sg');if(e)e.innerHTML=sugHTML();if(S.sug.length)snd('on')}}catch(_){}}
+function toggleMg(){S.mg=!S.mg;S.msel=new Set();snd(S.mg?'on':'off');const b=$('#mgbt');if(b){b.classList.toggle('on',S.mg);b.querySelector('span').textContent=S.mg?T('mg_done'):T('mg_btn')}
+  $('#tb').classList.toggle('mgmode',S.mg);$('#tb').innerHTML=tableHTML();mgBar()}
+function pickRow(el,n){S.msel.has(n)?S.msel.delete(n):S.msel.add(n);el.classList.toggle('sel');snd('tap');mgBar()}
+function mgBar(){
+  const b=$('#mgb');if(!b)return;
+  if(!(S.mg&&S.page==='new'&&S.stage==='result')){b.classList.remove('on');return}
+  const n=S.msel.size;
+  b.innerHTML=`<div><b>${n<2?T('mg_pick'):T('mg_sel',n)}</b>${n>=2?`<small>${T('mg_into')}: <b style="color:var(--accent)">${esc(topOf([...S.msel]))}</b></small>`:''}</div>
+    <button class="btn primary sm" ${n<2?'disabled':''} onclick="doMerge([...S.msel])">${ic('ok')} ${T('mg_go')}</button><button class="btn sm" onclick="toggleMg()">${T('mg_cancel')}</button>`;
+  b.classList.add('on');
+}
+async function doMerge(names){
+  const hid=S.result.hid;if(!hid||names.length<2)return;
+  try{const r=await api().merge_names(hid,names);
+    if(!r||!r.ok){toastErr((r&&r.msg)||'Error');return}
+    S.result=r.payload;S.result.hid=hid;S.mg=false;S.msel=new Set();S.open=new Set();S.sug=[];S.history=await api().history();
+    render();snd('merge');toast(T('mg_ok',r.main));
+  }catch(e){toastErr(String(e).slice(0,100))}
+}
+function sugMerge(i){const g=S.sug[i];if(g)doMerge(g.names)}
+function sugIgn(i){const g=S.sug[i];if(!g)return;snd('off');try{api().merge_ignore(g.key)}catch(_){}S.sug.splice(i,1);$('#sg').innerHTML=sugHTML()}
+async function openMg(){let g=[];try{g=await api().merge_groups()||[]}catch(_){}drawMg(g);$('#mgp').classList.add('open');snd('open')}
+function drawMg(g){$('#mgl').innerHTML=g.length?g.map((x,i)=>`<div class="g"><div class="ch">${x.map(n=>`<span class="nc">${esc(n)}</span>`).join('')}</div><button class="btn sm" onclick="rmMg(${i})">${T('mg_un')}</button></div>`).join(''):`<div class="empty" style="padding:18px">${T('mg_none')}</div>`;const c=$('#mg-cur');if(c)c.textContent=g.length?T('mg_cnt',g.length):''}
+async function rmMg(i){try{drawMg(await api().merge_remove(i)||[])}catch(_){}snd('off')}
+function closeMg(){$('#mgp').classList.remove('open');snd('close')}
 function toastErr(msg){const e=$('#toast');e.innerHTML=ic('alert')+`<span>${esc(msg)}</span>`;e.classList.add('on','bad');clearTimeout(toastErr.t);toastErr.t=setTimeout(()=>e.classList.remove('on','bad'),4600);snd('off')}
 function toast(msg,path){snd('on');const e=$('#toast');e.innerHTML=ic('ok')+`<span>${esc(msg)}</span>`+(path?`<button class="btn sm" onclick="api().show_in_folder(${JSON.stringify(path).replace(/"/g,'&quot;')})">${ic('folder')} ${T('show_f')}</button>`:'');
   e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),9000)}
@@ -1534,7 +1598,7 @@ async function boot(){
   setInterval(()=>{if(S.updState!=='down')checkUpd(true)},5*60*1000);   /* new releases show up while the app stays open */
   addEventListener('focus',()=>{if(S.updState!=='down'&&S.updState!=='checking'&&Date.now()-(checkUpd.t||0)>60000)checkUpd(true)});
 }
-$('#i-dash').innerHTML=IC.dash;$('#i-pal').innerHTML=IC.pal;$('#i-upd').innerHTML=IC.upd;$('#i-kbd').innerHTML=IC.kbd;$('#i-kbd2').innerHTML=IC.kbd;$('#i-kx').innerHTML=IC.x;$('#i-set').innerHTML=IC.gear;$('#i-set').setAttribute('viewBox','0 0 24 24');$('#i-sx').innerHTML=IC.x;$('#i-zx').innerHTML=IC.x;$('#i-aa').innerHTML=IC.aa;$('#i-aa2').innerHTML=IC.aa;$('#i-anim').innerHTML=IC.spark;$('#i-vol').innerHTML=IC.vol;$('#i-bell').innerHTML=IC.bell;$('#i-help').innerHTML=IC.help;$('#i-plus').innerHTML=IC.plus;$('#i-hist').innerHTML=IC.hist;$('#i-lang').innerHTML=IC.globe;$('#i-side').innerHTML=IC.side;$('#i-users').innerHTML=IC.users;applyLang();render();
+$('#i-mg').innerHTML=IC.users;$('#i-mg2').innerHTML=IC.users;$('#i-mgx').innerHTML=IC.x;$('#i-dash').innerHTML=IC.dash;$('#i-pal').innerHTML=IC.pal;$('#i-upd').innerHTML=IC.upd;$('#i-kbd').innerHTML=IC.kbd;$('#i-kbd2').innerHTML=IC.kbd;$('#i-kx').innerHTML=IC.x;$('#i-set').innerHTML=IC.gear;$('#i-set').setAttribute('viewBox','0 0 24 24');$('#i-sx').innerHTML=IC.x;$('#i-zx').innerHTML=IC.x;$('#i-aa').innerHTML=IC.aa;$('#i-aa2').innerHTML=IC.aa;$('#i-anim').innerHTML=IC.spark;$('#i-vol').innerHTML=IC.vol;$('#i-bell').innerHTML=IC.bell;$('#i-help').innerHTML=IC.help;$('#i-plus').innerHTML=IC.plus;$('#i-hist').innerHTML=IC.hist;$('#i-lang').innerHTML=IC.globe;$('#i-side').innerHTML=IC.side;$('#i-users').innerHTML=IC.users;applyLang();render();
 document.querySelectorAll('.side svg.i,#sbtn svg').forEach(e=>e.setAttribute('viewBox','0 0 24 24'));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.theme==='auto')applyTheme()});
 const _t0=performance.now();

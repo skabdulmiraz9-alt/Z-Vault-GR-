@@ -2,6 +2,7 @@
 import os, queue, sys, threading, time, traceback
 
 import engine
+import merge
 
 def _read_asset(name, default=""):
     for base in (res_path("assets"), os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")):
@@ -382,6 +383,7 @@ class Api:
                                lambda i, n: self._q.put({"k": "prog", "v": [i, n]}),
                                lambda: self._cancel, pct=pct, reject_path=rpath, admin_url=url)
             payload = engine.to_payload(r, path, rpath, rate)
+            merge.apply_groups(payload, self._cfg.get("merges", []))   # names you merged before are merged again automatically
             payload["hid"] = engine.save_history(payload)
             self._q.put({"k": "done", "v": payload})
         except Exception as e:
@@ -400,6 +402,48 @@ class Api:
         return out
 
     # ---- ইতিহাস ----
+    # ---- merging several accounts of one person ----
+    def merge_suggestions(self, hid):
+        """Possible same-person accounts in a report (similar names / same IP). Suggestions only."""
+        try:
+            p = engine.get_history(hid)
+            return merge.suggest(p, self._cfg.get("merges", []), self._cfg.get("merge_ignored", []))
+        except Exception:
+            return []
+
+    def merge_names(self, hid, names):
+        """Merges the given names inside report `hid` and remembers the group for every future report."""
+        try:
+            p = engine.get_history(hid)
+            main = merge.merge_into(p, names)
+            if not main:
+                return {"ok": False, "msg": "Select at least two names"}
+            self._cfg["merges"] = merge.add_group(self._cfg.get("merges", []), names)
+            engine.save_cfg(self._cfg)
+            engine.write_history(p)
+            return {"ok": True, "payload": p, "main": main}
+        except Exception as e:
+            return {"ok": False, "msg": str(e)[:120]}
+
+    def merge_ignore(self, key):
+        ig = list(self._cfg.get("merge_ignored", []))
+        if key not in ig:
+            ig.append(key)
+        self._cfg["merge_ignored"] = ig
+        engine.save_cfg(self._cfg)
+        return True
+
+    def merge_groups(self):
+        return self._cfg.get("merges", [])
+
+    def merge_remove(self, i):
+        g = list(self._cfg.get("merges", []))
+        if 0 <= int(i) < len(g):
+            g.pop(int(i))
+        self._cfg["merges"] = g
+        engine.save_cfg(self._cfg)
+        return g
+
     def history(self):
         return engine.list_history()
 

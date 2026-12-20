@@ -192,6 +192,12 @@ def list_history(limit=50):
     return items
 
 
+def write_history(p):
+    """Saves a (changed) report back to its own history file."""
+    safe = "".join(ch for ch in p["hid"] if ch.isalnum() or ch == "-")
+    json.dump(p, open(os.path.join(HIST_DIR, safe + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
+
+
 def get_history(hid):
     safe = "".join(ch for ch in hid if ch.isalnum() or ch == "-")
     p = json.load(open(os.path.join(HIST_DIR, safe + ".json"), encoding="utf-8"))
