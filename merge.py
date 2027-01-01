@@ -41,6 +41,19 @@ def merge_into(p, names):
     for n in nm:
         ls += p.get("lines", {}).pop(n, [])
     p.setdefault("lines", {})[main] = ls
+    # charges of the merged names go to the main name
+    ch = p.get("charges", {})
+    moved = []
+    for n in nm:
+        moved += ch.pop(n, [])
+    if moved:
+        ch[main] = moved
+        p["charges"] = ch
+    try:
+        import charges
+        charges.recalc(p)
+    except Exception:
+        pass
     p["totals"]["names"] = len([x for x in p["rows"] if not x["name"].startswith("\u26a0")])
     return main
 

@@ -3,6 +3,7 @@ import os, queue, sys, threading, time, traceback
 
 import engine
 import merge
+import charges
 
 def _read_asset(name, default=""):
     for base in (res_path("assets"), os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")):
@@ -432,6 +433,17 @@ class Api:
         self._cfg["merge_ignored"] = ig
         engine.save_cfg(self._cfg)
         return True
+
+    def set_charges(self, hid, name, lst):
+        """Saves the charges (reason + dollars) of one person in this report; returns the updated report."""
+        try:
+            p = engine.get_history(hid)
+            if not charges.set_charges(p, name, lst):
+                return {"ok": False, "msg": "Name not found"}
+            engine.write_history(p)
+            return {"ok": True, "payload": p}
+        except Exception as e:
+            return {"ok": False, "msg": str(e)[:120]}
 
     def merge_groups(self):
         return self._cfg.get("merges", [])

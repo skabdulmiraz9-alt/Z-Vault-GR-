@@ -144,6 +144,10 @@ def _write_export(wb, p, names, group, admin):
             cc = cc.upper() if isinstance(cc, str) and len(cc) == 2 else cc
             rows.append(dict(user=n, offer=offer, stat=_stat(st, v), gross=v, net=v * k, admin=v - v * k, cc=cc, tm=tm))
     rows.sort(key=lambda r: str(r["tm"]), reverse=True)
+    for n in names:   # manual charges go last: Type "Cost", Status "Charge", amount with a minus
+        for c in (p.get("charges", {}) or {}).get(n, []):
+            a = float(c["amt"]) * per
+            rows.append(dict(user=n, offer=c["reason"], stat="charge", gross=-a, net=-a, admin=0.0, cc="", tm="", typ="Cost"))
     vc = ["gross", "admin", "net"] if admin else ["net"]
     heads = ["User", "Name", "Type", "Status"] + ([f"Gross {lab}", "Admin", f"User {lab}"] if admin else [lab if usd_mode else "Points"]) \
         + ["Country", "Conversion Time"]
@@ -158,7 +162,7 @@ def _write_export(wb, p, names, group, admin):
         c.fill = HEAD
         c.alignment = Alignment(vertical="center")
     for r in rows:
-        ws.append([r["user"], r["offer"], "offer", r["stat"]] + [round(r[x], 2) for x in vc] + [r["cc"], r["tm"]])
+        ws.append([r["user"], r["offer"], r.get("typ", "offer"), r["stat"]] + [round(r[x], 2) for x in vc] + [r["cc"], r["tm"]])
     for i in range(2, ws.max_row + 1):
         for j in range(5, 5 + len(vc)):
             ws.cell(i, j).number_format = "#,##0.00"
@@ -175,7 +179,7 @@ def _write_export(wb, p, names, group, admin):
         key = r["offer"] if group == "offer" else r["user"]
         for j, x in enumerate(vc):
             by[r["stat"]][key][j] += r[x] if x != "net" else r["net"]
-    order = [x for x in ("approved", "rejected") if x in by] + sorted(x for x in by if x not in ("approved", "rejected"))
+    order = [x for x in ("approved", "rejected", "charge") if x in by] + sorted(x for x in by if x not in ("approved", "rejected", "charge"))
     r = r0 + 1
     grand = [0.0] * len(vc)
     tot = {}
@@ -201,6 +205,7 @@ def _write_export(wb, p, names, group, admin):
     r2 = lambda x: round(x + 0.0, 2)
     blocks = [("Grand Total", [r2(x) for x in appr], ""),
               ("Chargebacks", [r2(abs(x) / per) * rate for x in rej], taka),
+              ("Charge", [round(abs(x) / per, 2) * rate for x in tot.get("charge", [0.0] * len(vc))], taka),
               ("Total amount in dollar", [r2(x / per) for x in grand], "$"),
               ("Total amount in taka", [r2(x / per) * rate for x in grand], taka)]
     r += 1
