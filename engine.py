@@ -74,7 +74,7 @@ def _as_list(x):
     return out
 
 
-def run_job(path, email, password, log, progress, cancelled, delay=0.3, client_factory=AdminClient, pct=0.0, reject_path=None, admin_url=None):
+def run_job(path, email, password, log, progress, cancelled, delay=0.05, client_factory=AdminClient, pct=0.0, reject_path=None, admin_url=None):
     """মূল কাজ। path / reject_path: একটি ফাইল অথবা [(ফাইল, offerwall)] তালিকা। dict ফেরত দেয়।"""
     mains, rejs = _as_list(path), _as_list(reject_path)
     frames, keep = [], None
@@ -109,14 +109,28 @@ def run_job(path, email, password, log, progress, cancelled, delay=0.3, client_f
     c.login()
     log("Login OK ✔ - looking up names...")
     names = {}
-    for i, uid in enumerate(ids, 1):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    lock, done = threading.Lock(), [0]
+
+    def look(uid):
         if cancelled():
-            raise RuntimeError("Cancelled")
-        names[uid] = c.get_name(uid)
-        progress(i, len(ids))
-        if not names[uid]:
-            log(f"⚠ Name not found for ID {uid}")
+            return uid, None
+        n = c.get_name(uid)
         time.sleep(delay)
+        with lock:
+            done[0] += 1
+            progress(done[0], len(ids))
+            if not n:
+                log(f"⚠ Name not found for ID {uid}")
+        return uid, n
+
+    workers = 1 if delay >= 1 else 4        # several lookups at the same time = much faster
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        for uid, n in ex.map(look, ids):
+            names[uid] = n
+    if cancelled():
+        raise RuntimeError("Cancelled")
     summary, detail, offers, rows, rejected = aggregate(df, names)
     if not df.attrs.get("has_points", True):
         log("ℹ No Reward/Points column in the file, so Payout (USD) was used.")

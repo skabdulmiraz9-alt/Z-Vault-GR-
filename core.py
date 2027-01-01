@@ -7,7 +7,7 @@ from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
 
 COLS = {  # কলাম নাম (ছোট হাতের, স্পেস/চিহ্ন ছাড়া) -> আমাদের নাম
-    "user": ["userid", "identityid", "uid", "user", "memberid", "subid"],
+    "user": ["userid", "identityid", "uid", "user", "memberid", "subid", "subid1"],
     "offer": ["offername", "offer", "offertitle", "campaignname", "campaign", "taskname", "task"],
     "points": ["reward", "points", "point", "coins"],
     "usd": ["payout", "usd", "amount", "amountusd", "payoutusd", "revenue", "earnings"],
@@ -80,6 +80,9 @@ def load_file(path):
     has_points = pts is not None and pts.notna().any()
     out["points"] = pts.fillna(0.0) if has_points else out["usd"]
     out["status"] = out["status"].fillna("").astype(str).str.lower().str.strip()
+    cb = out["status"].str.contains("chargeback|reversed|reversal", na=False)   # chargeback rows come with a positive payout
+    for k in ("usd", "points"):
+        out.loc[cb, k] = -out.loc[cb, k].abs()
     out = out.dropna(subset=["user"]).reset_index(drop=True)
     out.attrs["has_points"] = bool(has_points)
     return out
