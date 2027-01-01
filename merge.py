@@ -38,8 +38,15 @@ def merge_into(p, names):
     p.setdefault("offers", {})[main] = sorted(acc.values(), key=lambda o: o["gross"], reverse=True)
     # raw lines (for the user Excel files)
     ls = []
+    ar = p.get("arej", {})
+    newar = []
     for n in nm:
+        off = len(ls)
+        newar += [i + off for i in ar.pop(n, [])]
         ls += p.get("lines", {}).pop(n, [])
+    if newar:
+        ar[main] = newar
+        p["arej"] = ar
     p.setdefault("lines", {})[main] = ls
     # charges of the merged names go to the main name
     ch = p.get("charges", {})

@@ -4,6 +4,7 @@ import os, queue, sys, threading, time, traceback
 import engine
 import merge
 import charges
+import chargeback
 
 def _read_asset(name, default=""):
     for base in (res_path("assets"), os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")):
@@ -442,6 +443,25 @@ class Api:
                 return {"ok": False, "msg": "Name not found"}
             engine.write_history(p)
             return {"ok": True, "payload": p}
+        except Exception as e:
+            return {"ok": False, "msg": str(e)[:120]}
+
+    def cb_lines(self, hid, name):
+        """Approved lines of one person (for the Add Chargebacks window)."""
+        try:
+            return chargeback.view(engine.get_history(hid), name)
+        except Exception:
+            return []
+
+    def cb_set(self, hid, name, idx, on):
+        """Charge back (on=True) or undo (on=False) one approved line."""
+        try:
+            p = engine.get_history(hid)
+            if not chargeback.toggle(p, name, int(idx), bool(on)):
+                return {"ok": False, "msg": "Could not change this line"}
+            charges.recalc(p)
+            engine.write_history(p)
+            return {"ok": True, "payload": p, "lines": chargeback.view(p, name)}
         except Exception as e:
             return {"ok": False, "msg": str(e)[:120]}
 

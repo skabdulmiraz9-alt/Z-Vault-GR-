@@ -138,11 +138,14 @@ def _write_export(wb, p, names, group, admin):
     lab = "Amount" if usd_mode else "Points"
     rows = []
     for n in names:
-        for row in p.get("lines", {}).get(n, []):
+        _ar = set((p.get("arej") or {}).get(n, []))
+        for _ix, row in enumerate(p.get("lines", {}).get(n, [])):
             uid, offer, v, st = row[:4]
             tm, cc = (row[4] if len(row) > 4 else ""), (row[6] if len(row) > 6 else "")
             cc = cc.upper() if isinstance(cc, str) and len(cc) == 2 else cc
             rows.append(dict(user=n, offer=offer, stat=_stat(st, v), gross=v, net=v * k, admin=v - v * k, cc=cc, tm=tm))
+            if _ix in _ar:   # charged back by you: the approved line stays, a matching rejected (minus) line is added, like a reject file
+                rows.append(dict(user=n, offer=offer, stat="rejected", gross=-abs(v), net=-abs(v) * k, admin=-abs(v) + abs(v) * k, cc=cc, tm=tm))
     rows.sort(key=lambda r: str(r["tm"]), reverse=True)
     for n in names:   # manual charges go last: Type "Cost", Status "Charge", amount with a minus
         for c in (p.get("charges", {}) or {}).get(n, []):
