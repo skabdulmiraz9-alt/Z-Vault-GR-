@@ -72,6 +72,17 @@ def load_file(path):
     for k in ("time", "ip", "country"):
         out[k] = out[k].map(lambda v: "" if v is None or (isinstance(v, float) and pd.isna(v)) else str(v).strip())
     out["time"] = out["time"].map(lambda t: re.sub(r"^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?$", r"\1 \2", t))
+    def _fixdate(t):   # "Nov 29, 2026 - 11:44" -> "2026-11-29 11:44:00"
+        m = re.match(r"^([A-Za-z]{3,9}) (\d{1,2}), (\d{4})\s*-\s*(\d{1,2}:\d{2})(:\d{2})?$", t)
+        if not m:
+            return t
+        try:
+            d = pd.to_datetime(f"{m.group(1)[:3]} {m.group(2)} {m.group(3)}", format="%b %d %Y")
+        except Exception:
+            return t
+        hm = m.group(4).zfill(5)
+        return f"{d:%Y-%m-%d} {hm}{m.group(5) or ':00'}"
+    out["time"] = out["time"].map(_fixdate)
     out["user"] = out["user"].astype(str).str.extract(r"(\d+)")[0]
     out["offer"] = out["offer"].fillna("").astype(str).str.strip()
     out["usd"] = out["usd"].map(_money)
